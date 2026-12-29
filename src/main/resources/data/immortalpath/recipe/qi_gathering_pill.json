@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:dew_grass"
+    },
+    {
+      "item": "immortalpath:dew_grass"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:qi_gathering_pill",
+    "count": 1
+  }
+}

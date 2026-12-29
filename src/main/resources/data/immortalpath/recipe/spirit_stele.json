@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:cobblestones/deepslate"
+    },
+    {
+      "tag": "c:cobblestones/deepslate"
+    },
+    {
+      "tag": "c:gems/amethyst"
+    },
+    {
+      "tag": "c:ingots/gold"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:spirit_stele",
+    "count": 1
+  }
+}

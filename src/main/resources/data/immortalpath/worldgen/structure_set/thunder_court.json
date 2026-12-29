@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "immortalpath:thunder_court",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 20,
+    "salt": 731942155
+  }
+}

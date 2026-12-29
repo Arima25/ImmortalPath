@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:black_wool"
+    },
+    {
+      "tag": "c:rods/wooden"
+    },
+    {
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "item": "immortalpath:beast_core"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:soul_banner",
+    "count": 1
+  }
+}

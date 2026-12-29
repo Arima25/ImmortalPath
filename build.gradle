@@ -1,0 +1,24 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+version = '0.1.0'
+group = 'com.immortalpath'
+base.archivesName = 'immortalpath'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+neoForge {
+    version = '21.1.269'
+    runs {
+        client { client() }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'immortalpath'
+        }
+    }
+    mods {
+        immortalpath { sourceSet sourceSets.main }
+    }
+}

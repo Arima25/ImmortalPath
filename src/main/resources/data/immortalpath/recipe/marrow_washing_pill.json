@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:dew_grass"
+    },
+    {
+      "item": "immortalpath:dew_grass"
+    },
+    {
+      "item": "immortalpath:beast_core"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:marrow_washing_pill",
+    "count": 1
+  }
+}

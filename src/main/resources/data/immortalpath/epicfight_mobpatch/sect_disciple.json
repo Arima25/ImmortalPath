@@ -1,0 +1,232 @@
+{
+  "isHumanoid": true,
+  "renderer": "minecraft:zombie",
+  "model": "epicfight:entity/biped",
+  "armature": "epicfight:entity/biped",
+  "faction": "neutral",
+  "default_livingmotions": {
+    "idle": "epicfight:biped/living/idle",
+    "walk": "epicfight:biped/living/walk",
+    "chase": "epicfight:biped/living/run"
+  },
+  "attributes": {
+    "impact": 1.0,
+    "armor_negation": 0.0,
+    "max_strikes": 1,
+    "stun_armor": 0.0,
+    "chasing_speed": 1.0,
+    "scale": 1.0
+  },
+  "stun_animations": {
+    "short": "epicfight:biped/combat/hit_short",
+    "long": "epicfight:biped/combat/hit_long",
+    "knockdown": "epicfight:biped/combat/knockdown",
+    "fall": "epicfight:biped/living/landing"
+  },
+  "humanoid_weapon_motions": [
+    {
+      "weapon_categories": "sword",
+      "style": "one_hand",
+      "livingmotions": {
+        "idle": "epicfight:biped/living/idle",
+        "walk": "epicfight:biped/living/walk",
+        "chase": "epicfight:biped/living/run"
+      }
+    },
+    {
+      "weapon_categories": "dagger",
+      "style": "one_hand",
+      "livingmotions": {
+        "idle": "epicfight:biped/living/idle",
+        "walk": "epicfight:biped/living/walk",
+        "chase": "epicfight:biped/living/run"
+      }
+    },
+    {
+      "weapon_categories": "dagger",
+      "style": "two_hand",
+      "livingmotions": {
+        "idle": "epicfight:biped/living/idle",
+        "walk": "epicfight:biped/living/walk",
+        "chase": "epicfight:biped/living/run"
+      }
+    },
+    {
+      "weapon_categories": "spear",
+      "style": "two_hand",
+      "livingmotions": {
+        "idle": "epicfight:biped/living/idle",
+        "walk": "epicfight:biped/living/walk",
+        "chase": "epicfight:biped/living/run"
+      }
+    }
+  ],
+  "combat_behavior": [
+    {
+      "weapon_categories": "sword",
+      "style": "one_hand",
+      "behavior_series": [
+        {
+          "weight": 100,
+          "cooldown": 20,
+          "canBeInterrupted": true,
+          "looping": false,
+          "behaviors": [
+            {
+              "animation": "epicfight:biped/combat/sword_auto1",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.8
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/sword_auto2",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.8
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/sword_auto3",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "weapon_categories": "dagger",
+      "style": "one_hand",
+      "behavior_series": [
+        {
+          "weight": 100,
+          "cooldown": 20,
+          "canBeInterrupted": true,
+          "looping": false,
+          "behaviors": [
+            {
+              "animation": "epicfight:biped/combat/mob_dagger_onehand1",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.2
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/mob_dagger_onehand2",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.2
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/mob_dagger_onehand3",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "weapon_categories": "dagger",
+      "style": "two_hand",
+      "behavior_series": [
+        {
+          "weight": 100,
+          "cooldown": 20,
+          "canBeInterrupted": true,
+          "looping": false,
+          "behaviors": [
+            {
+              "animation": "epicfight:biped/combat/mob_dagger_twohand1",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.2
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/mob_dagger_twohand2",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 2.2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "weapon_categories": "spear",
+      "style": "two_hand",
+      "behavior_series": [
+        {
+          "weight": 100,
+          "cooldown": 20,
+          "canBeInterrupted": true,
+          "looping": false,
+          "behaviors": [
+            {
+              "animation": "epicfight:biped/combat/mob_spear_twohand1",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 3.4
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/mob_spear_twohand2",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 3.4
+                }
+              ]
+            },
+            {
+              "animation": "epicfight:biped/combat/mob_spear_twohand3",
+              "conditions": [
+                {
+                  "predicate": "epicfight:within_distance",
+                  "min": 0,
+                  "max": 3.4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

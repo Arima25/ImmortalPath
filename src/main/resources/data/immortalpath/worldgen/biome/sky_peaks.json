@@ -1,0 +1,52 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 5523071,
+    "fog_color": 12034758,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 7051914,
+    "foliage_color": 6196862,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 3000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "immortalpath:thunderbird",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "immortalpath:stoneback_tyrant",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:patch_grass_forest"
+    ],
+    []
+  ]
+}

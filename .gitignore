@@ -1,0 +1,10 @@
+.gradle/
+build/
+run/
+dist/
+shots/
+node_modules/
+.ruff_cache/
+__pycache__/
+*.stackdump
+.claude/settings.local.json

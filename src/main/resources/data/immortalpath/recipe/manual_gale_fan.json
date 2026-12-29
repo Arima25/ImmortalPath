@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "c:feathers"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:manual_gale_fan",
+    "count": 1
+  }
+}

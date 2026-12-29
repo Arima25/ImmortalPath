@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:nuggets/iron"
+    },
+    {
+      "tag": "c:feathers"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:sleeve_dart",
+    "count": 8
+  }
+}

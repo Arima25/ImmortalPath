@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:venom_lily"
+    },
+    {
+      "item": "immortalpath:venom_sac"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:venom_paste",
+    "count": 1
+  }
+}

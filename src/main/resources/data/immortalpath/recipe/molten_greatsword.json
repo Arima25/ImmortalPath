@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:magma_core"
+    },
+    {
+      "item": "immortalpath:magma_core"
+    },
+    {
+      "item": "immortalpath:magma_core"
+    },
+    {
+      "tag": "c:ingots/netherite"
+    },
+    {
+      "tag": "c:rods/blaze"
+    },
+    {
+      "tag": "c:rods/blaze"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:molten_greatsword",
+    "count": 1
+  }
+}

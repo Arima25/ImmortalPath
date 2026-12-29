@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "immortalpath:beast_core"
+    },
+    {
+      "tag": "c:ender_pearls"
+    },
+    {
+      "tag": "c:nether_stars"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:manual_void_eclipse",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "immortalpath:block/cloudstone",
+    "top": "immortalpath:block/cloudstone",
+    "side": "immortalpath:block/cloudstone"
+  }
+}

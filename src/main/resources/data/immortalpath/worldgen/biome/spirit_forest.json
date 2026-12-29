@@ -1,0 +1,61 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 6970014,
+    "fog_color": 13218767,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 6270598,
+    "foliage_color": 5742712,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 3000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "immortalpath:jade_python",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "immortalpath:thunderbird",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "immortalpath:stoneback_tyrant",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:dark_forest_vegetation",
+      "minecraft:trees_cherry",
+      "minecraft:patch_grass_forest",
+      "minecraft:flower_cherry"
+    ],
+    []
+  ]
+}

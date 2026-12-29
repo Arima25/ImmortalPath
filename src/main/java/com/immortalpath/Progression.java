@@ -1,0 +1,268 @@
+package com.immortalpath;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Bottlenecks and breakthroughs. Training fills a realm's comprehension gauge and stops there; only combat
+ * insight plus a trigger (meditation, or a gatekeeper's scroll or seal) opens the next realm.
+ */
+public class Progression {
+    /** Seconds of stillness a meditation breakthrough takes. */
+    public static final int MEDITATION = 3;
+    private static final ResourceLocation POWER = ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "realm_power");
+
+    /** Carries a player to Five Energies. */
+    public static final DeferredItem<SealItem> SCROLL = SectContent.ITEMS.register("comprehension_scroll",
+            () -> new SealItem(RealmTier.FIVE_ENERGIES));
+    /** Carries a player as far as Ultimate Pinnacle. */
+    public static final DeferredItem<SealItem> SEAL = SectContent.ITEMS.register("comprehension_seal",
+            () -> new SealItem(RealmTier.PINNACLE));
+
+    /** Won only from the master of the Gilded Thunder Court. */
+    public static final DeferredItem<SealItem> GOLDEN_SEAL = SectContent.ITEMS.register("golden_thunder_seal",
+            () -> new SealItem(RealmTier.PINNACLE));
+
+    /** Carries a mortal to Three Flowers; won from the Azure Tiger. */
+    public static final DeferredItem<SealItem> THREE_FLOWERS_SEAL = SectContent.ITEMS.register("three_flowers_seal",
+            () -> new SealItem(RealmTier.THREE_FLOWERS));
+
+    /** Carries a player as far as Ultimate Pinnacle; left, sometimes, by the White Bone Ghost Devil. */
+    public static final DeferredItem<SealItem> WHITE_BONE_SEAL = SectContent.ITEMS.register("white_bone_seal",
+            () -> new SealItem(RealmTier.PINNACLE));
+
+    static void register() {} // loading the class registers the items
+
+    // ---- the gauge ----
+
+    public static boolean bottlenecked(Cultivation c) {
+        return !c.awakened && c.training >= c.realm().comprehension;
+    }
+
+    public static boolean ready(Cultivation c) {
+        return bottlenecked(c) && c.insight >= c.realm().insight;
+    }
+
+    /** Combat insight only settles in while the gauge is full. */
+    public static void insight(Player player, int amount) {
+        Cultivation c = Cultivation.of(player);
+        if (!bottlenecked(c) || c.insight >= c.realm().insight) return;
+        c.insight = Math.min(c.realm().insight, c.insight + amount);
+        if (ready(c)) tell(player, "insight_full");
+        Network.sync(player);
+    }
+
+    static void tell(Player player, String key) {
+        player.displayClientMessage(Component.translatable("msg.immortalpath." + key), true);
+    }
+
+    // ---- breaking through ----
+
+    /** Meditation alone only opens Three Flowers; the higher mortal realms need a gatekeeper's writing. */
+    public static boolean meditate(Player player) {
+        Cultivation c = Cultivation.of(player);
+        if (c.realm() != RealmTier.MORTAL || !ready(c)) return false;
+        breakthrough(player, RealmTier.THREE_FLOWERS);
+        return true;
+    }
+
+    /** Sets the realm and everything that comes with it. Used by breakthroughs, commands and tests. */
+    public static void setRealm(Player player, RealmTier tier) {
+        Cultivation c = Cultivation.of(player);
+        if (tier == RealmTier.QI_CONDENSATION) {
+            Cultivation.awaken(player);
+            return;
+        }
+        c.awakened = false;
+        c.realm = tier.ordinal();
+        c.training = 0;
+        c.insight = 0;
+        c.energy = c.maxEnergy();
+        // lightness footwork comes with the first flower
+        if (tier.dashCharges > 0) Cultivation.learnQuietly(player, Skills.Skill.VOID_STEP);
+        power(player);
+        Network.sync(player);
+    }
+
+    static void breakthrough(Player player, RealmTier tier) {
+        setRealm(player, tier);
+        celebrate(player, tier);
+        if (tier == RealmTier.PINNACLE) Ascension.invite(player);
+    }
+
+    /** The ring and the ink title, seen by everyone nearby. */
+    static void celebrate(Player player, RealmTier tier) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT,
+                SoundSource.PLAYERS, 1f, 0.7f + tier.ordinal() * 0.1f);
+        send(player, new Breakthrough(player.getId(), tier.ordinal()));
+    }
+
+    /** A scroll or seal breaks the bottleneck at once, once the insight is there. */
+    public static class SealItem extends Item {
+        private final RealmTier highest;
+
+        SealItem(RealmTier highest) {
+            super(new Item.Properties().stacksTo(16).fireResistant());
+            this.highest = highest;
+        }
+
+        public boolean apply(Player player) {
+            Cultivation c = Cultivation.of(player);
+            RealmTier next = RealmTier.of(c.realm().ordinal() + 1);
+            String problem = c.awakened || next.ordinal() > highest.ordinal() ? "seal_too_weak"
+                    : !bottlenecked(c) ? "seal_no_bottleneck" : !ready(c) ? "seal_no_insight" : null;
+            if (problem != null) {
+                tell(player, problem);
+                return false;
+            }
+            breakthrough(player, next);
+            return true;
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!level.isClientSide && apply(player)) stack.consume(1, player);
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+
+        @Override
+        public boolean isFoil(ItemStack stack) {
+            return true;
+        }
+    }
+
+    /** The realm's extra striking force, as a plain attribute so every weapon and mod sees it. */
+    static void power(Player player) {
+        AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage == null) return;
+        double bonus = Cultivation.of(player).realm().attack;
+        damage.removeModifier(POWER);
+        if (bonus > 0) damage.addTransientModifier(new AttributeModifier(POWER, bonus, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) power(player);
+    }
+
+    // ---- combat: insight and the marks of each realm ----
+
+    private static final class Combo {
+        int hits;
+        long until;
+    }
+
+    private static final Map<UUID, Combo> COMBOS = new HashMap<>();
+    /** When a fully drawn swing was last made; read after the attack strength has reset. */
+    private static final Map<UUID, Long> CHARGED = new HashMap<>();
+
+    @SubscribeEvent
+    public static void onSwing(AttackEntityEvent event) {
+        Player player = event.getEntity();
+        if (!player.level().isClientSide && player.getAttackStrengthScale(0.5f) > 0.85f) {
+            CHARGED.put(player.getUUID(), player.level().getGameTime());
+        }
+    }
+
+    public static boolean heavy(ItemStack weapon) {
+        return weapon.getItem() instanceof AxeItem || weapon.is(Arsenal.GREAT_SABRE.get()) || weapon.is(Arsenal.THUNDER_GREATSWORD.get())
+                || weapon.is(Arsenal.GUANDAO.get()) || weapon.is(Arsenal.IRON_STAFF.get());
+    }
+
+    @SubscribeEvent
+    public static void onHit(LivingDamageEvent.Post event) {
+        LivingEntity target = event.getEntity();
+        // a direct blow from the hand, not an arrow or an art
+        if (!(event.getSource().getDirectEntity() instanceof Player player) || player.level().isClientSide
+                || !(target instanceof Enemy)) return;
+        Long swung = CHARGED.remove(player.getUUID());
+        if (swung == null || swung != player.level().getGameTime()) return;
+        struck(player, target);
+    }
+
+    /** A clean, fully charged blow: a point of insight, and whatever the realm adds to it. */
+    static void struck(Player player, LivingEntity target) {
+        insight(player, 1);
+        int tier = Cultivation.of(player).getVfxTier();
+        if (tier < 1) return;
+        long now = player.level().getGameTime();
+        Combo combo = COMBOS.computeIfAbsent(player.getUUID(), id -> new Combo());
+        combo.hits = now <= combo.until ? combo.hits + 1 : 1;
+        combo.until = now + 40;
+        boolean finisher = combo.hits >= 3 || !target.isAlive();
+        if (finisher) combo.hits = 0;
+        send(player, new Strike(player.getId(), target.getId(), tier, heavy(player.getMainHandItem()), finisher));
+    }
+
+    // ---- messages ----
+
+    private static void send(Player player, CustomPacketPayload payload) {
+        if (player instanceof ServerPlayer server && server.connection != null && server.connection.hasChannel(payload.type())) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(server, payload);
+        }
+    }
+
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, name));
+    }
+
+    public record Breakthrough(int player, int realm) implements CustomPacketPayload {
+        public static final Type<Breakthrough> TYPE = Progression.type("breakthrough");
+        public static final StreamCodec<ByteBuf, Breakthrough> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Breakthrough::player, ByteBufCodecs.VAR_INT, Breakthrough::realm, Breakthrough::new);
+
+        @Override
+        public Type<Breakthrough> type() {
+            return TYPE;
+        }
+    }
+
+    public record Strike(int player, int target, int tier, boolean heavy, boolean finisher) implements CustomPacketPayload {
+        public static final Type<Strike> TYPE = Progression.type("strike");
+        public static final StreamCodec<ByteBuf, Strike> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Strike::player, ByteBufCodecs.VAR_INT, Strike::target,
+                ByteBufCodecs.VAR_INT, Strike::tier, ByteBufCodecs.BOOL, Strike::heavy,
+                ByteBufCodecs.BOOL, Strike::finisher, Strike::new);
+
+        @Override
+        public Type<Strike> type() {
+            return TYPE;
+        }
+    }
+
+    static void payloads(PayloadRegistrar registrar) {
+        registrar.playToClient(Breakthrough.TYPE, Breakthrough.CODEC, (payload, context) -> ProgressionClient.breakthrough(payload));
+        registrar.playToClient(Strike.TYPE, Strike.CODEC, (payload, context) -> ProgressionClient.strike(payload));
+    }
+}

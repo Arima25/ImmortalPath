@@ -1,0 +1,11 @@
+{
+  "type": "immortalpath:sky_isle",
+  "generator": {
+    "type": "immortalpath:sky_isle",
+    "biome_source": {
+      "type": "immortalpath:sky_isle",
+      "forest": "immortalpath:spirit_forest",
+      "peaks": "immortalpath:sky_peaks"
+    }
+  }
+}
