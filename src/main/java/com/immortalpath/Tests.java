@@ -1389,6 +1389,53 @@ public class Tests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void aHigherRealmIsAHarderBody(GameTestHelper helper) {
+        Player p = player(helper);
+        Progression.setRealm(p, RealmTier.PINNACLE);
+        helper.assertTrue(p.getMaxHealth() == 20 + RealmTier.PINNACLE.health, "more life");
+        p.setHealth(p.getMaxHealth());
+        float health = p.getHealth();
+        p.hurt(helper.getLevel().damageSources().magic(), 10);
+        helper.assertTrue(Math.abs(health - p.getHealth() - 10) < 0.01, "no one's blow is not turned");
+        var husk = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new BlockPos(4, 1, 4));
+        float full = RealmTier.PINNACLE.guard;
+        helper.assertTrue(Progression.guard(Cultivation.of(p), husk) == full, "the whole guard against its equals");
+        var above = helper.spawnWithNoFreeWill(Foes.GHOST_ELDER.get(), new BlockPos(2, 1, 2));
+        Cultivation low = Cultivation.of(player(helper));
+        low.realm = RealmTier.THREE_FLOWERS.ordinal();
+        helper.assertTrue(Progression.guard(low, above) == RealmTier.THREE_FLOWERS.guard / 4, "a quarter, two realms up");
+        husk.discard();
+        above.discard();
+        Progression.setRealm(p, RealmTier.MORTAL);
+        helper.assertTrue(p.getMaxHealth() == 20 && p.getHealth() <= 20, "a mortal again");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void oneTalentToARowAndOnlyInAnOpenRow(GameTestHelper helper) {
+        Player p = player(helper);
+        Cultivation c = Cultivation.of(p);
+        helper.assertFalse(Talents.choose(p, Talents.Talent.IRON_SKIN), "a mortal has none");
+        Progression.setRealm(p, RealmTier.THREE_FLOWERS);
+        helper.assertFalse(Talents.choose(p, Talents.Talent.RIPOSTE), "the next row is shut");
+        helper.assertTrue(Talents.choose(p, Talents.Talent.IRON_SKIN), "the first row is open");
+        helper.assertFalse(Talents.choose(p, Talents.Talent.SWIFT_STEP), "once only");
+        helper.assertTrue(p.getMaxHealth() == 20 + RealmTier.THREE_FLOWERS.health + 4, "iron skin adds hearts");
+        var saved = Cultivation.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, c).getOrThrow();
+        var loaded = Cultivation.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertTrue(Talents.has(loaded, Talents.Talent.IRON_SKIN), "it is saved");
+        helper.assertTrue(c.regressed().talents == 0, "and lost with the life");
+        Progression.setRealm(p, RealmTier.PINNACLE);
+        helper.assertTrue(Talents.choose(p, Talents.Talent.SECOND_WIND), "the third row");
+        p.hurt(helper.getLevel().damageSources().magic(), 1000);
+        helper.assertTrue(p.isAlive() && p.getHealth() > 0, "a second wind");
+        p.invulnerableTime = 0;
+        p.hurt(helper.getLevel().damageSources().magic(), 1000);
+        helper.assertTrue(!p.isAlive() || p.getHealth() <= 0, "but not twice");
+        helper.succeed();
+    }
+
     private static AzureTiger tiger(GameTestHelper helper) {
         var level = helper.getLevel();
         AzureTiger tiger = (AzureTiger) helper.spawnWithNoFreeWill(Foes.LOOM_ELDER.get(), new BlockPos(4, 1, 4));

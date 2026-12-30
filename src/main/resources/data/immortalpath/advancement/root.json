@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:beginner_guide"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancement.immortalpath.root"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.root.desc"
+    },
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/deepslate.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

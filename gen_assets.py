@@ -406,7 +406,7 @@ lang.update({
     "hud.immortalpath.toxicity": "Pill toxicity %s/100",
     "hud.immortalpath.venom": "Venom coating: %s hits",
     "msg.immortalpath.no_weapon": "Hold a sword, spear or bow to use a weapon art",
-    "msg.immortalpath.mastery": "Your %s art deepens: mastery %s",
+    "msg.immortalpath.mastery": "Your %s art deepens: mastery %s (+%s%% damage)",
     "msg.immortalpath.toxic": "Too many pills! Their toxins turn on you.",
     "msg.immortalpath.venom_applied": "Your weapon is coated in venom (%s hits)",
 })
@@ -660,10 +660,11 @@ lang.update({
     "screen.immortalpath.root": "Root: %s",
     "screen.immortalpath.life": "Life: %s",
     "screen.immortalpath.sects": "Sect victories: %s",
-    "screen.immortalpath.mastery_sword": "Sword mastery: %s / 10",
-    "screen.immortalpath.mastery_spear": "Spear mastery: %s / 10",
-    "screen.immortalpath.mastery_bow": "Bow mastery: %s / 10",
-    "screen.immortalpath.mastery_exotic": "Fan mastery: %s / 10",
+    "screen.immortalpath.mastery_sword": "Sword art: %s/10 (+%s%%)",
+    "screen.immortalpath.mastery_spear": "Spear art: %s/10 (+%s%%)",
+    "screen.immortalpath.mastery_bow": "Bow art: %s/10 (+%s%%)",
+    "screen.immortalpath.mastery_exotic": "Fan art: %s/10 (+%s%%)",
+    "screen.immortalpath.realm_power": "+%s HP, +%s atk, -%s%%",
     "screen.immortalpath.toxicity": "Pill toxin: %s",
     "screen.immortalpath.venom": "Venom: %s",
     "screen.immortalpath.souls": "Bannered souls: %s",
@@ -903,6 +904,39 @@ lang.update({
 
 lang["key.immortalpath.roll"] = "Roll"
 lang["key.immortalpath.parry"] = "Parry"
+lang["talent.immortalpath.iron_skin"] = 'Iron Skin'
+lang["talent.immortalpath.iron_skin.desc"] = 'Two more hearts.'
+lang["talent.immortalpath.swift_step"] = 'Swift Step'
+lang["talent.immortalpath.swift_step.desc"] = 'You move 10% faster.'
+lang["talent.immortalpath.deep_breath"] = 'Deep Breath'
+lang["talent.immortalpath.deep_breath.desc"] = 'Qi returns half again as fast.'
+lang["talent.immortalpath.riposte"] = 'Riposte'
+lang["talent.immortalpath.riposte.desc"] = 'After a parry, your next melee hit within 5 seconds does double damage.'
+lang["talent.immortalpath.light_body"] = 'Light Body'
+lang["talent.immortalpath.light_body.desc"] = 'Falls no longer hurt you.'
+lang["talent.immortalpath.clear_blood"] = 'Clear Blood'
+lang["talent.immortalpath.clear_blood.desc"] = 'Poison cannot take hold, and fire does half damage.'
+lang["talent.immortalpath.executioner"] = 'Executioner'
+lang["talent.immortalpath.executioner.desc"] = '20% more damage to foes below 30% health.'
+lang["talent.immortalpath.mountain"] = 'Unmoving Mountain'
+lang["talent.immortalpath.mountain.desc"] = 'Blows barely push you back.'
+lang["talent.immortalpath.second_wind"] = 'Second Wind'
+lang["talent.immortalpath.second_wind.desc"] = 'Survive a killing blow with some health, once every 5 minutes.'
+lang["talent.immortalpath.qi_siphon"] = 'Qi Siphon'
+lang["talent.immortalpath.qi_siphon.desc"] = 'Each melee hit returns 5 qi.'
+lang["talent.immortalpath.blood_siphon"] = 'Blood Siphon'
+lang["talent.immortalpath.blood_siphon.desc"] = 'Heal for 8% of your melee damage.'
+lang["talent.immortalpath.frugal"] = 'Frugal Arts'
+lang["talent.immortalpath.frugal.desc"] = 'Arts cost 20% less qi.'
+lang["screen.immortalpath.talents"] = 'Talents'
+lang["screen.immortalpath.talents_title"] = 'Talent Tree'
+lang["screen.immortalpath.talents_hint"] = 'One in each row, kept until your next life.'
+lang["msg.immortalpath.talent_waiting"] = 'A talent awaits you. Open your character sheet.'
+lang["msg.immortalpath.talent_taken"] = 'You take up %s.'
+lang["msg.immortalpath.second_wind"] = 'Second Wind!'
+lang["msg.immortalpath.milestone_3"] = '%s milestone: you strike faster.'
+lang["msg.immortalpath.milestone_7"] = '%s milestone: every third blow lands far harder.'
+lang["msg.immortalpath.milestone_10"] = '%s milestone: your weapon begins to glow.'
 
 import gen_arsenal
 gen_arsenal.build(A, D, ID, put, png, recipe, lang)
@@ -918,6 +952,7 @@ import gen_foes
 gen_foes.build(A, D, ID, RES, put, png, recipe, lang, skin, noisy, fill, spawn)
 import gen_suruhtra
 gen_suruhtra.build(A, ID, put, png, recipe, lang)
+
 put(A / "lang/en_us.json", lang)
 print("assets written")
 

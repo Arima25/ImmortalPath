@@ -29,6 +29,7 @@ public class Alchemy {
         c.alchemyXp = Math.min(Mastery.xpFor(Mastery.MAX_MASTERY), c.alchemyXp + amount);
         if (level(c) > before) {
             player.displayClientMessage(Component.translatable("msg.immortalpath.alchemy", level(c)), false);
+            Progression.grew(player, Progression.BREWED, 0);
         }
         if (player instanceof ServerPlayer) Network.sync(player);
     }

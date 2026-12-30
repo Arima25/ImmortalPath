@@ -67,6 +67,9 @@ class CharacterScreen extends Screen {
         List<Skills.Skill> skills = learned();
         known = skills.size();
         int y = top + 22;
+        Component talents = Component.translatable("screen.immortalpath.talents");
+        addRenderableWidget(Button.builder(Talents.waiting(data()) ? Component.literal("! ").append(talents) : talents,
+                button -> minecraft.setScreen(new TalentScreen(this))).bounds(left, top + HEIGHT - 16, column / 2 - 6, 16).build());
         scrolled = Math.max(0, Math.min(scrolled, known - ROWS));
         for (Skills.Skill skill : shown(skills)) {
             if (!skill.passive()) {
@@ -235,6 +238,10 @@ class CharacterScreen extends Screen {
                 lines.add(need("need_master", Progression.slewMaster(c)));
             }
         }
+        RealmTier tier = c.realm();
+        if (tier.health > 0) {
+            lines.add(line("realm_power", tier.health, (int) Math.round(tier.attack), Math.round(tier.guard * 100)));
+        }
         if (c.awakened) {
             lines.add(line("root", Component.translatable("root.immortalpath." + Cultivation.ROOTS[c.root])));
         }
@@ -245,7 +252,8 @@ class CharacterScreen extends Screen {
             // fans and umbrellas share one mastery
             String name = weapon == Mastery.Weapon.FAN ? "exotic" : weapon.name().toLowerCase(Locale.ROOT);
             lines.add(Mastery.awaitsTrial(c, weapon) ? line("trial_" + name).copy().withColor(0xFFC848)
-                    : line("mastery_" + name, Mastery.level(c, weapon)));
+                    : line("mastery_" + name, Mastery.level(c, weapon),
+                            Math.round(Mastery.BONUS_PER_LEVEL * Mastery.level(c, weapon) * 100)));
         }
         lines.add(line("alchemy", Alchemy.level(c)));
         lines.add(line("toxicity", c.toxicity));
@@ -258,7 +266,7 @@ class CharacterScreen extends Screen {
         // the longer realm names take two lines; everything else is cut to one
         List<FormattedCharSequence> shown = new ArrayList<>(font.split(lines.get(0), column - 4));
         for (Component text : lines.subList(1, lines.size())) shown.add(fit(text, column - 4));
-        int step = Math.min(13, (HEIGHT - 26) / shown.size()), y = top + 20;
+        int step = Math.min(13, (HEIGHT - 44) / shown.size()), y = top + 20;
         for (FormattedCharSequence text : shown) {
             g.drawString(font, text, left, y, 0xDDDDDD);
             y += step;

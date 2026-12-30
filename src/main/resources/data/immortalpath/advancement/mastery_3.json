@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:iron_spear"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancement.immortalpath.mastery_3"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.mastery_3.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:root"
+}

@@ -60,6 +60,7 @@ public class Network {
         VoidStep.payloads(registrar);
         Progression.payloads(registrar);
         Guard.payloads(registrar);
+        Talents.payloads(registrar);
         ThunderLord.payloads(registrar);
         AzureTiger.payloads(registrar);
         Suruhtra.payloads(registrar);

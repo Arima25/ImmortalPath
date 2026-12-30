@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:white_bone_seal"
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancement.immortalpath.all_talents"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.all_talents.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:talent"
+}

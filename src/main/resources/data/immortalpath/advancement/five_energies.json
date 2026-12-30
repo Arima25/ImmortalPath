@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:comprehension_scroll"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancement.immortalpath.five_energies"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.five_energies.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:three_flowers"
+}

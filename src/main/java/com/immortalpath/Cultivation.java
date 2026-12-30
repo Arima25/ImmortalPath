@@ -46,6 +46,8 @@ public class Cultivation {
     public int alchemyXp;
     /** Weapon trials passed, one bit per {@link Mastery.Weapon}. */
     public int trials;
+    /** The talent taken in each row of the tree, two bits a row. Lost on regression; see {@link Talents}. */
+    public int talents;
     /** Great sect masters defeated in this life, one bit per {@link SectCourt.Kind}. */
     public int masters;
     /** How many times this soul has died and woken again. */
@@ -145,8 +147,10 @@ public class Cultivation {
             CompoundTag.CODEC.optionalFieldOf("seized", new CompoundTag()).forGetter(c -> c.seized),
             Codec.INT.optionalFieldOf("alchemy_xp", 0).forGetter(c -> c.alchemyXp),
             Codec.INT.optionalFieldOf("weapon_trials", 0).forGetter(c -> c.trials),
-            Codec.INT.optionalFieldOf("masters", 0).forGetter(c -> c.masters)
-    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters) -> {
+            Codec.INT.optionalFieldOf("masters", 0).forGetter(c -> c.masters),
+            Codec.INT.optionalFieldOf("talents", 0).forGetter(c -> c.talents)
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents) -> {
+        c.talents = talents;
         c.alchemyXp = alchemy;
         c.trials = trials;
         c.masters = masters;
@@ -226,10 +230,14 @@ public class Cultivation {
         c.trainingCarry += amount * (4 + Math.min(c.regressions, 8))
                 * (Artifact.inside(player) ? Artifact.TIME_FLOW : 1);
         boolean stuck = Progression.bottlenecked(c);
+        int before = c.training;
         c.training += c.trainingCarry / 4;
         c.trainingCarry %= 4;
+        if (!c.awakened) c.training = Math.min(c.training, c.realm().comprehension);
+        // each tenth of the gauge is felt; past the mortal realms, each hundred
+        int step = c.awakened ? 100 : Math.max(1, c.realm().comprehension / 10);
+        if (c.training / step > before / step) Progression.grew(player, Progression.TRAINED, c.training / step);
         if (c.awakened) return;
-        c.training = Math.min(c.training, c.realm().comprehension);
         if (!stuck && Progression.bottlenecked(c)) Progression.tell(player, "bottleneck");
     }
 

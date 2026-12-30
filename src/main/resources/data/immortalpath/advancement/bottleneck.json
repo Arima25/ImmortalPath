@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:spirit_stele"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancement.immortalpath.bottleneck"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.bottleneck.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:root"
+}

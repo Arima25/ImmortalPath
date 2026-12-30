@@ -9,6 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -41,6 +45,7 @@ public class Progression {
     /** Seconds of stillness a meditation breakthrough takes. */
     public static final int MEDITATION = 3;
     private static final ResourceLocation POWER = ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "realm_power");
+    private static final ResourceLocation VIGOR = ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "realm_health");
 
     /** Carries a player to Five Energies. */
     public static final DeferredItem<SealItem> SCROLL = SectContent.ITEMS.register("comprehension_scroll",
@@ -185,9 +190,35 @@ public class Progression {
 
     /** The ring and the ink title, seen by everyone nearby. */
     static void celebrate(Player player, RealmTier tier) {
+        // the new body arrives whole, and is borne up off the ground for a breath
+        power(player);
+        player.setHealth(player.getMaxHealth());
+        player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 24, 0, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, false, false));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT,
                 SoundSource.PLAYERS, 1f, 0.7f + tier.ordinal() * 0.1f);
         send(player, new Breakthrough(player.getId(), tier.ordinal()));
+        if (tier == RealmTier.THREE_FLOWERS && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            flowers(level, player);
+        }
+        if (Talents.waiting(Cultivation.of(player))) {
+            player.displayClientMessage(Component.translatable("msg.immortalpath.talent_waiting"), false);
+        }
+    }
+
+    /** Three Flowers Gathering at the Crown: a lotus seal for essence, breath and spirit above the head. */
+    private static void flowers(net.minecraft.server.level.ServerLevel level, Player player) {
+        for (int flower = 0; flower < 3; flower++) {
+            double turn = flower * Math.PI * 2 / 3;
+            double x = player.getX() + Math.cos(turn) * 0.8, z = player.getZ() + Math.sin(turn) * 0.8;
+            for (int petal = 0; petal < 8; petal++) {
+                double a = petal * Math.PI / 4;
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, x + Math.cos(a) * 0.3,
+                        player.getY() + 2.9, z + Math.sin(a) * 0.3, 1, 0, 0, 0, 0);
+            }
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES, x, player.getY() + 3, z, 12,
+                    0.25, 0.1, 0.25, 0);
+        }
     }
 
     /** A scroll or seal breaks the bottleneck at once, once the insight is there. */
@@ -229,8 +260,20 @@ public class Progression {
         }
     }
 
-    /** The realm's extra striking force, as a plain attribute so every weapon and mod sees it. */
+    /** The realm's extra striking force and health, as plain attributes so every weapon and mod sees them. */
     static void power(Player player) {
+        AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            Cultivation c = Cultivation.of(player);
+            int extra = c.realm().health + (Talents.has(c, Talents.Talent.IRON_SKIN) ? 4 : 0);
+            AttributeModifier had = health.getModifier(VIGOR);
+            // saved with the player, so a full bar is still full after logging back in
+            if (had == null ? extra > 0 : had.amount() != extra) {
+                health.removeModifier(VIGOR);
+                if (extra > 0) health.addPermanentModifier(new AttributeModifier(VIGOR, extra, AttributeModifier.Operation.ADD_VALUE));
+                if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+            }
+        }
         AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage == null) return;
         double bonus = Cultivation.of(player).realm().attack;
@@ -241,6 +284,44 @@ public class Progression {
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) power(player);
+    }
+
+    /**
+     * The share of a creature's blow this player turns aside: all of the realm's guard against an enemy of the same
+     * realm or lower, and half as much again for each realm the enemy stands above.
+     */
+    static float guard(Cultivation c, net.minecraft.world.entity.Entity attacker) {
+        Threat.Entry entry = Threat.of(attacker);
+        int above = entry == null ? 0 : Math.max(0, entry.realm().ordinal() - c.rank());
+        return c.realm().guard / (1 << above);
+    }
+
+    /** A higher body turns part of a creature's blow aside; the Tiger's finger and the void go straight through. */
+    @SubscribeEvent
+    public static void onGuard(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
+                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || event.getSource().is(DamageTypeTags.BYPASSES_RESISTANCE)
+                || event.getSource().is(AzureTiger.SEVERING)) return;
+        // falls and fire are no one's blow
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == player) return;
+        float guard = guard(Cultivation.of(player), attacker);
+        if (guard > 0) event.setAmount(event.getAmount() * (1 - guard));
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+        power(event.getEntity());
+        if (!event.isEndConquered()) event.getEntity().setHealth(event.getEntity().getMaxHealth());
+    }
+
+    // ---- growth that is not a breakthrough ----
+
+    public static final int TRAINED = 0, MASTERED = 1, BREWED = 2;
+
+    /** Shows everyone nearby that something in this player has grown. */
+    static void grew(Player player, int kind, int detail) {
+        send(player, new Growth(player.getId(), kind, detail));
     }
 
     // ---- combat: insight and the marks of each realm ----
@@ -318,6 +399,18 @@ public class Progression {
         }
     }
 
+    public record Growth(int player, int kind, int detail) implements CustomPacketPayload {
+        public static final Type<Growth> TYPE = Progression.type("growth");
+        public static final StreamCodec<ByteBuf, Growth> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Growth::player, ByteBufCodecs.VAR_INT, Growth::kind,
+                ByteBufCodecs.VAR_INT, Growth::detail, Growth::new);
+
+        @Override
+        public Type<Growth> type() {
+            return TYPE;
+        }
+    }
+
     public record Strike(int player, int target, int tier, boolean heavy, boolean finisher) implements CustomPacketPayload {
         public static final Type<Strike> TYPE = Progression.type("strike");
         public static final StreamCodec<ByteBuf, Strike> CODEC = StreamCodec.composite(
@@ -333,6 +426,7 @@ public class Progression {
 
     static void payloads(PayloadRegistrar registrar) {
         registrar.playToClient(Breakthrough.TYPE, Breakthrough.CODEC, (payload, context) -> ProgressionClient.breakthrough(payload));
+        registrar.playToClient(Growth.TYPE, Growth.CODEC, (payload, context) -> ProgressionClient.growth(payload));
         registrar.playToClient(Strike.TYPE, Strike.CODEC, (payload, context) -> ProgressionClient.strike(payload));
     }
 }

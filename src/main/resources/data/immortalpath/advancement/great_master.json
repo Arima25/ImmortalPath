@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:azure_challenge"
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancement.immortalpath.great_master"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.great_master.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:sect_victory"
+}

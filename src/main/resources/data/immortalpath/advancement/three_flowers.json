@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:three_flowers_seal"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancement.immortalpath.three_flowers"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.three_flowers.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:bottleneck"
+}

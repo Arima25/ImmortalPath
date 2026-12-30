@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:sect_gate"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancement.immortalpath.sect_victory"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.sect_victory.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:root"
+}

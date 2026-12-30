@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:soul_banner"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancement.immortalpath.regression"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.regression.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:root"
+}

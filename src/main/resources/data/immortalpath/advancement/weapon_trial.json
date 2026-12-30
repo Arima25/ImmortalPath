@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:guandao"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancement.immortalpath.weapon_trial"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.weapon_trial.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:mastery_3"
+}

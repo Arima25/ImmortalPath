@@ -264,7 +264,8 @@ public class Skills {
 
     /** What an art costs this cultivator: lightning comes easier to a body made of it. */
     static int cost(Cultivation c, Skill skill) {
-        return skill.lightning() && c.knows(Skill.THUNDER_BODY) ? skill.cost * 7 / 10 : skill.cost;
+        int cost = skill.lightning() && c.knows(Skill.THUNDER_BODY) ? skill.cost * 7 / 10 : skill.cost;
+        return Talents.has(c, Talents.Talent.FRUGAL) ? cost * 4 / 5 : cost;
     }
 
     static boolean spend(Player player, Skill skill) {
@@ -390,6 +391,7 @@ public class Skills {
 
     /** Set while a Palace spark is landing: a spark is never answered with a spark. */
     private static boolean sparking;
+
     /** The Sacred Lightning Body and the Palace turn lightning aside; the Palace answers a blow with a spark. */
     @SubscribeEvent
     public static void onStruck(LivingIncomingDamageEvent event) {
@@ -476,6 +478,7 @@ public class Skills {
         boolean meditating = player.isShiftKeyDown() && player.onGround()
                 && player.walkDist - player.walkDistO < 0.01f;
         int regen = c.realm().regen;
+        if (Talents.has(c, Talents.Talent.DEEP_BREATH)) regen = regen * 3 / 2;
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));
         // stillness at a full bottleneck is one way through it
         if (meditating && c.realm() == RealmTier.MORTAL && Progression.ready(c)) {

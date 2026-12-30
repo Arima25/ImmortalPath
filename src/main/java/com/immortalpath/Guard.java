@@ -133,6 +133,7 @@ public class Guard {
         state.parryFrom = now;
         if (event.getSource().getEntity() instanceof LivingEntity attacker) Moves.parried(attacker);
         Progression.insight(player, 4);
+        Talents.parried(player);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND,
                 SoundSource.PLAYERS, 0.7f, 1.8f);
         if (player.level() instanceof ServerLevel server) {

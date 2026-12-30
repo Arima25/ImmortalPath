@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:manual_reed_step"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancement.immortalpath.art"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.art.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:root"
+}

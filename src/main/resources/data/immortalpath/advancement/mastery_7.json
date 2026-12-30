@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "immortalpath:great_sabre"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancement.immortalpath.mastery_7"
+    },
+    "description": {
+      "translate": "advancement.immortalpath.mastery_7.desc"
+    },
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "immortalpath:weapon_trial"
+}
