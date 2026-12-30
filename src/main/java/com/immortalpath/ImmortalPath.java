@@ -67,6 +67,7 @@ public class ImmortalPath {
         NeoForge.EVENT_BUS.register(Threat.class);
         NeoForge.EVENT_BUS.register(Progression.class);
         NeoForge.EVENT_BUS.register(Talents.class);
+        NeoForge.EVENT_BUS.register(Achievements.class);
         if (FMLEnvironment.dist.isClient()) Client.init(modBus);
     }
 }

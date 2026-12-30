@@ -64,6 +64,27 @@ ZH.update({
     "msg.immortalpath.milestone_10": "%s里程：兵刃生辉。",
 })
 
+ZH.update({
+    f"advancement.{M}.root": "修仙：不朽之途", f"advancement.{M}.root.desc": "凡途自凡人始。以战斗与冥想修炼。",
+    f"advancement.{M}.bottleneck": "瓶颈", f"advancement.{M}.bottleneck.desc": "蓄满感悟，再以蓄力重击求战悟。",
+    f"advancement.{M}.three_flowers": "三花聚顶", f"advancement.{M}.three_flowers.desc": "凡人感悟、战悟皆满时，潜行静立。",
+    f"advancement.{M}.five_energies": "五气朝元", f"advancement.{M}.five_energies.desc": "研读宗门长老的悟道卷轴。",
+    f"advancement.{M}.pinnacle": "登峰造极", f"advancement.{M}.pinnacle.desc": "悟道印、兵器五级、丹术五级，并斩一大宗主。",
+    f"advancement.{M}.qi_condensation": "炼气", f"advancement.{M}.qi_condensation.desc": "穿过天界浮岛的登仙门。",
+    f"advancement.{M}.art": "初得功法", f"advancement.{M}.art.desc": "研读秘籍，习得一门功法。",
+    f"advancement.{M}.talent": "天赋初成", f"advancement.{M}.talent.desc": "于人物面板择一天赋。",
+    f"advancement.{M}.all_talents": "天赋大成", f"advancement.{M}.all_talents.desc": "四行天赋皆有所择。",
+    f"advancement.{M}.mastery_3": "熟手", f"advancement.{M}.mastery_3.desc": "兵器造诣三级：出手更快。",
+    f"advancement.{M}.weapon_trial": "试炼有成", f"advancement.{M}.weapon_trial.desc": "只用一门兵器击杀精英，通过试炼。",
+    f"advancement.{M}.mastery_7": "杀招", f"advancement.{M}.mastery_7.desc": "兵器造诣七级：第三击势大力沉。",
+    f"advancement.{M}.mastery_10": "兵刃生辉", f"advancement.{M}.mastery_10.desc": "兵器造诣十级：兵刃生辉。",
+    f"advancement.{M}.alchemy_1": "初开丹炉", f"advancement.{M}.alchemy_1.desc": "炼丹或制毒膏，丹术达一级。",
+    f"advancement.{M}.alchemy_5": "丹道有成", f"advancement.{M}.alchemy_5.desc": "丹术达五级。",
+    f"advancement.{M}.sect_victory": "踢馆", f"advancement.{M}.sect_victory.desc": "击败一位宗门长老。",
+    f"advancement.{M}.great_master": "斩巨擘", f"advancement.{M}.great_master.desc": "参与击败一位大宗门之主。",
+    f"advancement.{M}.regression": "重活一世", f"advancement.{M}.regression.desc": "身死，携功法重新醒来。",
+})
+
 ZH.update(keys("key", {
     "weapon_art": "兵器绝技", "sanctum": "进出洞天", "character": "人物与功法", "roll": "翻滚", "parry": "招架",
 }))

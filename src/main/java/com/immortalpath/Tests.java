@@ -1436,6 +1436,23 @@ public class Tests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void progressIsWrittenInTheAdvancements(GameTestHelper helper) {
+        var p = serverPlayer(helper);
+        var players = helper.getLevel().getServer().getPlayerList();
+        try {
+            Progression.setRealm(p, RealmTier.PINNACLE);
+            Achievements.update(p);
+            for (String page : new String[]{"root", "bottleneck", "three_flowers", "five_energies", "pinnacle"}) {
+                helper.assertTrue(Achievements.has(p, page), "earned " + page);
+            }
+            helper.assertFalse(Achievements.has(p, "qi_condensation") || Achievements.has(p, "talent"), "not yet earned");
+        } finally {
+            players.remove(p);
+        }
+        helper.succeed();
+    }
+
     private static AzureTiger tiger(GameTestHelper helper) {
         var level = helper.getLevel();
         AzureTiger tiger = (AzureTiger) helper.spawnWithNoFreeWill(Foes.LOOM_ELDER.get(), new BlockPos(4, 1, 4));

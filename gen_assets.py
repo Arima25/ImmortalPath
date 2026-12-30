@@ -1127,5 +1127,58 @@ put(A / "models/item/white_bone_seal.json", {"parent": "minecraft:item/generated
 put(A / "lang/en_us.json", lang)
 
 # last, so that every English line above has its Chinese one
+# progress in the advancement screen; Achievements.java grants them
+for name, parent, icon, frame, title, text in [
+        ('root', None, 'beginner_guide', 'task', 'Cultivation: Immortal Path',
+         'Every road starts mortal. Train by fighting and meditating.'),
+        ('bottleneck', 'root', 'spirit_stele', 'task', 'The Bottleneck',
+         'Fill your comprehension gauge. Then land charged hits to gain insight.'),
+        ('three_flowers', 'bottleneck', 'three_flowers_seal', 'goal', 'Three Flowers',
+         'As a mortal with full gauge and insight, sneak and stand still.'),
+        ('five_energies', 'three_flowers', 'comprehension_scroll', 'goal', 'Five Energies',
+         'Read a Comprehension Scroll from a sect elder.'),
+        ('pinnacle', 'five_energies', 'comprehension_seal', 'challenge', 'Ultimate Pinnacle',
+         'A seal, weapon mastery 5, alchemy 5 and a slain sect master.'),
+        ('qi_condensation', 'pinnacle', 'ascension_talisman', 'challenge', 'Qi Condensation',
+         'Pass the Ascension Gate on the sky isle.'),
+        ('art', 'root', 'manual_reed_step', 'task', 'First Art',
+         'Learn an art from a manual.'),
+        ('talent', 'three_flowers', 'jian', 'task', 'A Talent',
+         'Choose a talent on your character sheet.'),
+        ('all_talents', 'talent', 'white_bone_seal', 'challenge', 'The Whole Tree',
+         'Choose a talent in all four rows.'),
+        ('mastery_3', 'root', 'iron_spear', 'task', 'Practised Hand',
+         'Weapon mastery 3: you strike faster.'),
+        ('weapon_trial', 'mastery_3', 'guandao', 'goal', 'Proven',
+         'Win a weapon trial: fell an elite with that weapon alone.'),
+        ('mastery_7', 'weapon_trial', 'great_sabre', 'goal', 'Finishing Stroke',
+         'Weapon mastery 7: every third blow lands far harder.'),
+        ('mastery_10', 'mastery_7', 'thunder_greatsword', 'challenge', 'Shining Blade',
+         'Weapon mastery 10: your weapon glows.'),
+        ('alchemy_1', 'root', 'qi_gathering_pill', 'task', 'First Furnace',
+         'Reach alchemy level 1 by refining pills or venom paste.'),
+        ('alchemy_5', 'alchemy_1', 'marrow_washing_pill', 'goal', 'Master of the Furnace',
+         'Reach alchemy level 5.'),
+        ('sect_victory', 'root', 'sect_gate', 'task', 'Challenger',
+         'Defeat the elder of a sect.'),
+        ('great_master', 'sect_victory', 'azure_challenge', 'challenge', 'Giant Slayer',
+         'Help defeat a great sect master.'),
+        ('regression', 'root', 'soul_banner', 'task', 'Once More',
+         'Die, and wake again with your arts.'),
+        ]:
+    page = {"display": {"icon": {"id": f"{ID}:{icon}"}, "frame": frame,
+                        "title": {"translate": f"advancement.{ID}.{name}"},
+                        "description": {"translate": f"advancement.{ID}.{name}.desc"},
+                        "announce_to_chat": parent is not None},
+            "criteria": {"done": {"trigger": "minecraft:impossible"}}}
+    if parent:
+        page["parent"] = f"{ID}:{parent}"
+    else:
+        page["display"]["background"] = "minecraft:textures/block/deepslate.png"
+    put(D / f"advancement/{name}.json", page)
+    lang[f"advancement.{ID}.{name}"] = title
+    lang[f"advancement.{ID}.{name}.desc"] = text
+put(A / "lang/en_us.json", lang)
+
 import gen_zh
 gen_zh.build(A, put, lang)
