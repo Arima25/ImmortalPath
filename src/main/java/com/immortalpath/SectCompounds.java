@@ -41,6 +41,12 @@ public class SectCompounds {
                 Blocks.DARK_OAK_LOG, Blocks.DEEPSLATE_TILES, Blocks.SOUL_LANTERN, Blocks.BLACK_WOOL), () -> Foes.LANTERN_GATE.get());
         court("ghost", new Look(Blocks.MUD_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.POLISHED_DEEPSLATE,
                 Blocks.BONE_BLOCK, Blocks.DARK_OAK_PLANKS, Blocks.SOUL_LANTERN, Blocks.WHITE_WOOL), () -> Foes.GHOST_GATE.get());
+        court("cinder", new Look(Blocks.STONE_BRICKS, Blocks.POLISHED_BLACKSTONE, Blocks.BRICKS,
+                Blocks.STRIPPED_MANGROVE_LOG, Blocks.DARK_OAK_PLANKS, Blocks.LANTERN, Blocks.RED_WOOL), () -> SectContent.SECT_GATE.get());
+        court("frost", new Look(Blocks.SMOOTH_QUARTZ, Blocks.PRISMARINE_BRICKS, Blocks.PACKED_ICE,
+                Blocks.QUARTZ_PILLAR, Blocks.BLUE_ICE, Blocks.SOUL_LANTERN, Blocks.LIGHT_BLUE_WOOL), () -> Foes.FROST_GATE.get());
+        court("iron", new Look(Blocks.ANDESITE, Blocks.POLISHED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE,
+                Blocks.STRIPPED_SPRUCE_LOG, Blocks.DEEPSLATE_BRICKS, Blocks.LANTERN, Blocks.BROWN_WOOL), () -> Foes.IRON_GATE.get());
     }
 
     private static DeferredHolder<Feature<?>, Court> court(String sect, Look look, Supplier<Block> gate) {
@@ -126,7 +132,7 @@ public class SectCompounds {
         FEATURES.register(modBus);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             var command = Commands.literal("buildsect").requires(source -> source.hasPermission(2));
-            for (String sect : new String[]{"loom", "thunder", "lantern", "ghost"}) {
+            for (String sect : new String[]{"loom", "thunder", "lantern", "ghost", "cinder", "frost", "iron"}) {
                 command = command.then(Commands.literal(sect).executes(context -> {
                     var source = context.getSource();
                     // ahead of the builder by enough that the walls do not close over them

@@ -9,6 +9,12 @@
     "minecraft:snowy_slopes",
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga",
+    "minecraft:ice_spikes",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands"
   ]
 }

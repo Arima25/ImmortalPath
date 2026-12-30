@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:savanna_plateau",
+    "minecraft:stony_shore",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands"
+  ],
+  "features": "immortalpath:iron_compound",
+  "step": "surface_structures"
+}

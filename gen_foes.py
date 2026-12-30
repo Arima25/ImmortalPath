@@ -168,7 +168,11 @@ def build(A, D, ID, RES, put, png, recipe, lang, skin, noisy, fill, spawn):
     # each great sect's court generates in the country it rules
     for sect, biomes, chance in (("loom", "#c:is_plains", 400), ("thunder", "#minecraft:is_mountain", 220),
                                  ("lantern", "#minecraft:is_ocean", 700),
-                                 ("ghost", "#c:is_swamp", 300)):
+                                 ("ghost", "#c:is_swamp", 300),
+                                 ("cinder", [f"minecraft:{b}" for b in ("plains", "sunflower_plains", "savanna")], 300),
+                                 ("frost", "#c:is_snowy", 200),
+                                 ("iron", [f"minecraft:{b}" for b in ("windswept_hills", "savanna_plateau", "stony_shore",
+                                                                      "badlands", "wooded_badlands")], 250)):
         name = f"{sect}_compound"
         put(D / f"worldgen/configured_feature/{name}.json", {"type": f"{ID}:{name}", "config": {}})
         put(D / f"worldgen/placed_feature/{name}.json", {"feature": f"{ID}:{name}", "placement": [

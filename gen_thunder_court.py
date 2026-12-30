@@ -445,10 +445,12 @@ def data(A, D, put, png):
     put(D / "worldgen/structure/thunder_court.json", {
         "type": f"{ID}:thunder_court", "step": "surface_structures", "spawn_overrides": {},
         "biomes": [f"minecraft:{b}" for b in ("jagged_peaks", "frozen_peaks", "stony_peaks", "snowy_slopes",
-                                             "windswept_hills", "windswept_gravelly_hills", "windswept_forest")]})
+                                             "windswept_hills", "windswept_gravelly_hills", "windswept_forest",
+                                             "snowy_plains", "snowy_taiga", "ice_spikes", "badlands",
+                                             "wooded_badlands", "eroded_badlands")]})
     put(D / "worldgen/structure_set/thunder_court.json", {
         "structures": [{"structure": f"{ID}:thunder_court", "weight": 1}],
-        "placement": {"type": "minecraft:random_spread", "spacing": 48, "separation": 20, "salt": 731942155}})
+        "placement": {"type": "minecraft:random_spread", "spacing": 32, "separation": 14, "salt": 731942155}})
 
     heart = Image.new("RGBA", (16, 16), (236, 232, 222, 255))
     for x in range(16):

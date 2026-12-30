@@ -379,7 +379,7 @@ public class Tests {
         var level = helper.getLevel();
         var placed = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         BlockPos high = helper.absolutePos(new BlockPos(4, 1, 4)).above(120);
-        for (String sect : new String[]{"loom", "thunder", "lantern"}) {
+        for (String sect : new String[]{"loom", "thunder", "lantern", "cinder", "frost", "iron"}) {
             helper.assertTrue(placed.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
                     ImmortalPath.MODID, sect + "_compound")), sect + " generates");
             helper.assertTrue(SectCompounds.build(level, high, sect), sect + " can be raised");
@@ -393,6 +393,9 @@ public class Tests {
         }
         var biomes = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
         var homes = java.util.Map.of("loom", net.minecraft.world.level.biome.Biomes.PLAINS,
+                "cinder", net.minecraft.world.level.biome.Biomes.SAVANNA,
+                "frost", net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
+                "iron", net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS,
                 "thunder", net.minecraft.world.level.biome.Biomes.STONY_PEAKS,
                 "lantern", net.minecraft.world.level.biome.Biomes.OCEAN);
         homes.forEach((sect, biome) -> {
