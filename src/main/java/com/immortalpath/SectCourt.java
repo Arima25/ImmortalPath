@@ -569,6 +569,7 @@ public class SectCourt {
                 guard.getPersistentData().putLong(GUARD, worldPosition.asLong());
                 posted |= 1 << i;
                 setChanged();
+                if (i == 0) LoreSites.courtTablet(level, at, kind());
             }
         }
 

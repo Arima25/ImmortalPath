@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /** The cultivator's sheet: what this soul has become, and which learned arts sit on which keys. */
 class CharacterScreen extends Screen {
-    private static final int FULL_WIDTH = 392, HEIGHT = 226, ROW = 17, ROWS = 12;
+    private static final int FULL_WIDTH = 392, HEIGHT = 226, ROW = 17, ROWS = 11;
     private int scrolled;
 
     private final KeyMapping opener;
@@ -73,6 +73,10 @@ class CharacterScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.immortalpath.standing"),
                 button -> minecraft.setScreen(new StandingScreen(this)))
                 .bounds(left + column / 2 - 4, top + HEIGHT - 16, column / 2 - 4, 16).build());
+        // under the arts, which give up a row for it
+        addRenderableWidget(Button.builder(Component.translatable("screen.immortalpath.chronicle"),
+                button -> minecraft.setScreen(new LoreClient.Chronicle(this)))
+                .bounds(left + column + 8, top + HEIGHT - 16, 80, 16).build());
         scrolled = Math.max(0, Math.min(scrolled, known - ROWS));
         for (Skills.Skill skill : shown(skills)) {
             if (!skill.passive()) {

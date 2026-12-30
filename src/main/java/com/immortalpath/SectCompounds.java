@@ -110,6 +110,11 @@ public class SectCompounds {
                 }
             }
             set(level, at, 0, 0, 0, gate.get());
+            // the three great sects keep a tablet by their small gates too
+            StoryArc.Entry tablet = gate.get() == Foes.LOOM_GATE.get() ? StoryArc.Entry.COURT_LOOM
+                    : gate.get() == Foes.THUNDER_GATE.get() ? StoryArc.Entry.COURT_THUNDER
+                    : gate.get() == Foes.GHOST_GATE.get() ? StoryArc.Entry.COURT_GHOST : null;
+            if (tablet != null) level.setBlock(at.offset(6, 0, 6), LoreSites.stele(tablet), 2);
         }
 
         private static void set(WorldGenLevel level, BlockPos at, int x, int y, int z, Block block) {

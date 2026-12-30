@@ -87,6 +87,9 @@ public class ImmortalPath {
         SpiritualSense.register();
         NeoForge.EVENT_BUS.register(SpiritualSense.class);
         NeoForge.EVENT_BUS.register(DaoPath.class);
+        LoreSites.register(modBus);
+        NeoForge.EVENT_BUS.register(StoryArc.class);
+        NeoForge.EVENT_BUS.register(PastLifeEcho.class);
         if (FMLEnvironment.dist.isClient()) Client.init(modBus);
     }
 }

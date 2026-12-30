@@ -28,6 +28,7 @@ LANG = {
     "guide.immortalpath.page_18": '§lBeyond§r\n\nThrough the gate is Qi Condensation, where the wuxia road ends and the immortal one begins.\n\nTravel well.',
     "guide.immortalpath.page_19": "§lSects§r\n\nUse a Sect Token on a mountain gate, or on a sect elder, to pledge.\n\nSneak and use an elder for an errand.\n\nElders trade for spirit stones.",
     "guide.immortalpath.page_20": "§lRumors§r\n\nWanderers walk the wilds. Heal the injured with a Mending or Antidote Pill.\n\nThey, and Rumor Scrolls, tell where great courts lie.",
+    "guide.immortalpath.page_28": "§lThe Chronicle§r\n\nOld stones stand in ruins and in the great courts. Read them.\n\nWhat you read is kept on your character sheet, even through death.",
     "guide.immortalpath.page_21": "§lKarma§r\n\nYour deeds mark you righteous or demonic.\n\nA troubled heart raises your own shadow at a breakthrough. Slay it, or take a Clear-Heart Pill.",
 }
 

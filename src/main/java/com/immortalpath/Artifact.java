@@ -200,6 +200,13 @@ public class Artifact {
         public boolean isFoil(ItemStack stack) {
             return true;
         }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context,
+                                    java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.immortalpath.stillwater_pendant.lore")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_AQUA, net.minecraft.ChatFormatting.ITALIC));
+        }
     }
 
     /** Counts the sanctums handed out in this world, so no two souls share one. */

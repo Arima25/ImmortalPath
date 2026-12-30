@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_mountain",
+  "features": "immortalpath:lightning_crater",
+  "step": "surface_structures"
+}

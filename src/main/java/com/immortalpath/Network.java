@@ -72,6 +72,7 @@ public class Network {
         DaoPath.payloads(registrar);
         SpiritualSense.payloads(registrar);
         Formations.payloads(registrar);
+        LoreSites.payloads(registrar);
     }
 
     public static void sync(Player player) {

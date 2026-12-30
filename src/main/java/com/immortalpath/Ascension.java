@@ -103,6 +103,8 @@ public class Ascension {
                 : stele ? null
                 : !Progression.bottlenecked(c) ? "gate_comprehension"
                 : !Progression.ready(c) ? "gate_insight" : null;
+        // one already risen only passes through, and that is the story's last step
+        if (c.awakened && StoryArc.cross(player)) return false;
         if (problem != null) {
             Progression.tell(player, problem);
             return false;

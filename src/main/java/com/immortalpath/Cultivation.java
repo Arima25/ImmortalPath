@@ -60,6 +60,8 @@ public class Cultivation {
     public Banner banner = new Banner();
     /** Karma, sect, rumors and errand. Lost on regression. */
     public Social social = new Social();
+    /** The story so far. Chapters reset on regression; the Chronicle and what the soul remembers do not. */
+    public StoryArc.State story = new StoryArc.State();
 
     public static class Banner {
         public int souls;
@@ -151,8 +153,10 @@ public class Cultivation {
             Codec.INT.optionalFieldOf("weapon_trials", 0).forGetter(c -> c.trials),
             Codec.INT.optionalFieldOf("masters", 0).forGetter(c -> c.masters),
             Codec.INT.optionalFieldOf("talents", 0).forGetter(c -> c.talents),
-            Social.CODEC.optionalFieldOf("social").forGetter(c -> java.util.Optional.of(c.social))
-    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social) -> {
+            Social.CODEC.optionalFieldOf("social").forGetter(c -> java.util.Optional.of(c.social)),
+            StoryArc.State.CODEC.optionalFieldOf("story").forGetter(c -> java.util.Optional.of(c.story))
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story) -> {
+        story.ifPresent(s -> c.story = s);
         social.ifPresent(s -> c.social = s);
         c.talents = talents;
         c.alchemyXp = alchemy;
@@ -220,6 +224,7 @@ public class Cultivation {
         next.sanctum = sanctum; // the relic is bound to the soul, not the body
         next.grave = grave;
         next.seized = seized;
+        next.story = story.nextLife();
         next.justRegressed = true;
         return next;
     }

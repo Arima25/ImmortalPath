@@ -970,6 +970,8 @@ gen_trials.build(A, D, put, png, recipe, lang, sprite, patch)
 
 import gen_path
 gen_path.build(A, D, put, png, recipe, lang, sprite)
+import gen_story
+gen_story.build(A, D, put, png, lang, sprite)
 put(A / "lang/en_us.json", lang)
 print("assets written")
 
