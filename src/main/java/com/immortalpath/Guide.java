@@ -40,7 +40,7 @@ public class Guide {
     /** The keys a page speaks of, as its %s in order. */
     private static Object[] keys(int page) {
         return switch (page) {
-            case 2 -> new Object[]{key("key.immortalpath.character"), key("key.immortalpath.roll"), key("key.use")};
+            case 2 -> new Object[]{key("key.immortalpath.character"), key("key.immortalpath.roll"), key("key.immortalpath.parry")};
             case 4 -> new Object[]{key("key.sneak")};
             case 12 -> new Object[]{key("key.immortalpath.character"), key("key.immortalpath.weapon_art")};
             default -> new Object[0];

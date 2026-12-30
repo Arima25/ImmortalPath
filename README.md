@@ -65,4 +65,4 @@ Install the NeoForge 21.1.269 server with the same installer (**Install server**
 
 - **I**: character screen (stats, arts and key bindings)
 - **X**: roll
-- **Right-click**: parry
+- **Right-click**: parry (its own key, rebindable; works with Epic Fight installed)

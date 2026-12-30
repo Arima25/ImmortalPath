@@ -29,7 +29,7 @@ ARTS = {
 }
 
 ZH.update(keys("key", {
-    "weapon_art": "兵器绝技", "sanctum": "进出洞天", "character": "人物与功法", "roll": "翻滚",
+    "weapon_art": "兵器绝技", "sanctum": "进出洞天", "character": "人物与功法", "roll": "翻滚", "parry": "招架",
 }))
 
 ZH.update(keys("block", {

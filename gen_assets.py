@@ -902,6 +902,7 @@ lang.update({
 })
 
 lang["key.immortalpath.roll"] = "Roll"
+lang["key.immortalpath.parry"] = "Parry"
 
 import gen_arsenal
 gen_arsenal.build(A, D, ID, put, png, recipe, lang)

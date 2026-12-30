@@ -21,7 +21,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -31,11 +30,12 @@ import java.util.UUID;
 
 /**
  * The two answers to a blow that would otherwise kill. A roll passes through anything for an instant; a parry,
- * a tap of right-click with a weapon just before the blow lands, turns it aside and unbalances the attacker.
- * Some attacks cannot be parried and can only be avoided.
+ * a tap of the parry key with a weapon just before the blow lands, turns it aside and unbalances the attacker.
+ * Some attacks cannot be parried and can only be avoided. The key is the mod's own (right mouse by default), so
+ * it does not depend on what right-click does, or on Epic Fight's guard.
  */
 public class Guard {
-    public static final int IFRAMES = 8, ROLL_EVERY = 14, PARRY = 6, PARRY_EVERY = 16, ROLL_COST = 10;
+    public static final int IFRAMES = 8, ROLL_EVERY = 14, PARRY = 10, PARRY_EVERY = 16, ROLL_COST = 10;
 
     private static final class State {
         long rolled = Long.MIN_VALUE / 2, parried = Long.MIN_VALUE / 2, parryFrom;
@@ -98,17 +98,16 @@ public class Guard {
         state.parryFrom = now + PARRY_EVERY;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(),
                 SoundSource.PLAYERS, 0.6f, 1.6f);
+        // Epic Fight draws the body its own way, so the press has to show somewhere else
+        if (player.level() instanceof ServerLevel server) {
+            Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot());
+            Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+            for (int i = -3; i <= 3; i++) {
+                Vec3 at = player.position().add(ahead.scale(1.3 - Math.abs(i) * 0.08)).add(side.scale(i * 0.18));
+                server.sendParticles(ParticleTypes.CRIT, at.x, player.getEyeY() - 0.35, at.z, 1, 0, 0, 0, 0);
+            }
+        }
         return true;
-    }
-
-    @SubscribeEvent
-    public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (!event.getLevel().isClientSide) parry(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getLevel().isClientSide) parry(event.getEntity());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -174,7 +173,30 @@ public class Guard {
         }
     }
 
+    /** Client to server: I pressed parry. */
+    public record Parry() implements CustomPacketPayload {
+        public static final Type<Parry> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "parry"));
+        public static final StreamCodec<ByteBuf, Parry> CODEC = StreamCodec.unit(new Parry());
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Parry;
+        }
+
+        @Override
+        public int hashCode() {
+            return 2;
+        }
+
+        @Override
+        public Type<Parry> type() {
+            return TYPE;
+        }
+    }
+
     static void payloads(PayloadRegistrar registrar) {
+        registrar.playToServer(Parry.TYPE, Parry.CODEC, (payload, context) -> parry(context.player()));
         registrar.playToServer(Roll.TYPE, Roll.CODEC, (payload, context) -> roll(context.player()));
     }
 }
