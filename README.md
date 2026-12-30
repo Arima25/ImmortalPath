@@ -1,3 +1,5 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # Cultivation: Immortal Path
 
 A Minecraft mod about Eastern cultivation: begin as a mortal martial artist and walk the path to immortality.
