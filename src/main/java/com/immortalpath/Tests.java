@@ -33,6 +33,12 @@ public class Tests {
      */
     @SuppressWarnings("removal")
     static net.minecraft.server.level.ServerPlayer serverPlayer(GameTestHelper helper) {
+        return serverPlayer(helper, true);
+    }
+
+    /** With {@code creative} off, bosses treat this one as a challenger. */
+    @SuppressWarnings("removal")
+    static net.minecraft.server.level.ServerPlayer serverPlayer(GameTestHelper helper, boolean creative) {
         var server = helper.getLevel().getServer();
         var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player"), false);
@@ -45,7 +51,7 @@ public class Tests {
 
             @Override
             public boolean isCreative() {
-                return true;
+                return creative;
             }
         };
         var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
@@ -1336,6 +1342,53 @@ public class Tests {
         helper.succeed();
     }
 
+    /** The Palace sparks whoever strikes; a counter that strikes back must not set it off for ever. */
+    @GameTest(template = "empty")
+    public static void thePalaceAndACounterDoNotAnswerEachOtherForEver(GameTestHelper helper) {
+        var p = serverPlayer(helper, false);
+        var other = serverPlayer(helper, false);
+        for (var each : new net.minecraft.server.level.ServerPlayer[]{p, other}) {
+            Cultivation.learn(each, Skills.Skill.THUNDER_PALACE);
+            Progression.setRealm(each, RealmTier.QI_CONDENSATION);
+            Cultivation.of(each).energy = 1000;
+            each.setGameMode(GameType.SURVIVAL);
+        }
+        // a player just arrived cannot be hurt yet; ticking them by hand keeps them from lingering,
+        // since any player in the world makes far-off mobs of other tests despawn
+        for (int i = 0; i < 61; i++) {
+            p.tick();
+            other.tick();
+        }
+        var players = helper.getLevel().getServer().getPlayerList();
+        var lord = helper.spawnWithNoFreeWill(Foes.THUNDER_ELDER.get(), new BlockPos(4, 1, 4));
+        var server = helper.getLevel().getServer();
+        boolean pvp = server.isPvpAllowed();
+        server.setPvpAllowed(true);
+        try {
+            for (var each : new net.minecraft.server.level.ServerPlayer[]{p, other}) {
+                each.moveTo(lord.getX(), lord.getY(), lord.getZ() + 2);
+                helper.assertTrue(Skills.use(each, Skills.Skill.THUNDER_PALACE), "the palace opens");
+            }
+            var guarding = (ThunderLord) (net.minecraft.world.entity.Mob) lord;
+            guarding.begin(ThunderLord.Attack.GUARD, p);
+            float before = p.getHealth();
+            guarding.hurt(p.damageSources().playerAttack(p), 5);
+            helper.assertTrue(p.getHealth() < before, "the counter lands");
+            helper.assertTrue(guarding.attack() == ThunderLord.Attack.NONE, "and the guard is spent");
+
+            float mine = p.getHealth(), theirs = other.getHealth();
+            p.invulnerableTime = other.invulnerableTime = 0;
+            p.hurt(other.damageSources().playerAttack(other), 4);
+            helper.assertTrue(p.getHealth() < mine && other.getHealth() < theirs, "one spark, not a storm of them");
+        } finally {
+            lord.discard();
+            players.remove(p);
+            players.remove(other);
+            server.setPvpAllowed(pvp);
+        }
+        helper.succeed();
+    }
+
     private static AzureTiger tiger(GameTestHelper helper) {
         var level = helper.getLevel();
         AzureTiger tiger = (AzureTiger) helper.spawnWithNoFreeWill(Foes.LOOM_ELDER.get(), new BlockPos(4, 1, 4));
@@ -1520,6 +1573,27 @@ public class Tests {
         boolean returned = real.getMainHandItem().is(Items.TRIDENT) && Cultivation.of(real).seized.isEmpty();
         players.remove(real);
         helper.assertTrue(taken && returned, "she cannot carry it out of the world");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theGhostDevilCallsHerDeadOnlyOnce(GameTestHelper helper) {
+        GhostDevil devil = devil(helper);
+        var husk = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new BlockPos(4, 1, 6));
+        helper.assertTrue(devil.choose(husk) == GhostDevil.Attack.SUMMON, "she opens by calling them");
+        devil.begin(GhostDevil.Attack.SUMMON, husk);
+        for (int i = 0; i < 40; i++) {
+            helper.assertTrue(devil.choose(husk) != GhostDevil.Attack.SUMMON, "and never again, horde or no horde");
+        }
+        var saved = new net.minecraft.nbt.CompoundTag();
+        devil.addAdditionalSaveData(saved);
+        saved.putInt("ghost_phase", 3);
+        GhostDevil reloaded = devil(helper);
+        reloaded.readAdditionalSaveData(saved);
+        helper.assertTrue(reloaded.choose(husk) != GhostDevil.Attack.HORDE, "not in her last life or after a reload");
+        husk.discard();
+        devil.discard();
+        reloaded.discard();
         helper.succeed();
     }
 

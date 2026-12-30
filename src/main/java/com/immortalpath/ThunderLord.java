@@ -224,14 +224,15 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
     }
 
     private void counter(LivingEntity attacker) {
+        // the guard is spent before he strikes: whatever answers his counter must not set off another
+        attack = Attack.NONE;
+        rest = 20;
         fx(Fx.RING, position(), aim, 9, 14, 0);
         sound(SoundEvents.BELL_BLOCK, 2, 0.6f);
         sound(SoundEvents.TRIDENT_THUNDER.value(), 1, 1.6f);
         area(position(), 6.5, 1.3f, false, false);
         // whoever dared is answered, player or not
         if (!(attacker instanceof Player) && attacker != getTarget()) blow(attacker, 1.3f, false);
-        attack = Attack.NONE;
-        rest = 20;
     }
 
     // ---- the tick ----

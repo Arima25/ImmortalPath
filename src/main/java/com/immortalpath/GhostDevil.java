@@ -100,8 +100,10 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
     private Attack attack = Attack.NONE, last = Attack.NONE;
     private int time, rest = 30, transition, fade, stagger, open, lonely, hits, chain;
     private float posture;
-    private long lastHit, lastStrain, swung = -1, dronesDownUntil, weakUntil, fissureUntil, nextSummon, nextGuillotine;
+    private long lastHit, lastStrain, swung = -1, dronesDownUntil, weakUntil, fissureUntil, nextGuillotine;
     private boolean greeted, returned;
+    /** She calls her dead once in a fight, whichever life it is. */
+    private boolean summoned;
     private Vec3 aim = new Vec3(0, 0, 1), mark = Vec3.ZERO, fissure = Vec3.ZERO, fissureWay = Vec3.ZERO;
     @Nullable
     private Vec3 home;
@@ -480,12 +482,12 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         }
     }
 
-    private Attack choose(LivingEntity target) {
+    Attack choose(LivingEntity target) {
         long now = level().getGameTime();
         double distance = distanceTo(target);
         List<Attack> options = new ArrayList<>();
         if (phase() == 1) {
-            if (now >= nextSummon && horde.size() < 4) return Attack.SUMMON;
+            if (!summoned) return Attack.SUMMON;
             options.add(Attack.MELODY);
             options.add(Attack.SNARE);
         } else if (phase() == 2) {
@@ -494,7 +496,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             options.add(Attack.BARRAGE);
             if (dronesUp()) options.add(Attack.DRONE_DASH);
         } else {
-            if (now >= nextSummon && horde.size() < 3) return Attack.HORDE;
+            if (!summoned) return Attack.HORDE;
             if (now >= nextGuillotine) return Attack.GUILLOTINE;
             options.add(Attack.GRASP);
             options.add(Attack.GALE);
@@ -644,7 +646,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
 
     /** Ten rise, not all at once. */
     private void summon(int elites) {
-        nextSummon = level().getGameTime() + 700;
+        summoned = true;
         dismissHorde();
         say("summon");
         pose("ghost_arpeggio", false, 40);
@@ -1081,7 +1083,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             bar.setName(title(3));
             bar.setColor(BossEvent.BossBarColor.WHITE);
             rest = 14;
-            nextSummon = level().getGameTime() + 100;
             nextGuillotine = level().getGameTime() + 260;
             broadcastState(true);
         }
@@ -1252,7 +1253,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         posture = 0;
         greeted = returned = false;
         quarry = null;
-        nextSummon = 0;
+        summoned = false;
         setInvisible(false);
         setCustomNameVisible(true);
         arm();
@@ -1340,6 +1341,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         tag.putInt("ghost_phase", phase());
         tag.putBoolean("ghost_faded", fade > 0);
         tag.put("ghost_seized", seized.copy());
+        tag.putBoolean("ghost_summoned", summoned);
         if (court != null) tag.putLong("revival_altar_anchor", court.asLong());
         tag.putBoolean("court_waiting", waiting);
         if (home != null) {
@@ -1360,6 +1362,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             setCustomNameVisible(true);
         }
         entityData.set(FORM, form);
+        summoned = tag.getBoolean("ghost_summoned");
         if (tag.contains("home_x")) home = new Vec3(tag.getDouble("home_x"), tag.getDouble("home_y"), tag.getDouble("home_z"));
         court = tag.contains("revival_altar_anchor") ? BlockPos.of(tag.getLong("revival_altar_anchor")) : null;
         waiting = court != null && tag.getBoolean("court_waiting");

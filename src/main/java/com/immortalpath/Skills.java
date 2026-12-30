@@ -388,6 +388,8 @@ public class Skills {
         return PALACES.getOrDefault(player.getUUID(), 0L) > player.level().getGameTime();
     }
 
+    /** Set while a Palace spark is landing: a spark is never answered with a spark. */
+    private static boolean sparking;
     /** The Sacred Lightning Body and the Palace turn lightning aside; the Palace answers a blow with a spark. */
     @SubscribeEvent
     public static void onStruck(LivingIncomingDamageEvent event) {
@@ -398,8 +400,13 @@ public class Skills {
             event.setCanceled(true);
             return;
         }
-        if (palace && event.getSource().getDirectEntity() instanceof LivingEntity attacker && attacker != player) {
-            attacker.hurt(player.damageSources().indirectMagic(player, player), 4);
+        if (palace && !sparking && event.getSource().getDirectEntity() instanceof LivingEntity attacker && attacker != player) {
+            sparking = true;
+            try {
+                attacker.hurt(player.damageSources().indirectMagic(player, player), 4);
+            } finally {
+                sparking = false;
+            }
             thunderFx(player, ThunderLord.Fx.PILLAR, attacker.position(), new Vec3(0, 0, 1), 1, 8);
         }
     }
