@@ -320,15 +320,21 @@ public class VoidEclipse {
     /** A ragged bowl under the detonation. Nothing drops: the void takes it. */
     private static void crater(Cast cast) {
         BlockPos middle = BlockPos.containing(cast.center.x, cast.center.y - 3, cast.center.z);
-        int r = (int) CRATER_RADIUS, d = (int) CRATER_DEPTH;
+        double wide = CRATER_RADIUS * might(cast);
+        int r = (int) wide, d = (int) CRATER_DEPTH;
         for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-r, -d, -r), middle.offset(r, d, r))) {
-            double x = (pos.getX() - middle.getX()) / CRATER_RADIUS;
+            double x = (pos.getX() - middle.getX()) / wide;
             double y = (pos.getY() - middle.getY()) / CRATER_DEPTH;
-            double z = (pos.getZ() - middle.getZ()) / CRATER_RADIUS;
+            double z = (pos.getZ() - middle.getZ()) / wide;
             if (x * x + y * y + z * z > 0.85 + cast.level.getRandom().nextDouble() * 0.3) continue;
             BlockState state = cast.level.getBlockState(pos);
             if (breakable(cast, pos, state)) cast.level.removeBlock(pos, false);
         }
+    }
+
+    /** How much the caster's foundation widens and strengthens the Eclipse. */
+    private static float might(Cast cast) {
+        return Foundation.might(Cultivation.of(cast.caster));
     }
 
     /** Draws everything inward along a spiral, biting a little as it goes. */
@@ -347,9 +353,13 @@ public class VoidEclipse {
 
     private static void detonate(Cast cast) {
         List<Integer> survivors = new ArrayList<>();
-        for (LivingEntity target : targets(cast, BLAST_RADIUS)) {
+        float strength = might(cast) * DaoPath.shockwave(Cultivation.of(cast.caster));
+        for (LivingEntity target : targets(cast, BLAST_RADIUS * strength)) {
             target.invulnerableTime = 0;
-            if (!target.hurt(cast.caster.damageSources().playerAttack(cast.caster), BLAST_DAMAGE)) continue;
+            boolean[] landed = {false};
+            DaoPath.art(() -> landed[0] = target.hurt(
+                    cast.caster.damageSources().playerAttack(cast.caster), BLAST_DAMAGE * strength));
+            if (!landed[0]) continue;
             Vec3 away = target.position().subtract(cast.center);
             target.knockback(2.5, -away.x, -away.z);
             target.hurtMarked = true;

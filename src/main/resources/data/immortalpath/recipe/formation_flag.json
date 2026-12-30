@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:rods/wooden"
+    },
+    {
+      "tag": "c:rods/wooden"
+    },
+    {
+      "item": "minecraft:red_wool"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:formation_flag",
+    "count": 3
+  }
+}

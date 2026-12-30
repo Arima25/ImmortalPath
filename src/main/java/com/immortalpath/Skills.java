@@ -106,6 +106,13 @@ public class Skills {
     /** Server-side entry point for a skill key press. Returns true if the skill fired. */
     public static boolean use(Player player, Skill skill) {
         if (!skill.keyed || !spend(player, skill)) return false;
+        DaoPath.art(() -> perform(player, skill));
+        Cultivation.addTraining(player, 1);
+        Network.sync(player);
+        return true;
+    }
+
+    private static void perform(Player player, Skill skill) {
         switch (skill) {
             case REED_STEP -> reedStep(player);
             case QUARRY_PALM -> quarryPalm(player);
@@ -120,9 +127,6 @@ public class Skills {
             case THUNDER_PALACE -> thunderPalace(player);
             default -> { }
         }
-        Cultivation.addTraining(player, 1);
-        Network.sync(player);
-        return true;
     }
 
     /** The weapon art that goes with what is held, or null. */
@@ -164,17 +168,19 @@ public class Skills {
             return false;
         }
         if (!spend(player, skill)) return false;
-        switch (skill) {
-            case SEVERING_ARC -> severingArc(player);
-            case GALE_THRUST -> galeThrust(player);
-            case GALE_FAN -> galeFan(player);
-            case TURNING_CANOPY -> turningCanopy(player);
-            default -> {
-                Cultivation.of(player).starUntil = player.level().getGameTime() + 100;
-                particles(player, ParticleTypes.END_ROD, player.getEyePosition().add(player.getLookAngle()), 20, 0.3);
-                sound(player, SoundEvents.CROSSBOW_LOADING_END.value(), 0.7f);
+        DaoPath.art(() -> {
+            switch (skill) {
+                case SEVERING_ARC -> severingArc(player);
+                case GALE_THRUST -> galeThrust(player);
+                case GALE_FAN -> galeFan(player);
+                case TURNING_CANOPY -> turningCanopy(player);
+                default -> {
+                    Cultivation.of(player).starUntil = player.level().getGameTime() + 100;
+                    particles(player, ParticleTypes.END_ROD, player.getEyePosition().add(player.getLookAngle()), 20, 0.3);
+                    sound(player, SoundEvents.CROSSBOW_LOADING_END.value(), 0.7f);
+                }
             }
-        }
+        });
         Cultivation.addTraining(player, 1);
         Network.sync(player);
         return true;
@@ -472,7 +478,7 @@ public class Skills {
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        strikeVolleys(player);
+        DaoPath.art(() -> strikeVolleys(player));
         if (player.tickCount % 20 != 0) return;
         Cultivation c = Cultivation.of(player);
         boolean meditating = player.isShiftKeyDown() && player.onGround()
@@ -481,6 +487,7 @@ public class Skills {
         if (Talents.has(c, Talents.Talent.DEEP_BREATH)) regen = regen * 3 / 2;
         regen += SectReputation.regenBonus(player, c);
         if (player.hasEffect(MortalWares.SWIFT_BREATH)) regen += regen / 2 + 1;
+        regen = Math.round(regen * Foundation.might(c));
         SectReputation.rest(player, meditating);
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));
         // stillness at a full bottleneck is one way through it

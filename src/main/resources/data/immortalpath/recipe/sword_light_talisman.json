@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:talisman_brush"
+    },
+    {
+      "item": "immortalpath:talisman_paper"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "immortalpath:ember_ginseng"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:sword_light_talisman",
+    "count": 1
+  }
+}

@@ -197,7 +197,7 @@ public class Cultivation {
     /** The qi pool; a mortal's is only stamina. */
     public float maxEnergy() {
         // a Dao Heart tempered by the tribulation holds a little more
-        return realm().maxQi + social.temper * 20;
+        return (realm().maxQi + social.temper * 20) * Foundation.might(this);
     }
 
     public boolean knows(Skills.Skill skill) {
@@ -269,6 +269,8 @@ public class Cultivation {
             player.displayClientMessage(Component.translatable("msg.immortalpath.edge_ceiling"), false);
             return false;
         }
+        // the mortal road is weighed as it ends
+        Foundation.lock(c);
         c.awakened = true;
         c.realm = PEAK;
         c.training = 0;

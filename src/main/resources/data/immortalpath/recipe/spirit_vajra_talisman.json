@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:talisman_brush"
+    },
+    {
+      "item": "immortalpath:vajra_talisman"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:spirit_vajra_talisman",
+    "count": 1
+  }
+}

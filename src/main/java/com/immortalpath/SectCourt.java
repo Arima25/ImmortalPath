@@ -20,6 +20,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +46,7 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -694,6 +696,21 @@ public class SectCourt {
                     && h.kind().keeps(x, y, z)) {
                 return true;
             }
+        }
+        return false;
+    }
+
+    /**
+     * Inside a protected court where no one is fighting this player: the player is a welcomed guest, or none of the
+     * court has turned on anyone. No offensive array may be raised there.
+     */
+    static boolean atPeace(Level level, BlockPos pos, Player player) {
+        if (!protects(level, pos)) return false;
+        for (BlockPos heart : LOADED.getOrDefault(level.dimension(), Set.of())) {
+            if (!(level.getBlockEntity(heart) instanceof Heart h) || heart.distSqr(pos) > 64 * 64) continue;
+            if (welcomed(player, heart.asLong(), h.kind())) return true;
+            return level.getEntitiesOfClass(Mob.class, new AABB(heart).inflate(40, SPIRE, 40),
+                    m -> m.getPersistentData().getLong(GUARD) == heart.asLong() && m.getTarget() != null).isEmpty();
         }
         return false;
     }

@@ -514,6 +514,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         struck.clear();
         getNavigation().stop();
         face(target);
+        Intent.warn(this, target, next);
         switch (next) {
             case MELODY -> {
                 pose("ghost_pluck", false, 12);

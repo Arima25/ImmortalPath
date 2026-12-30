@@ -358,6 +358,37 @@ ZH.update(keys("guide", {
     "page_23": "§l五行仪§r\n\n三花境时，在金、木、水、火、土旁潜行静止。\n\n得其三方可入五气境。",
     "page_24": "§l天劫§r\n\n绝顶破境须受天劫。立于露天阵中。\n\n翻滚、踏虚或招架以应雷霆。第三波是你的心魔。"}))
 
+# foundation, intent, sense, the Dao paths, talismans and formations
+ZH.update(keys("key", {"sense": "神识"}))
+ZH.update(keys("block", {"spirit_stone_ore": "灵石矿脉", "formation_flag": "阵旗"}))
+ZH.update(keys("effect", {"concealed": "隐匿"}))
+ZH.update(keys("foundation", {"low": "下品", "mid": "中品", "high": "上品", "peak": "极品"}))
+ZH.update(keys("dao", {
+    "heaven": "天道", "heaven.desc": "阵法范围与时长增三成。符箓威力增三成。神识更广。阵中回气更快。近战减一成。",
+    "earth": "地道", "earth.desc": "多两颗心。更难击退。虚空斩震波更强。虚步回复慢一成。",
+    "heart": "心道", "heart.desc": "绝技伤害增一成半。出手更快。招架更宽。每一次杀戮都撩动心魔。"}))
+for prefix, grade in (("", ""), ("spirit_", "灵品·"), ("earth_", "地品·")):
+    ZH.update(keys("item", {prefix + k: grade + v for k, v in {
+        "concealment_talisman": "隐匿符", "thunder_break_talisman": "破雷符", "vajra_talisman": "金刚符",
+        "substitute_talisman": "替身符", "sword_light_talisman": "剑光符"}.items()}))
+ZH.update(keys("item", {"talisman_paper": "符纸", "talisman_brush": "符笔", "spirit_gathering_disk": "聚灵阵盘",
+                        "suppressing_disk": "镇压阵盘", "killing_disk": "杀阵盘", "illusion_disk": "迷雾阵盘"}))
+ZH.update(keys("screen", {
+    "intent_on": "杀意感知：开", "intent_off": "杀意感知：关", "dao_title": "择定大道", "dao_take": "行此道",
+    "foundation": "道基：%s（+%s%%）", "foundation_so_far": "当前道基：%s", "dao": "大道：%s",
+    "inscription": "符阵造诣：%s / 10"}))
+ZH.update(keys("msg", {
+    "foundation": "道基已定：%s。", "dao_chosen": "你踏上%s。", "sense_locked": "神识至五气朝元方醒。",
+    "sense_wait": "神识尚未凝聚。", "sense_no_qi": "气力不足，神识难展。", "sense_danger": "有远胜于你之物在近旁。",
+    "substitute": "纸人替你受了这一击。", "inscription": "符阵造诣升至%s级。", "array_idle": "此旗无阵相应。",
+    "array_fuel": "阵法尚可维持%s秒。", "array_taken": "此旗已属一阵。", "array_few": "布阵需十八格内至少三面阵旗。",
+    "array_cap": "最多同时维持两座阵法。", "array_court": "庭中无战事，不可在此立伤人之阵。",
+    "array_no_stone": "启阵需一枚灵石。"}))
+ZH.update(keys("guide", {
+    "page_25": "§l道基§r\n\n兵器、丹术、五行与击败的宗主，共定道基，入练气时封定。\n\n三花起可感杀意：白可招架，红须闪避。",
+    "page_26": "§l神识与大道§r\n\n五气起按神识键，可寻敌、药草与灵脉。\n\n渡劫后择天、地、心一道。一世一次。",
+    "page_27": "§l阵法§r\n\n插三至五面阵旗，以阵盘击一旗。需一枚灵石。\n\n再投灵石续阵。毁任一旗则阵破。"}))
+
 PAGE_WIDTH, PAGE_LINES = 114, 14
 
 

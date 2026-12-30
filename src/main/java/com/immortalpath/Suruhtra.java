@@ -401,6 +401,7 @@ public class Suruhtra extends Monster {
         getNavigation().stop();
         face(target);
         long now = level().getGameTime();
+        Intent.warn(this, target, next);
         switch (next) {
             case CLEAVE -> {
                 fx(Fx.TRENCH, position(), aim, 7, 18, 0);

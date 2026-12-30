@@ -61,6 +61,15 @@ public class Loadout {
         chosen.put(skill.id, "");
     }
 
+    /** Intent Sight's ribbons and lines, for players who prefer a bare screen. Kept with the loadout. */
+    public boolean intentSight() {
+        return !chosen.containsKey("intent_off");
+    }
+
+    public void toggleIntentSight() {
+        if (chosen.remove("intent_off") == null) chosen.put("intent_off", "");
+    }
+
     /** The skills waiting on this key. */
     public List<Skills.Skill> on(String key) {
         List<Skills.Skill> found = new ArrayList<>();

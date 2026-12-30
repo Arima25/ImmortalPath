@@ -968,6 +968,8 @@ gen_factions.build(A, D, put, png, recipe, lang, skin, sprite)
 import gen_trials
 gen_trials.build(A, D, put, png, recipe, lang, sprite, patch)
 
+import gen_path
+gen_path.build(A, D, put, png, recipe, lang, sprite)
 put(A / "lang/en_us.json", lang)
 print("assets written")
 

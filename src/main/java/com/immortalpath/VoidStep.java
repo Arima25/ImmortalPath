@@ -113,7 +113,8 @@ public class VoidStep {
         long now = player.level().getGameTime();
         state.charges.limit(Cultivation.of(player).realm().dashCharges);
         if (state.charges.held(now) <= 0 || !Skills.spend(player, Skills.Skill.VOID_STEP)) return false;
-        state.charges.period = player.hasEffect(MortalWares.SWIFT_BREATH) ? RECHARGE * 3 / 4 : RECHARGE;
+        state.charges.period = DaoPath.stepRecharge(Cultivation.of(player),
+                player.hasEffect(MortalWares.SWIFT_BREATH) ? RECHARGE * 3 / 4 : RECHARGE);
         state.charges.take(now);
         state.started = now;
         state.feather = true;

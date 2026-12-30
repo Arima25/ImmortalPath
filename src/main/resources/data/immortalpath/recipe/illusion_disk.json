@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:polished_andesite"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    },
+    {
+      "item": "immortalpath:gale_mint"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:illusion_disk",
+    "count": 1
+  }
+}

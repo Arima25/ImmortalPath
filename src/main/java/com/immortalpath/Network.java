@@ -67,6 +67,10 @@ public class Network {
         GhostDevil.payloads(registrar);
         Choreo.payloads(registrar);
         Tribulation.payloads(registrar);
+        Intent.payloads(registrar);
+        DaoPath.payloads(registrar);
+        SpiritualSense.payloads(registrar);
+        Formations.payloads(registrar);
     }
 
     public static void sync(Player player) {

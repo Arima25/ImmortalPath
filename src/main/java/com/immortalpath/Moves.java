@@ -328,6 +328,7 @@ public class Moves {
             }
             sound(next.parry ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.BEACON_ACTIVATE, next.parry ? 0.6f : 1.6f);
             cue(Choreo.GATHER, next, time);
+            Intent.warn(mob, foe, next.parry, time);
         }
 
         /** The heart mirror keeps a faster tempo than anything else. */

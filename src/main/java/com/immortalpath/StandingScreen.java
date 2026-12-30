@@ -25,6 +25,22 @@ class StandingScreen extends Screen {
     protected void init() {
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> onClose())
                 .bounds((width - 80) / 2, top() + HEIGHT - 16, 80, 16).build());
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(intentLabel(), button -> {
+            Loadout.get().toggleIntentSight();
+            Loadout.save();
+            button.setMessage(intentLabel());
+        }).bounds((width - WIDE) / 2, top() + HEIGHT - 16, 100, 16).build());
+        if (Network.client != null && DaoPath.owed(Network.client.data())) {
+            addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    Component.translatable("screen.immortalpath.dao_title"),
+                    button -> minecraft.setScreen(new DaoPathScreen()))
+                    .bounds((width - WIDE) / 2 + WIDE - 100, top() + HEIGHT - 16, 100, 16).build());
+        }
+    }
+
+    private static Component intentLabel() {
+        return Component.translatable(Loadout.get().intentSight()
+                ? "screen.immortalpath.intent_on" : "screen.immortalpath.intent_off");
     }
 
     @Override

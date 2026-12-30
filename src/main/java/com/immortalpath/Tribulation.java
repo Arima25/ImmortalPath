@@ -311,6 +311,8 @@ public class Tribulation {
                     player.inventoryMenu.getCraftSlots());
         }
         if (trial.perfect) player.displayClientMessage(Component.translatable("msg.immortalpath.dao_heart"), false);
+        player.displayClientMessage(Component.translatable("msg.immortalpath.foundation",
+                Foundation.locked(c).title()), false);
         Karma.shift(player, 25);
         Progression.celebrate(player, RealmTier.QI_CONDENSATION);
         c.energy = c.maxEnergy();

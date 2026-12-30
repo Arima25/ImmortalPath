@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:talisman_brush"
+    },
+    {
+      "item": "immortalpath:spirit_sword_light_talisman"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "immortalpath:beast_core"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:earth_sword_light_talisman",
+    "count": 1
+  }
+}

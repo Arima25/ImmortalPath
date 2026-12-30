@@ -347,6 +347,7 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
         getNavigation().stop();
         face(target);
         boolean fast = phase == 2;
+        Intent.warn(this, target, next);
         switch (next) {
             case PALM -> {
                 pose("thunder_palm", false, 13);

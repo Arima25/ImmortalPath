@@ -135,7 +135,8 @@ public class Guard {
             state.learned = true;
             return;
         }
-        int window = (player.hasEffect(MortalWares.STEADY_HAND) ? PARRY + 3 : PARRY);
+        int window = (player.hasEffect(MortalWares.STEADY_HAND) ? PARRY + 3 : PARRY)
+                + DaoPath.parryBonus(Cultivation.of(player));
         if (unparryable || now - state.parried >= window ||!(direct instanceof LivingEntity || direct instanceof Projectile)) return;
         // the blade has to be between the blow and the body
         Vec3 to = direct.position().subtract(player.position()).multiply(1, 0, 1).normalize();

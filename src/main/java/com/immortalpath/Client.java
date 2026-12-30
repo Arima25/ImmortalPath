@@ -60,6 +60,10 @@ public class Client {
         SuruhtraClient.register(modBus);
         SkyIsleClient.register(modBus);
         TribulationClient.register();
+        IntentClient.register();
+        SpiritualSenseClient.register(modBus);
+        DaoPathScreen.register();
+        FormationsClient.register(modBus);
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(WEAPON_ART);
             event.register(SANCTUM);

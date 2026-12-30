@@ -248,6 +248,17 @@ class CharacterScreen extends Screen {
         if (c.awakened) {
             lines.add(line("root", Component.translatable("root.immortalpath." + Cultivation.ROOTS[c.root])));
         }
+        // as it stands on the mortal road, or as it was sealed
+        if (c.awakened) {
+            Foundation.Grade sealed = Foundation.locked(c);
+            if (sealed != null) {
+                lines.add(line("foundation", sealed.title(), Math.round(sealed.bonus * 100)).copy().withColor(0xFFE9B0));
+            }
+            if (c.social.way.dao > 0) lines.add(line("dao", DaoPath.of(c).title()).copy().withColor(0xA0E8FF));
+        } else {
+            lines.add(line("foundation_so_far", Foundation.grade(Foundation.points(c)).title()));
+        }
+        if (c.social.way.script > 0) lines.add(line("inscription", Talismans.level(c)));
         lines.add(line("life", c.regressions + 1));
         lines.add(line("sects", c.sectWins));
         for (Mastery.Weapon weapon : new Mastery.Weapon[]{Mastery.Weapon.SWORD, Mastery.Weapon.SPEAR,

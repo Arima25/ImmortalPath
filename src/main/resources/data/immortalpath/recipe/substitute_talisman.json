@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:talisman_brush"
+    },
+    {
+      "item": "immortalpath:talisman_paper"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "immortalpath:venom_lily"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:substitute_talisman",
+    "count": 1
+  }
+}

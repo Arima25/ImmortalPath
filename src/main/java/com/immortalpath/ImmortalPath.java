@@ -79,6 +79,13 @@ public class ImmortalPath {
         NeoForge.EVENT_BUS.register(Tribulation.class);
         PillFurnace.register(modBus);
         RematchTokens.register();
+        Talismans.register();
+        NeoForge.EVENT_BUS.register(Talismans.class);
+        Formations.register(modBus);
+        NeoForge.EVENT_BUS.register(Formations.class);
+        SpiritualSense.register();
+        NeoForge.EVENT_BUS.register(SpiritualSense.class);
+        NeoForge.EVENT_BUS.register(DaoPath.class);
         if (FMLEnvironment.dist.isClient()) Client.init(modBus);
     }
 }

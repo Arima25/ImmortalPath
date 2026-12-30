@@ -465,6 +465,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
         struck.clear();
         getNavigation().stop();
         face(target);
+        Intent.warn(this, target, next);
         switch (next) {
             case COMBO -> {
                 axe = false;
