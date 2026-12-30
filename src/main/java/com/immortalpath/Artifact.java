@@ -83,7 +83,8 @@ public class Artifact {
             }
             ServerLevel sanctum = player.server.getLevel(SANCTUM);
             if (sanctum == null) return refuse(player, "sanctum_missing");
-            build(sanctum, centre(c));
+            // a first visit to the furnished abode comes with a post to practise on
+            if (build(sanctum, centre(c))) player.getInventory().placeItemBackInInventory(SparringPost.ITEM.toStack());
             c.returnPos = Optional.of(GlobalPos.of(player.level().dimension(), player.blockPosition()));
             move(player, sanctum, centre(c).above());
         }
@@ -114,10 +115,58 @@ public class Artifact {
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 0.6f);
     }
 
-    /** Raises the platform once. The bedrock under the centre marks that it has been built. */
-    static void build(ServerLevel level, BlockPos centre) {
+    /**
+     * Raises the abode once: the old platform, then the cave about it. Each has its own bedrock mark under the centre,
+     * so an abode from before the cave is furnished on its next visit. True when the cave was just raised.
+     */
+    static boolean build(ServerLevel level, BlockPos centre) {
+        if (!level.getBlockState(centre.below(2)).is(Blocks.BEDROCK)) platform(level, centre);
+        BlockPos marker = centre.below(3);
+        if (level.getBlockState(marker).is(Blocks.BEDROCK)) return false;
+        cave(level, centre);
+        anchors(level, centre);
+        level.setBlockAndUpdate(marker, Blocks.BEDROCK.defaultBlockState());
+        return true;
+    }
+
+    /** Floor, walls and an overhanging roof with the sky open at the middle. Only fills air: nothing built is lost. */
+    private static void cave(ServerLevel level, BlockPos centre) {
+        Block[] rock = {Blocks.DEEPSLATE, Blocks.TUFF, Blocks.COBBLED_DEEPSLATE, Blocks.STONE, Blocks.MOSSY_COBBLESTONE};
+        for (int x = -15; x <= 15; x++) {
+            for (int z = -15; z <= 15; z++) {
+                int d = x * x + z * z;
+                if (d > 240) continue;
+                int grain = Math.floorMod(x * 31 + z * 17 + x * z, 97);
+                Block stone = rock[grain % rock.length];
+                fill(level, centre.offset(x, 0, z), d <= 156 ? Blocks.MOSS_BLOCK : stone);
+                fill(level, centre.offset(x, -1, z), Blocks.DEEPSLATE);
+                if (d > 169) {
+                    for (int y = 1; y <= 5 + grain % 3; y++) {
+                        fill(level, centre.offset(x, y, z), y == 2 && grain % 11 == 0 ? Blocks.SHROOMLIGHT : stone);
+                    }
+                }
+                if (d > 120) fill(level, centre.offset(x, 6 + (d > 170 ? 1 : 0), z), stone);
+            }
+        }
+    }
+
+    /** One marker for each of the five energies, far enough apart that each is sat with in turn. */
+    private static void anchors(ServerLevel level, BlockPos centre) {
+        fill(level, centre.offset(0, 1, -10), Blocks.ANVIL);
+        fill(level, centre.offset(10, 1, -3), Blocks.STRIPPED_OAK_LOG);
+        level.setBlockAndUpdate(centre.offset(10, 2, -3), Blocks.AZALEA_LEAVES.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+        level.setBlockAndUpdate(centre.offset(6, 0, 8), Blocks.WATER.defaultBlockState());
+        fill(level, centre.offset(-6, 1, 8), Blocks.CAMPFIRE);
+        fill(level, centre.offset(-10, 1, -3), Blocks.PACKED_MUD);
+    }
+
+    private static void fill(ServerLevel level, BlockPos pos, Block block) {
+        if (level.getBlockState(pos).isAir()) level.setBlockAndUpdate(pos, block.defaultBlockState());
+    }
+
+    private static void platform(ServerLevel level, BlockPos centre) {
         BlockPos marker = centre.below(2);
-        if (level.getBlockState(marker).is(Blocks.BEDROCK)) return;
         for (int x = -6; x <= 6; x++) {
             for (int z = -6; z <= 6; z++) {
                 int d = x * x + z * z;

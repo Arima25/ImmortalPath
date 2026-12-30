@@ -101,7 +101,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
     private int time, rest = 30, transition, fade, stagger, open, lonely, hits, chain;
     private float posture;
     private long lastHit, lastStrain, swung = -1, dronesDownUntil, weakUntil, fissureUntil, nextGuillotine;
-    private boolean greeted, returned;
+    private boolean greeted;
     /** She calls her dead once in a fight, whichever life it is. */
     private boolean summoned;
     private Vec3 aim = new Vec3(0, 0, 1), mark = Vec3.ZERO, fissure = Vec3.ZERO, fissureWay = Vec3.ZERO;
@@ -110,7 +110,8 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
     @Nullable
     private Player quarry;
     /** A copy of what was taken, kept here as well as on its owner. Only the owner's copy is ever handed back. */
-    private CompoundTag seized = new CompoundTag();
+    /** Whose weapons she holds. Each owner keeps the record itself; this says only whom to pay back. */
+    private final java.util.Set<java.util.UUID> owed = new java.util.HashSet<>();
 
     // ---- the Ghost Valley's altar ----
 
@@ -319,7 +320,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         sound(SoundEvents.GLASS_BREAK, 2, 1.5f);
     }
 
-    /** Fills her posture; full, she staggers, and in her third life loses what she stole. */
+    /** Fills her posture; full, she staggers, and loses what she stole. */
     public void strain(float amount) {
         if (stagger > 0 || transition > 0 || fade > 0 || phase() == 1) return;
         lastStrain = level().getGameTime();
@@ -331,7 +332,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             pose("ghost_kneel", false, STAGGER);
             fx(Fx.BREAK, position(), aim, 3, 16, 0);
             sound(SoundEvents.SHIELD_BREAK, 3, 0.6f);
-            if (phase() == 3) release();
+            release();
         }
         broadcastState(true);
     }
@@ -345,10 +346,9 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         if (phase() == 3 && getHealth() <= getMaxHealth() / 2) release();
     }
 
-    /** Her grip breaks and the weapon flies home. */
+    /** Her grip breaks and every weapon she holds flies home. */
     private void release() {
-        if (returned || seized.isEmpty()) return;
-        returned = true;
+        if (owed.isEmpty()) return;
         fx(Fx.CLASH, position(), aim, 3, 16, 0);
         sound(SoundEvents.ANVIL_LAND, 3, 1.6f);
         sound(SoundEvents.TRIDENT_RETURN, 3, 1);
@@ -358,14 +358,17 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
 
     private void giveBackToOwner() {
         entityData.set(SEIZED, ItemStack.EMPTY);
-        if (seized.isEmpty() || !(level() instanceof ServerLevel server)) return;
-        if (seized.hasUUID("owner")) {
-            Player owner = server.getServer().getPlayerList().getPlayer(seized.getUUID("owner"));
+        if (owed.isEmpty() || !(level() instanceof ServerLevel server)) return;
+        for (java.util.UUID id : owed) {
+            Player owner = server.getServer().getPlayerList().getPlayer(id);
             // a player not on the list, as in a test world, is still found in the level
-            if (owner == null) owner = server.getPlayerByUUID(seized.getUUID("owner"));
-            if (owner != null) giveBack(owner);
+            if (owner == null) owner = server.getPlayerByUUID(id);
+            if (owner == null) continue;
+            CompoundTag record = Cultivation.of(owner).seized;
+            // another of her kind may hold their weapon by now
+            if (record.hasUUID("devil") && record.getUUID("devil").equals(getUUID())) giveBack(owner);
         }
-        seized = new CompoundTag();
+        owed.clear();
     }
 
     @Override
@@ -1125,9 +1128,8 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         record.putUUID("owner", victim.getUUID());
         record.putUUID("devil", getUUID());
         c.seized = record;
-        seized = record.copy();
+        owed.add(victim.getUUID());
         entityData.set(SEIZED, held.copy());
-        returned = false;
         victim.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         victim.displayClientMessage(Component.translatable("msg.immortalpath.weapon_seized"), false);
     }
@@ -1252,7 +1254,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         entityData.set(FORM, 1);
         transition = fade = stagger = open = lonely = hits = 0;
         posture = 0;
-        greeted = returned = false;
+        greeted = false;
         quarry = null;
         summoned = false;
         setInvisible(false);
@@ -1341,7 +1343,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         super.addAdditionalSaveData(tag);
         tag.putInt("ghost_phase", phase());
         tag.putBoolean("ghost_faded", fade > 0);
-        tag.put("ghost_seized", seized.copy());
         tag.putBoolean("ghost_summoned", summoned);
         if (court != null) tag.putLong("revival_altar_anchor", court.asLong());
         tag.putBoolean("court_waiting", waiting);
@@ -1367,8 +1368,8 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         if (tag.contains("home_x")) home = new Vec3(tag.getDouble("home_x"), tag.getDouble("home_y"), tag.getDouble("home_z"));
         court = tag.contains("revival_altar_anchor") ? BlockPos.of(tag.getLong("revival_altar_anchor")) : null;
         waiting = court != null && tag.getBoolean("court_waiting");
-        // her mirror of a theft is not trusted after a reload: the owner's own record settles it
-        seized = new CompoundTag();
+        // a theft is not remembered over a reload: the owner's own record settles it
+        owed.clear();
         bar.setName(title(form));
         bar.setColor(form == 1 ? BossEvent.BossBarColor.GREEN : form == 2 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.WHITE);
         arm();

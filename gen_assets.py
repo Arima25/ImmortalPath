@@ -1197,6 +1197,29 @@ for name, parent, icon, frame, title, text in [
     put(D / f"advancement/{name}.json", page)
     lang[f"advancement.{ID}.{name}"] = title
     lang[f"advancement.{ID}.{name}.desc"] = text
+# ---- the cave abode's sparring post ----
+png(A / "textures/entity/sparring_post.png", skin((172, 140, 76), (150, 44, 36), (188, 160, 96)))
+png(A / "textures/item/sparring_post.png", sprite(
+    ["......ssss......", ".....ssssss.....", ".....sksksk.....", "......ssss......", ".......rr.......",
+     "..wwwwwsswwwww..", "..w..ssssss..w..", ".....ssssss.....", ".....rrrrrr.....", ".....ssssss.....",
+     "......ssss......", ".......ww.......", ".......ww.......", ".......ww.......", ".....wwwwww.....", ""],
+    {"s": (196, 164, 92), "k": (70, 50, 30), "r": (150, 44, 36), "w": (110, 78, 46)}))
+put(A / "models/item/sparring_post.json",
+    {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/sparring_post"}})
+recipe("sparring_post", ["minecraft:hay_block", "minecraft:stick", "minecraft:stick"], "sparring_post")
+put(D / "damage_type/sparring.json", {"message_id": "immortalpath.sparring", "scaling": "never", "exhaustion": 0.0})
+lang.update({
+    "item.immortalpath.sparring_post": "Sparring Post",
+    "entity.immortalpath.sparring_post": "Sparring Post",
+    "death.attack.immortalpath.sparring": "%1$s lost a drill against %2$s",
+    "msg.immortalpath.post_only_sanctum": "A sparring post only stands in your cave abode",
+    "msg.immortalpath.post_cap": "Your cave abode has room for no more posts",
+    "msg.immortalpath.post_sparring": "The post begins to spar. White blows can be parried, red cannot",
+    "msg.immortalpath.post_still": "The post stands still",
+    "msg.immortalpath.court_raised": "Raised the %1$s court at %2$s",
+    "msg.immortalpath.court_raised_about": "Raised the %1$s court about %2$s",
+})
+
 put(A / "lang/en_us.json", lang)
 
 import gen_zh

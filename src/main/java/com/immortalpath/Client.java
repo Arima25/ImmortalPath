@@ -92,6 +92,7 @@ public class Client {
             event.registerEntityRenderer(Suruhtra.TYPE.get(), SuruhtraModel::new);
             event.registerEntityRenderer(Wanderers.FOLK.get(), FolkRenderer::new);
             event.registerEntityRenderer(HeartDemon.MIRROR.get(), HeartDemonClient.Renderer::new);
+            event.registerEntityRenderer(SparringPost.TYPE.get(), ctx -> new FighterRenderer<>(ctx, "sparring_post", 1f));
             event.registerEntityRenderer(Demons.POISONER.get(), ctx -> new FighterRenderer<>(ctx, "venom_adept", 1f));
             event.registerEntityRenderer(Demons.BLOOD.get(), ctx -> new FighterRenderer<>(ctx, "blood_cultivator", 1.05f));
             event.registerEntityRenderer(Demons.PUPPET.get(), ctx -> new FighterRenderer<>(ctx, "corpse_puppet", 1.1f));
@@ -178,6 +179,8 @@ public class Client {
                 g.fill(x + i * 12, y + height + 3, x + i * 12 + 10, y + height + 6, i < charges ? 0xFFB080FF : 0x80000000);
             }
         }
+        boolean steps = c.knows(Skills.Skill.VOID_STEP) && realm.dashCharges > 0;
+        CultivationHudOverlay.draw(g, c, x, y + height + (steps ? 9 : 4));
     }
 
     /** Draws the knife or dart model pointing the way it flies. */

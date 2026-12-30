@@ -147,7 +147,7 @@ public class MortalWares {
     // ---- honed weapons ----
 
     private static final String HONE = "ip_hone", HITS = "ip_hone_hits", UNTIL = "ip_hone_until";
-    private static final int HONED_HITS = 40, HONED_TICKS = 6000;
+    static final int HONED_HITS = 40, HONED_TICKS = 6000;
 
     /** Held in one hand with a melee weapon in the other. */
     public static class HoneItem extends Item {
@@ -187,6 +187,10 @@ public class MortalWares {
 
     static int honedHits(ItemStack weapon) {
         return weapon.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(HITS);
+    }
+
+    static long honedUntil(ItemStack weapon) {
+        return weapon.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLong(UNTIL);
     }
 
     @SubscribeEvent

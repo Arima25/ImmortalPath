@@ -44,6 +44,7 @@ public class HeartDemon {
             }));
 
     static void register(IEventBus modBus) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(HeartDemonEntity::spare);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(MIRROR.get(), Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 40)
                 .add(Attributes.ATTACK_DAMAGE, 4)

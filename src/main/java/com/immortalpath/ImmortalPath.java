@@ -90,6 +90,7 @@ public class ImmortalPath {
         LoreSites.register(modBus);
         NeoForge.EVENT_BUS.register(StoryArc.class);
         NeoForge.EVENT_BUS.register(PastLifeEcho.class);
+        SparringPost.register(modBus);
         if (FMLEnvironment.dist.isClient()) Client.init(modBus);
     }
 }

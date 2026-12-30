@@ -129,6 +129,11 @@ public class Karma {
             s.huntAt = 0;
             return;
         }
+        // no one can follow into a cave abode, and the hunt's clock stands still meanwhile
+        if (Artifact.inside(player)) {
+            if (s.huntAt != 0) s.huntAt += 200;
+            return;
+        }
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         if (s.huntAt == 0) s.huntAt = now + FIRST_HUNT;
