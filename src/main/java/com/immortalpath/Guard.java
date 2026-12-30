@@ -131,7 +131,7 @@ public class Guard {
         if (direct == null) return; // hunger, poison and fire are not blows
         if (now - state.rolled < IFRAMES) {
             event.setCanceled(true);
-            if (!state.learned) Progression.insight(player, 3);
+            if (!state.learned && !SparringPost.isPost(direct)) Progression.insight(player, 3);
             state.learned = true;
             return;
         }
@@ -144,7 +144,7 @@ public class Guard {
         event.setCanceled(true);
         state.parryFrom = now;
         if (event.getSource().getEntity() instanceof LivingEntity attacker) Moves.parried(attacker);
-        Progression.insight(player, 4);
+        if (!SparringPost.isPost(direct)) Progression.insight(player, 4);
         Talents.parried(player);
         ImmortalSounds.PARRY.play(player);
         if (player.level() instanceof ServerLevel server) {

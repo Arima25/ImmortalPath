@@ -483,6 +483,8 @@ public class Skills {
         if (Talents.has(c, Talents.Talent.DEEP_BREATH)) regen = regen * 3 / 2;
         regen += SectReputation.regenBonus(player, c);
         if (player.hasEffect(MortalWares.SWIFT_BREATH)) regen += regen / 2 + 1;
+        // stillness in one's own cave abode is a little deeper
+        if (meditating && Artifact.inside(player)) regen += regen / 2 + 1;
         regen = Math.round(regen * Foundation.might(c));
         SectReputation.rest(player, meditating);
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));

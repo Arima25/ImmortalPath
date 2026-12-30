@@ -151,7 +151,8 @@ public class SectCompounds {
                     // ahead of the builder by enough that the walls do not close over them
                     BlockPos at = BlockPos.containing(source.getPosition()).north(REACH + 3);
                     build(source.getLevel(), at, sect);
-                    source.sendSuccess(() -> Component.literal("Raised the " + sect + " court at " + at.toShortString()), true);
+                    source.sendSuccess(() -> Component.translatable("msg.immortalpath.court_raised",
+                            SectReputation.name(sect), at.toShortString()), true);
                     return 1;
                 }));
             }
@@ -159,7 +160,8 @@ public class SectCompounds {
                 command = command.then(Commands.literal(kind.sect + "court").executes(context -> {
                     var source = context.getSource();
                     BlockPos at = SectCourt.buildAhead(source.getLevel(), kind, BlockPos.containing(source.getPosition()));
-                    source.sendSuccess(() -> Component.literal("Raised the " + kind.sect + " court about " + at.toShortString()), true);
+                    source.sendSuccess(() -> Component.translatable("msg.immortalpath.court_raised_about",
+                            SectReputation.name(kind.sect), at.toShortString()), true);
                     return 1;
                 }));
             }

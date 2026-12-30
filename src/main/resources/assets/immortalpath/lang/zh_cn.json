@@ -760,5 +760,14 @@
   "advancement.immortalpath.great_master": "斩巨擘",
   "advancement.immortalpath.great_master.desc": "参与击败一位大宗门之主。",
   "advancement.immortalpath.regression": "重活一世",
-  "advancement.immortalpath.regression.desc": "身死，携功法重新醒来。"
+  "advancement.immortalpath.regression.desc": "身死，携功法重新醒来。",
+  "item.immortalpath.sparring_post": "练功桩",
+  "entity.immortalpath.sparring_post": "练功桩",
+  "death.attack.immortalpath.sparring": "%1$s在与%2$s对练时落败",
+  "msg.immortalpath.post_only_sanctum": "练功桩只能立在洞府之中",
+  "msg.immortalpath.post_cap": "洞府中已容不下更多练功桩",
+  "msg.immortalpath.post_sparring": "练功桩开始出招。白芒可招架，红芒不可",
+  "msg.immortalpath.post_still": "练功桩收势",
+  "msg.immortalpath.court_raised": "已于%2$s建起%1$s山门",
+  "msg.immortalpath.court_raised_about": "已在%2$s一带建起%1$s别院"
 }

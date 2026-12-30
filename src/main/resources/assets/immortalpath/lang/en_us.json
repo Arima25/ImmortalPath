@@ -760,5 +760,14 @@
   "advancement.immortalpath.great_master": "Giant Slayer",
   "advancement.immortalpath.great_master.desc": "Help defeat a great sect master.",
   "advancement.immortalpath.regression": "Once More",
-  "advancement.immortalpath.regression.desc": "Die, and wake again with your arts."
+  "advancement.immortalpath.regression.desc": "Die, and wake again with your arts.",
+  "item.immortalpath.sparring_post": "Sparring Post",
+  "entity.immortalpath.sparring_post": "Sparring Post",
+  "death.attack.immortalpath.sparring": "%1$s lost a drill against %2$s",
+  "msg.immortalpath.post_only_sanctum": "A sparring post only stands in your cave abode",
+  "msg.immortalpath.post_cap": "Your cave abode has room for no more posts",
+  "msg.immortalpath.post_sparring": "The post begins to spar. White blows can be parried, red cannot",
+  "msg.immortalpath.post_still": "The post stands still",
+  "msg.immortalpath.court_raised": "Raised the %1$s court at %2$s",
+  "msg.immortalpath.court_raised_about": "Raised the %1$s court about %2$s"
 }

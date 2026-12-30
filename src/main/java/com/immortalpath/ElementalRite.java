@@ -72,7 +72,7 @@ public class ElementalRite {
     }
 
     /** The elements in reach, as bits. A small box, looked at once a rite. */
-    private static int near(Player player) {
+    static int near(Player player) {
         var level = player.level();
         BlockPos at = player.blockPosition();
         int found = 0;
@@ -91,6 +91,8 @@ public class ElementalRite {
                     || state.is(Blocks.IRON_BARS) || state.is(BlockTags.ANVIL)) found |= bit(Element.METAL);
             if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO)) found |= bit(Element.WOOD);
             if (state.getFluidState().is(FluidTags.WATER)) found |= bit(Element.WATER);
+            // the cave abode lies too high for deep earth, so its earth stone stands in
+            if (state.is(Blocks.PACKED_MUD) && Artifact.inside(player)) found |= bit(Element.EARTH);
             if (state.getFluidState().is(FluidTags.LAVA) || state.is(Blocks.MAGMA_BLOCK)
                     || state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)
                     || state.getBlock() instanceof AbstractFurnaceBlock && state.getValue(AbstractFurnaceBlock.LIT)) {
@@ -100,7 +102,7 @@ public class ElementalRite {
         return found;
     }
 
-    private static int bit(Element element) {
+    static int bit(Element element) {
         return 1 << element.ordinal();
     }
 }

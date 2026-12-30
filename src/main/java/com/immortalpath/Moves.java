@@ -394,8 +394,7 @@ public class Moves {
             LivingEntity foe = mob.getTarget();
             List<LivingEntity> caught = new ArrayList<>(mob.level().getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(32), e -> e != mob && e.isAlive()
-                            && (e == foe || !(mob instanceof HeartDemonEntity) && e instanceof Player p
-                            && !p.isCreative() && !p.isSpectator())));
+                            && (e == foe || e instanceof Player p && !p.isCreative() && !p.isSpectator())));
             caught.removeIf(e -> !threatens(e) || now.jumpable && !e.onGround());
             float damage = (float) mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
                     * now.power;

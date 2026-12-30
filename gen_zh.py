@@ -474,6 +474,15 @@ ZH.update({
     "echo.immortalpath.ghost": "你的魂魄尝起来……有些熟悉。小修士，你可曾为我死过？",
     "echo.immortalpath.suruhtra": "不可能。我认得你这眼神。你究竟在这门前站过多少回？",
     "guide.immortalpath.page_28": "§l纪事§r\n\n残垣与大宗之中立有古碑，去读一读。\n\n读过的内容记在人物面板里，身死亦不失。",
+    "item.immortalpath.sparring_post": "练功桩",
+    "entity.immortalpath.sparring_post": "练功桩",
+    "death.attack.immortalpath.sparring": "%1$s在与%2$s对练时落败",
+    "msg.immortalpath.post_only_sanctum": "练功桩只能立在洞府之中",
+    "msg.immortalpath.post_cap": "洞府中已容不下更多练功桩",
+    "msg.immortalpath.post_sparring": "练功桩开始出招。白芒可招架，红芒不可",
+    "msg.immortalpath.post_still": "练功桩收势",
+    "msg.immortalpath.court_raised": "已于%2$s建起%1$s山门",
+    "msg.immortalpath.court_raised_about": "已在%2$s一带建起%1$s别院",
 })
 ZH.update({
     f"subtitles.{M}.boss.thunder.ambient": "远雷滚动",

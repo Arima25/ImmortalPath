@@ -142,7 +142,7 @@ public class Talents {
     @SubscribeEvent
     public static void onDealt(LivingDamageEvent.Post event) {
         if (!(event.getSource().getDirectEntity() instanceof Player player) || player.level().isClientSide
-                || event.getEntity() == player) return;
+                || event.getEntity() == player || SparringPost.isPost(event.getEntity())) return;
         if (has(player, Talent.BLOOD_SIPHON)) player.heal(event.getNewDamage() * 0.08f);
         if (has(player, Talent.QI_SIPHON)) {
             Cultivation c = Cultivation.of(player);

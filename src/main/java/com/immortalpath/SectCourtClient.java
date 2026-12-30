@@ -2,6 +2,7 @@ package com.immortalpath;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -47,8 +48,7 @@ class SectCourtClient {
             if (heart.getLevel() == null) return;
             float time = (heart.getLevel().getGameTime() % 240000) + partial;
             if (heart.kind() == SectCourt.Kind.GHOST) {
-                valley = heart.getBlockPos();
-                seen = heart.getLevel().getGameTime();
+                see(heart);
                 ghost(buffers.getBuffer(RenderType.debugQuads()), pose, heart.getBlockPos(), time);
                 return;
             }
@@ -86,16 +86,28 @@ class SectCourtClient {
 
     // ---- the Ghost Valley ----
 
-    /** The altar last drawn, and when: the fog gathers about it. */
+    /** The nearest altar being drawn, its world and when: the fog gathers about it, for this viewer alone. */
     private static BlockPos valley;
+    private static Level world;
     private static long seen;
 
     private static final int FOG = 0x6f8a8c, SOOT = 0x0a0408, GORE = 0xc0101c, SOUL = 0x9ff5d8, PALLOR = 0xdfe6e2;
 
+    private static void see(SectCourt.Heart heart) {
+        Vec3 at = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        long now = heart.getLevel().getGameTime();
+        // of two valleys in sight, the nearer one has the sky
+        if (heart.getLevel() == world && now - seen <= 2 && !heart.getBlockPos().equals(valley)
+                && valley.distToCenterSqr(at) <= heart.getBlockPos().distToCenterSqr(at)) return;
+        world = heart.getLevel();
+        valley = heart.getBlockPos();
+        seen = now;
+    }
+
     /** How deep in the valley the camera is: 0 outside, 1 well within the walls. */
     private static float depth() {
         Minecraft mc = Minecraft.getInstance();
-        if (valley == null || mc.level == null || mc.level.getGameTime() - seen > 40) return 0;
+        if (valley == null || mc.level == null || mc.level != world || mc.level.getGameTime() - seen > 40) return 0;
         Vec3 at = mc.gameRenderer.getMainCamera().getPosition();
         double x = at.x - valley.getX(), y = at.y - valley.getY(), z = at.z - valley.getZ();
         if (y < -30 || y > 60) return 0;

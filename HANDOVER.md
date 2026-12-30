@@ -5,6 +5,13 @@ Read this with `CLAUDE.md` (the rules) before working. This file records what ex
 
 ## Where things stand (2026-12-30)
 
+**The combat sounds are built and merged with the work below** (2026-12-30), 127 game tests passing. See "Sound". Nobody
+has judged the mix by ear yet.
+
+**The cave abode, readiness pips and two-player fixes are built** (2026-12-30), 124 game tests passing. See "Cave
+abode, readiness pips and two players". Seen in a real client with a temporary harness (since deleted): the cave, its
+five markers, the sparring post's white and red warnings, and the pips at GUI scale 2 and 4.
+
 **The mortal story arc and environmental lore are built** (2026-12-30), 119 game tests passing. See "Story and lore".
 
 **The mortal loop, the tribulation, and the four path systems are built** (2026-12-30). The mod builds and all 112 game
@@ -116,7 +123,7 @@ samples, so nothing to license.
 - The red-intent chime sounds only where the red line is drawn: Three Flowers and up, Intent Sight on.
 - Moves without a sound of their own (blinks, tethers, spears, grab, lotus, meteor crescents) keep vanilla sounds.
 - Kang's opening rains a bolt every four ticks; only every other one is heard.
-- **Checked** (2026-12-30, scripted fight in a real client, all 122 game tests passing): all 32 started from the game's
+- **Checked** (2026-12-30, scripted fight in a real client, all 122 game tests of the time passing): all 32 started from the game's
   own code or were played directly, wind-ups stopped on a posture break, and hidden files fell back to vanilla.
   **Not checked:** the mix by ear, a hand-played fight (a real parry and Void Step included), multiplayer, and Epic
   Fight's own combat sounds on top.
@@ -132,7 +139,7 @@ Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server
 | `RealmTier` | Mortal, Three Flowers, Five Energies, Ultimate Pinnacle, Qi Condensation, and what each grants. |
 | `Progression` (+Client) | Comprehension gauge, bottlenecks, combat insight, breakthroughs, scrolls and seals. |
 | `Regression` | Death returns the player to the start with arts kept, and buries their items in a grave. |
-| `Artifact` | Stillwater Pendant: soul-bound relic with its own small training world. |
+| `Artifact` | Stillwater Pendant: soul-bound relic with its own cave abode. |
 | `HollowEdge` | Great killing force for a mortal at the price of never awakening. Lost on regression. |
 | `Mastery` | Weapon arts grow with use on a steep curve; level 5 is behind the weapon trial. |
 | `WeaponTrial` | Fell an elite with one weapon and nothing else to open mastery 5. |
@@ -201,6 +208,34 @@ Design: `docs/superpowers/specs/2026-12-30-sects-wanderers-karma-design.md`.
 - Karma is -1000 to 1000; 250 either way is a path. It is lost on regression, as are pledge and reputation.
 - The heart demon rises at 50 on the banner's meter (70 if righteous) on any mortal breakthrough; never in peaceful.
 - Rumors try one court placement candidate a tick, so a search never freezes the server.
+
+### Cave abode, readiness pips and two players (2026-12-30)
+
+| File | What it does |
+| --- | --- |
+| `SparringPost` | Straw post: never dies, never takes a player's last hearts, teaches nothing. |
+| `ReadinessPips`, `CultivationHudOverlay` | What is active or armed, and the small pips under the qi bar. |
+| `AbodeTests` | Tests for this section. |
+
+- **The abode** is a walled cave, radius 13, open to the sky at the middle. It only fills air, so an older abode is
+  furnished on its next visit without losing what was built (second bedrock mark under the centre).
+- **Markers**, one per element: anvil (north), bonsai (east), water (south-east), campfire (south-west), packed mud
+  (west). Packed mud counts as Earth only inside the abode. **This makes the Five Energies rite easy for anyone with
+  the pendant**: three of the five can be attuned at home.
+- **Sparring post:** one is given on the first visit; more are crafted (hay block, two sticks); three at most, only
+  inside. Right-click starts or stops it, sneak-right-click picks it up. It alternates a white and a red blow every
+  2.5 s with a 1 s wind-up. It gives no insight, mastery or siphon.
+- Meditating inside restores qi or stamina half as fast again, plus 1. A righteous hunt's clock stands still inside.
+- Furnace and formation flags already worked there; nothing was changed for them.
+- **Pips:** substitute paper (dim while recharging), concealment, honed blade with hits left, bone-refining,
+  clear-heart and swift-breath. Nothing else (ember vein, steady hand and lightning ward show none).
+- **Weapon theft:** the Ghost Devil remembers every player she has robbed and pays all of them back. A broken
+  posture now returns weapons in any life where it can break, not only the third.
+- **Heart demon:** attacks its own player; another within 4 blocks draws it while the owner is over 6 away. Its arts
+  hit bystanders. Others can wound it but not finish it while the owner is within 48. With the owner gone it turns on
+  the nearest player within 24, or vanishes; killing it then gives nothing.
+- **Skies:** tribulation, boss and valley fog were already per viewer and time out. The valley fog is now also tied
+  to its world, and of two valleys the nearer one wins.
 
 ### Mortal loop, tribulation and heart demon mirror (2026-12-30)
 
@@ -307,7 +342,7 @@ Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-
   flying or aquatic mobs, and this mod's other sect masters. Block breaking by summons is allowed (Wither included).
 - **Ambush:** takes 25% of max health but never kills, then takes the main-hand item.
 - **Stolen weapon:** the player's `Cultivation.seized` is the only copy that is ever returned; the boss holds a
-  mirror. It returns on posture break, half health in phase 3, her removal, distance over 64, death, logout, login.
+  note of whom she owes. It returns on posture break, half health in phase 3, her removal, distance over 64, death, logout, login.
 - The camera is held for a moment during the ambush (asked for in the spec, an exception to the usual rule).
 - **Drops:** Ghost Valley Pipa / Crimson Spirit Sword 0.5%; White Bone Comprehension Seal 25% (no rate was given).
 - The pipa-sword changes form with **sneak + right-click**, because plain right-click is the parry.
@@ -371,6 +406,10 @@ Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-
 
 ## Known issues and unchecked
 
+- Cave abode and pips, unchecked: two real clients together (all the two-player behaviour rests on game tests with
+  stand-in players), Epic Fight combat against the post, parrying and rolling it by hand, the rite and the rest bonus
+  by hand, a furnished abode that was built before this change. The test server has no pendant dimension, so no game
+  test covers being inside it.
 - Story and lore, unchecked: natural generation in a normal world (rarity, fit on slopes), tablets in a real great
   court, a boss speaking its echo in a fight, arrival at the gate, multiplayer. Seen in a client on a flat world:
   the five places, parchment screens, Chronicle (English and Chinese) and the character screen at 320x240.
@@ -393,8 +432,7 @@ Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-
 
 - **Simplified Chinese (2026-12-30):** `gen_zh.py` writes `zh_cn.json` for all in-game text and stops if a key,
   a `%s` or a guide page's length is off; a game test checks the two files have the same keys. Chinese sentences
-  carry no spaces, so they wrap well. **Not yet seen in a real client.** Still English: the `/immortalpath` command
-  replies, which are literals in `SectCompounds`.
+  carry no spaces, so they wrap well. **Not yet seen in a real client.**
 - **Epic Fight is required (owner's decision, 2026-12-30):** for the weapon styles and the sect disciple. It is a
   required dependency in `neoforge.mods.toml` and a `runtimeOnly` Modrinth dependency in `build.gradle`. It sends
   data to every player who joins and throws for a connection without its channel, so game tests use

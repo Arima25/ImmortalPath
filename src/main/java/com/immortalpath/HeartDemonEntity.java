@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
@@ -138,14 +139,42 @@ public class HeartDemonEntity extends Monster {
             server.sendParticles(ParticleTypes.SQUID_INK, xo, yo + 1, zo, 16, 0.2, 0.6, 0.2, 0.01);
         }
         if (tickCount % 10 != 0) return;
+        Player prey = prey();
+        if (prey == null) discard();
+        else if (getTarget() != prey) setTarget(prey);
+    }
+
+    /** The player this shadow mirrors, if they are still here to face it. */
+    private Player here() {
         Player owner = owner().map(level()::getPlayerByUUID).orElse(null);
-        if (owner == null || !owner.isAlive() || owner.distanceToSqr(this) > 48 * 48) discard();
-        else if (getTarget() != owner) setTarget(owner);
+        return owner != null && owner.isAlive() && owner.distanceToSqr(this) <= 48 * 48 ? owner : null;
+    }
+
+    /**
+     * Its own cultivator first. One standing right beside it draws its blows only while the owner is further off;
+     * once the owner is gone it turns on whoever is near. Null when there is no one left.
+     */
+    Player prey() {
+        Player owner = here();
+        double reach = owner == null ? 24 : 4;
+        Player other = level().players().stream()
+                .filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && distanceToSqr(p) <= reach * reach
+                        && !owner().map(p.getUUID()::equals).orElse(false))
+                .min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (owner == null) return other;
+        return other != null && distanceToSqr(owner) > 36 ? other : owner;
+    }
+
+    /** While its owner can still face it, no one else may finish it: the trial is theirs. */
+    static void spare(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof HeartDemonEntity mirror && event.getSource().getEntity() instanceof Player player
+                && !mirror.owner().map(player.getUUID()::equals).orElse(false) && mirror.here() != null) {
+            event.setNewDamage(Math.min(event.getNewDamage(), Math.max(0, mirror.getHealth() - 1)));
+        }
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (source.getEntity() instanceof Player player && !owner().map(player.getUUID()::equals).orElse(false)) return false;
         if (source.getEntity() instanceof SoulBanner.Shade) return false;
         // one swing in five is stepped around, so mashing does not pay
         if (source.getDirectEntity() instanceof Player && level() instanceof ServerLevel server && amount < getHealth()

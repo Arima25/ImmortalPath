@@ -343,7 +343,7 @@ public class Talismans {
     private static final String READY = "ip_substitute_ready";
 
     /** The best paper man in the hands or on the belt. */
-    private static ItemStack paperMan(Player player) {
+    static ItemStack paperMan(Player player) {
         ItemStack best = ItemStack.EMPTY;
         List<ItemStack> held = new ArrayList<>(player.getInventory().items.subList(0, 9));
         held.addAll(player.getInventory().offhand);
@@ -367,6 +367,7 @@ public class Talismans {
         event.setCanceled(true);
         stack.shrink(1);
         data.putLong(READY, now + 6000 - 1200L * tier);
+        showRecharge(player, 6000 - 1200 * tier);
         player.setHealth(player.getMaxHealth() * Math.min(0.6f, 0.1f + 0.1f * strength(player, tier)));
         player.clearFire();
         player.invulnerableTime = 20;
@@ -379,6 +380,18 @@ public class Talismans {
                 SoundSource.PLAYERS, 0.5f, 1.6f);
         player.displayClientMessage(Component.translatable("msg.immortalpath.substitute"), false);
         practise(player, 5);
+    }
+
+    /** The recharge is shared by every grade, and item cooldowns are what the client is told of. */
+    private static void showRecharge(Player player, int ticks) {
+        for (var item : ITEMS.get(Kind.SUBSTITUTE)) player.getCooldowns().addCooldown(item.get(), ticks);
+    }
+
+    /** Item cooldowns are not saved, so a recharge still running is shown again. */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        long left = event.getEntity().getPersistentData().getLong(READY) - event.getEntity().level().getGameTime();
+        if (left > 0) showRecharge(event.getEntity(), (int) left);
     }
 
     private static void blinkBack(ServerPlayer player, int distance) {
