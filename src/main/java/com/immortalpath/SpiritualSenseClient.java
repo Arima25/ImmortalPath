@@ -38,9 +38,10 @@ class SpiritualSenseClient {
     private static final int SPREAD = 24, HELD = 80, GLOWING = 6, AROUND = 40;
 
     private static SpiritualSense.Result found;
+    private static final int[] ELEMENT_COLORS = {0xffffff, 0xffeea0, 0x77fc82, 0x49dfff, 0xff6330, 0xce8148};
     private static ClientLevel world;
     private static Vec3 origin;
-    private static int age;
+    private static int age, duration;
     /** Entities this pulse lit, and so must put out; true where the foe stands above. */
     private static final Map<Integer, Boolean> LIT = new HashMap<>();
 
@@ -58,6 +59,7 @@ class SpiritualSenseClient {
         world = mc.level;
         origin = mc.player.position().add(0, 1, 0);
         age = 0;
+        duration = HELD + (Network.client != null && TeaDao.keen(Network.client.data()) ? 40 : 0);
         result.foes().forEach(foe -> LIT.put(foe.id(), foe.above()));
     }
 
@@ -67,7 +69,7 @@ class SpiritualSenseClient {
             if (mc.player != null) PacketDistributor.sendToServer(new SpiritualSense.Sense());
         }
         if (found == null) return;
-        if (mc.level != world || mc.player == null || !mc.player.isAlive() || age++ > HELD) {
+        if (mc.level != world || mc.player == null || !mc.player.isAlive() || age++ > duration) {
             putOut();
             return;
         }
@@ -122,12 +124,23 @@ class SpiritualSenseClient {
         // what was sensed shows through stone and mist
         RenderSystem.disableDepthTest();
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        float fade = Mth.clamp((HELD - time) / 16f, 0, 1);
+        float fade = Mth.clamp((duration - time) / 16f, 0, 1);
         for (BlockPos pos : found.glints()) {
             Vec3 at = Vec3.atCenterOf(pos);
             if (at.distanceTo(origin) > radius(time)) continue;
             float beat = 1 + 0.25f * Mth.sin(time * 0.3f + pos.hashCode());
-            gem(b, matrix, camera, at, 0.22f * beat, 0x66e0a0, (int) (190 * fade));
+            var soil = mc.level.getBlockState(pos);
+            if (soil.is(SpiritSoil.SOIL.get())) {
+                var plant = mc.level.getBlockState(pos.above()).getBlock();
+                int index = plant instanceof SpiritHerb herb ? herb.element.ordinal() + 1 : soil.getValue(SpiritSoil.LAST);
+                int count = 1 + soil.getValue(SpiritSoil.PURITY) / 2;
+                for (int i = 0; i < count; i++) {
+                    Vec3 pip = at.add((i - (count - 1) * 0.5) * 0.22, 0.65 + beat * 0.13, 0);
+                    gem(b, matrix, camera, pip, 0.075f, ELEMENT_COLORS[index], (int) (240 * fade));
+                }
+            } else {
+                gem(b, matrix, camera, at, 0.22f * beat, 0x66e0a0, (int) (190 * fade));
+            }
         }
         LIT.forEach((id, above) -> {
             Entity e = mc.level.getEntity(id);

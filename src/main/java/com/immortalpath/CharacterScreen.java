@@ -77,6 +77,9 @@ class CharacterScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.immortalpath.chronicle"),
                 button -> minecraft.setScreen(new LoreClient.Chronicle(this)))
                 .bounds(left + column + 8, top + HEIGHT - 16, 80, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.immortalpath.tea"),
+                button -> minecraft.setScreen(new TeaLedgerScreen(this)))
+                .bounds(left + column + 92, top + HEIGHT - 16, 80, 16).build());
         scrolled = Math.max(0, Math.min(scrolled, known - ROWS));
         for (Skills.Skill skill : shown(skills)) {
             if (!skill.passive()) {

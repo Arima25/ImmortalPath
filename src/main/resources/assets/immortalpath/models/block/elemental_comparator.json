@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "immortalpath:block/elemental_comparator",
+    "side": "immortalpath:block/qi_side",
+    "front": "immortalpath:block/qi_side"
+  }
+}

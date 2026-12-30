@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "minecraft:iron_hoe"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:gleaning_node",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:jade_mulberry"
+    },
+    {
+      "item": "minecraft:red_dye"
+    },
+    {
+      "tag": "c:rods/wooden"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:courtyard_banner",
+    "count": 2
+  }
+}

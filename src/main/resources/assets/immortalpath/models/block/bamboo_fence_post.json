@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bamboo": "immortalpath:block/court_bamboo",
+    "ebony": "immortalpath:block/court_ebony",
+    "particle": "immortalpath:block/court_bamboo"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#bamboo"
+        },
+        "down": {
+          "texture": "#bamboo"
+        },
+        "north": {
+          "texture": "#bamboo"
+        },
+        "east": {
+          "texture": "#bamboo"
+        },
+        "south": {
+          "texture": "#bamboo"
+        },
+        "west": {
+          "texture": "#bamboo"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        12,
+        5.5
+      ],
+      "to": [
+        10.5,
+        14,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ebony"
+        },
+        "down": {
+          "texture": "#ebony"
+        },
+        "north": {
+          "texture": "#ebony"
+        },
+        "east": {
+          "texture": "#ebony"
+        },
+        "south": {
+          "texture": "#ebony"
+        },
+        "west": {
+          "texture": "#ebony"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

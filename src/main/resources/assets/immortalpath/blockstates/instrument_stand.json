@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "immortalpath:block/instrument_stand",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "immortalpath:block/instrument_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "immortalpath:block/instrument_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "immortalpath:block/instrument_stand",
+      "y": 270
+    }
+  }
+}

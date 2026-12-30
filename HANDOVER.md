@@ -286,6 +286,43 @@ Design: `docs/superpowers/specs/2026-12-30-sects-wanderers-karma-design.md`.
   master is at peace. Breaking any flag shatters the array. The older three-plate `Seals` are kept as cheap arrays.
 - `META-INF/accesstransformer.cfg` opens `Entity.setSharedFlag` for the sense outlines.
 
+### Qi-Logic and herb arrays
+
+See [the wiring and farming guide](docs/qi-logic.md) for block controls, recipes and a working pill line.
+The Wanderer's Primer covers the basics on pages 29–32.
+
+- `QiSignal` caches pressure in block states. Scheduled updates propagate to immediate neighbors and linked flags.
+  Each passive hop attenuates, including wireless links. Relay and comparator redstone ports are directional.
+- `Formations.Core` indexes peers from loaded chunk block entities. A stone-only array keeps its old power until
+  wired. Circuit control persists until dismantled. At zero pressure the array pauses and stops consuming fuel.
+- `SpiritHerb` preserves the six flower IDs and their existing items. Wild and legacy states default to ripe.
+  Field sampling occurs at growth and harvest. `SpiritSoil` stores purity and crop history. A cutting is retained
+  on picking. Mining drops it along with the ripe crop. No new player attachment fields are needed.
+- `PillFurnace` keeps its four ingredient slots, adds fuel and output, and persists batch indices. The automatic
+  path starts on inventory changes. Manual firing keeps personal XP and drops the pill. Pure herbs guarantee
+  a pure pill and give the refiner three more XP. Automated batches give no XP.
+- `gen_assets.py` runs `gen_qi.py`. Update the English and Chinese text together. `QiTests` exercises the network,
+  soil, court truce, projector, furnace and redstone bridge. The temporary client preview checked wire routing,
+  arrow glyphs, a 3D flag link and four growth stages with Epic Fight installed. Multiplayer remains unchecked.
+
+### Tea-Dao and courtyard building (2026-12-30)
+
+See [the player guide](docs/tea-dao.md), [pill effects](docs/pills.md) and Wanderer's Primer page 33.
+The offline build and 146 GameTests passed with Epic Fight 21.18.0. Seven tests live in `TeaTests`.
+
+- This checkout lacked `MortalFarming`, `CourtyardBlocks` and `HomesteadData`. They provide wild leaf,
+  materials, water collection, eaves, aqueducts and rest zones. Manor plaques are shared rest spots.
+- `WuxiaDecor` and `WuxiaClient` handle the kit, lighting and particles. Wooden Dummy uses the existing sparring
+  entity and estimates posture from damage. `gen_assets.py` calls `gen_wuxia.py` for assets and bilingual text.
+- `TeaDao` owns the fourteen blends. Append new enum entries to preserve discovery and first-taste bits.
+  `Cultivation.tea` is optional on load. Regression retains both masks and clears the active infusion.
+  The base leaf counts as Wood for the three-element blend. Never generate kettle recipes for the crafting book.
+- `TeaStoveBlock` saves inputs, brewer, steep time and grade. Qi signals carry no element, so sustained 1-5
+  pressure supplies gentle heat. `TeaSetBlock` saves the poured tea and tracks the cups in block state.
+  Seat entities are temporary. Friendly Folk receive the closest ordinary status effect.
+- Checked the pavilion and discovery ledger in the real client. Human multiplayer, audio balance and the
+  Simplified Chinese screen layout still need a playthrough. The two-seat GameTest uses simulated players.
+
 ### Story and lore (2026-12-30)
 Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-design.md`.
 

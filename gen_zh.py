@@ -520,8 +520,37 @@ ZH.update({
 })
 
 
+ZH.update({
+    "guide.immortalpath.page_29": "§l灵路与药阵§r\n\n灵墨传气，每格减一，最高十五。阵旗可跨十八格。\n\n顺箭头布阵。右击中继器调延时，潜行右击切换红石输入或输出。",
+    "guide.immortalpath.page_30": "§l灵草蓄气§r\n\n在通气阵旗旁的灵土种药。薄荷配原木，月莲配水。成熟后供四至八点灵气。\n\n右击采摘，轮种养土。",
+    "guide.immortalpath.page_31": "§l炼丹流水线§r\n\n通气瞬间，采药阵核会收割并补种三格内的灵草。旁置丹炉。\n\n上方投料，侧面添燃料，下方取丹。",
+    "guide.immortalpath.page_32": "§l机关§r\n\n潜行右击触发印选择目标。装入符箓，每次通气发射一张。\n\n右击比较器测气血、存气或成丹。目标置于后方。",
+    "block.immortalpath.qi_ink_wire": "灵墨线",
+    "block.immortalpath.trigger_seal": "触发印",
+    "block.immortalpath.array_relay": "阵法中继器",
+    "block.immortalpath.elemental_comparator": "五行比较器",
+    "block.immortalpath.qi_inverter": "灵气反相器",
+    "block.immortalpath.gleaning_node": "采药阵核",
+    "block.immortalpath.talisman_projector": "符箓发射器",
+    "block.immortalpath.spirit_soil": "灵土",
+})
+ZH.update({f"msg.{M}.qi_{key}": text for key, text in {
+    "hostile": "触发印 · 仅敌对生物", "player": "触发印 · 仅玩家",
+    "elite": "触发印 · 仅首领或精英", "mature": "触发印 · 相邻灵草成熟",
+    "delay": "中继器 · 延时 %s 游戏刻", "qi": "灵路 · 仅灵气", "read": "灵路 · 后方红石输入",
+    "emit": "灵路 · 前方红石输出", "auto": "测量 · 成熟度、炉温、存气或灵压",
+    "stored": "测量 · 存气或灵草供气", "health": "测量 · 后方目标气血",
+    "finish": "测量 · 仅成丹脉冲", "energy": "测量 · 后方玩家灵气",
+    "court": "休战时不得在宗门内布置机关", "full": "请先卸下符箓或选择可主动施放的符箓",
+    "loaded": "符箓已装入",
+}.items()})
+
+
 def build(A, put, lang):
+    import gen_wuxia
     zh = dict(ZH)
+    zh.update(gen_wuxia.words(1))
+    zh["guide.immortalpath.page_33"] = "§l茶道与庭院§r\n\n土炉添水、苦茶和至多两味辅料。放炭后空手右击，七秒出汤。潜行右击可注灵。\n\n梅下摆茶几，点击桌沿入座。人物面板可查茶谱。"
     for art, name in ARTS.items():
         for key, text in ((f"skill.{M}.{art}", name), (f"key.{M}.{art}", name),
                           (f"item.{M}.manual_{art}", f"秘籍：{name}")):

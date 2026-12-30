@@ -84,6 +84,11 @@ public class ImmortalPath {
         Talismans.register();
         NeoForge.EVENT_BUS.register(Talismans.class);
         Formations.register(modBus);
+        QiSignal.register(modBus);
+        MortalFarming.register();
+        CourtyardBlocks.register(modBus);
+        WuxiaDecor.register(modBus);
+        TeaStoveBlock.register(modBus);
         NeoForge.EVENT_BUS.register(Formations.class);
         SpiritualSense.register();
         NeoForge.EVENT_BUS.register(SpiritualSense.class);

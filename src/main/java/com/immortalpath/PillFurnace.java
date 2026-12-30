@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -59,6 +63,9 @@ public class PillFurnace {
 
     static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        modBus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK, ENTITY.get(), (furnace, side) ->
+                        side == Direction.UP ? furnace.top : furnace.side));
     }
 
     private static boolean isFuel(ItemStack stack) {
@@ -120,8 +127,52 @@ public class PillFurnace {
     }
 
     public static class Furnace extends BlockEntity {
-        private final NonNullList<ItemStack> held = NonNullList.withSize(4, ItemStack.EMPTY);
+        private static final int FUEL = 4, OUTPUT = 5;
+        private final NonNullList<ItemStack> held = NonNullList.withSize(6, ItemStack.EMPTY);
+        private final Ports top = new Ports(true), side = new Ports(false);
         private int left;
+        private int[] batch = new int[0];
+        private boolean dirty = true, automatic;
+        private long pulseUntil;
+
+        private class Ports extends ItemStackHandler {
+            private final boolean above;
+
+            Ports(boolean above) {
+                super(held);
+                this.above = above;
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                boolean fuel = isFuel(stack) && !(above && stack.is(Items.BLAZE_POWDER));
+                return fuel ? slot == FUEL : slot < FUEL;
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return slot == OUTPUT ? super.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+            }
+
+            @Override
+            protected void onContentsChanged(int slot) {
+                dirty = true;
+                setChanged();
+                if (slot == FUEL) notifyMeters();
+            }
+        }
+
+        private void notifyMeters() {
+            if (level instanceof ServerLevel server) server.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+        }
+
+        int signal(boolean finishOnly) {
+            if (level.getGameTime() < pulseUntil) return 15;
+            if (finishOnly) return 0;
+            if (refining()) return 1 + (REFINE_TICKS - left) * 13 / REFINE_TICKS;
+            return (held.get(FUEL).getCount() * 14 + 63) / 64;
+        }
+
         private UUID stoker;
 
         public Furnace(BlockPos pos, BlockState state) {
@@ -136,17 +187,15 @@ public class PillFurnace {
         void offer(Player player, ItemStack stack) {
             if (refining()) {
                 Progression.tell(player, "furnace_busy");
-            } else if (isFuel(stack)) {
-                if (result().isEmpty()) {
+            } else if (isFuel(stack) && (!stack.is(Items.BLAZE_POWDER) || findBatch())) {
+                if (!findBatch()) {
                     Progression.tell(player, "furnace_no_recipe");
                     return;
                 }
                 stack.consume(1, player);
-                stoker = player.getUUID();
-                left = REFINE_TICKS;
-                level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6f, 0.8f);
+                start(player.getUUID());
             } else {
-                for (int i = 0; i < held.size(); i++) {
+                for (int i = 0; i < FUEL; i++) {
                     if (held.get(i).isEmpty()) {
                         held.set(i, stack.copyWithCount(1));
                         stack.consume(1, player);
@@ -155,6 +204,7 @@ public class PillFurnace {
                     }
                 }
             }
+            dirty = true;
             setChanged();
         }
 
@@ -164,13 +214,50 @@ public class PillFurnace {
                 if (!held.get(i).isEmpty()) player.getInventory().placeItemBackInInventory(held.get(i));
                 held.set(i, ItemStack.EMPTY);
             }
+            notifyMeters();
             setChanged();
+        }
+
+        private void start(UUID player) {
+            stoker = player;
+            automatic = player == null;
+            Player brewer = player == null ? null : level.getPlayerByUUID(player);
+            left = brewer != null && TeaDao.has(brewer, TeaDao.Tea.SPARK) ? REFINE_TICKS * 3 / 4 : REFINE_TICKS;
+            level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6f, 0.8f);
+            notifyMeters();
+            setChanged();
+        }
+
+        // Match only when stock changes. Repeated ingredients may come from a single hopper stack.
+        private boolean findBatch() {
+            for (var recipe : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+                var ingredients = recipe.value().getIngredients();
+                if (ingredients.isEmpty() || ingredients.size() > 4
+                        || Alchemy.worth(recipe.value().getResultItem(level.registryAccess())) == 0) continue;
+                int[] used = new int[FUEL];
+                batch = new int[ingredients.size()];
+                int count = 0;
+                for (var ingredient : ingredients) {
+                    for (int i = 0; i < FUEL; i++) {
+                        ItemStack stack = held.get(i);
+                        if (used[i] < stack.getCount() && ingredient.test(stack)) {
+                            used[i]++;
+                            batch[count++] = i;
+                            break;
+                        }
+                    }
+                }
+                if (count == batch.length && !result().isEmpty()) return true;
+            }
+            batch = new int[0];
+            return false;
         }
 
         /** What the herbs inside would make at a crafting table, if it is alchemy at all. */
         private ItemStack result() {
-            if (held.stream().allMatch(ItemStack::isEmpty)) return ItemStack.EMPTY;
-            List<ItemStack> grid = new ArrayList<>(held);
+            List<ItemStack> grid = new ArrayList<>(4);
+            for (int slot : batch) grid.add(held.get(slot).copyWithCount(1));
+            while (grid.size() < 4) grid.add(ItemStack.EMPTY);
             CraftingInput input = CraftingInput.of(2, 2, grid);
             return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                     .map(recipe -> recipe.value().assemble(input, level.registryAccess()))
@@ -178,7 +265,24 @@ public class PillFurnace {
         }
 
         void tick(ServerLevel level) {
-            if (left <= 0) return;
+            if (pulseUntil != 0 && level.getGameTime() >= pulseUntil) {
+                pulseUntil = 0;
+                notifyMeters();
+            }
+            if (left <= 0) {
+                if (dirty) {
+                    dirty = false;
+                    if (!held.get(FUEL).isEmpty() && held.get(OUTPUT).isEmpty() && findBatch()) {
+                        held.get(FUEL).shrink(1);
+                        start(null);
+                    }
+                }
+                return;
+            }
+            if (left % 10 == 0) {
+                notifyMeters();
+                setChanged();
+            }
             if (left % 5 == 0) {
                 double turn = left * 0.3;
                 for (int i = 0; i < 3; i++) {
@@ -191,12 +295,31 @@ public class PillFurnace {
             }
             if (--left > 0) return;
             ItemStack made = result();
-            if (made.isEmpty()) return;
-            for (int i = 0; i < held.size(); i++) held.set(i, ItemStack.EMPTY);
+            if (made.isEmpty()) {
+                setChanged();
+                notifyMeters();
+                return;
+            }
+            boolean pureHerb = false;
+            for (int slot : batch) {
+                ItemStack ingredient = held.get(slot);
+                pureHerb |= SpiritHerb.isPure(ingredient);
+                ingredient.shrink(1);
+            }
+            batch = new int[0];
             Player player = stoker == null ? null : level.getPlayerByUUID(stoker);
-            if (player != null) reward(player, made, level.random.nextInt(100));
-            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5,
-                    made);
+            if (player != null) {
+                reward(player, made, pureHerb ? 0 : level.random.nextInt(100));
+                if (pureHerb) Alchemy.addXp(player, 3);
+            } else if (pureHerb && made.getItem() instanceof Wild.PillItem) {
+                purify(made);
+            }
+            if (automatic) held.set(OUTPUT, made);
+            else Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1,
+                    worldPosition.getZ() + 0.5, made);
+            pulseUntil = level.getGameTime() + 6;
+            notifyMeters();
+            dirty = true;
             level.playSound(null, worldPosition, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1f, 1.2f);
             setChanged();
         }
@@ -206,6 +329,9 @@ public class PillFurnace {
             super.saveAdditional(tag, provider);
             ContainerHelper.saveAllItems(tag, held, provider);
             tag.putInt("left", left);
+            tag.putIntArray("batch", batch);
+            tag.putBoolean("automatic", automatic);
+            tag.putLong("pulseUntil", pulseUntil);
             if (stoker != null) tag.putUUID("stoker", stoker);
         }
 
@@ -215,6 +341,12 @@ public class PillFurnace {
             held.clear();
             ContainerHelper.loadAllItems(tag, held, provider);
             left = tag.getInt("left");
+            batch = tag.getIntArray("batch");
+            if (left > 0 && batch.length == 0) {
+                batch = java.util.stream.IntStream.range(0, FUEL).filter(i -> !held.get(i).isEmpty()).toArray();
+            }
+            automatic = tag.getBoolean("automatic");
+            pulseUntil = tag.getLong("pulseUntil");
             stoker = tag.hasUUID("stoker") ? tag.getUUID("stoker") : null;
         }
     }

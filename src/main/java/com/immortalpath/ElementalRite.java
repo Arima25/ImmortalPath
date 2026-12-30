@@ -87,17 +87,23 @@ public class ElementalRite {
         }
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -2, -4), at.offset(4, 3, 4))) {
             BlockState state = level.getBlockState(pos);
-            if (state.is(Blocks.IRON_BLOCK) || state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.COPPER_BLOCK)
-                    || state.is(Blocks.IRON_BARS) || state.is(BlockTags.ANVIL)) found |= bit(Element.METAL);
-            if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO)) found |= bit(Element.WOOD);
-            if (state.getFluidState().is(FluidTags.WATER)) found |= bit(Element.WATER);
+            found |= elements(state);
             // the cave abode lies too high for deep earth, so its earth stone stands in
             if (state.is(Blocks.PACKED_MUD) && Artifact.inside(player)) found |= bit(Element.EARTH);
-            if (state.getFluidState().is(FluidTags.LAVA) || state.is(Blocks.MAGMA_BLOCK)
-                    || state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)
-                    || state.getBlock() instanceof AbstractFurnaceBlock && state.getValue(AbstractFurnaceBlock.LIT)) {
-                found |= bit(Element.FIRE);
-            }
+        }
+        return found;
+    }
+
+    static int elements(BlockState state) {
+        int found = 0;
+        if (state.is(Blocks.IRON_BLOCK) || state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.COPPER_BLOCK)
+                || state.is(Blocks.IRON_BARS) || state.is(BlockTags.ANVIL)) found |= bit(Element.METAL);
+        if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO)) found |= bit(Element.WOOD);
+        if (state.getFluidState().is(FluidTags.WATER)) found |= bit(Element.WATER);
+        if (state.getFluidState().is(FluidTags.LAVA) || state.is(Blocks.MAGMA_BLOCK)
+                || state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)
+                || state.getBlock() instanceof AbstractFurnaceBlock && state.getValue(AbstractFurnaceBlock.LIT)) {
+            found |= bit(Element.FIRE);
         }
         return found;
     }

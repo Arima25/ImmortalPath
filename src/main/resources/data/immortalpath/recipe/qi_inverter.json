@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "minecraft:redstone_torch"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:qi_inverter",
+    "count": 1
+  }
+}

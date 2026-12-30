@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "age=3": {
       "model": "immortalpath:block/iron_root"
+    },
+    "age=0": {
+      "model": "immortalpath:block/iron_root_0"
+    },
+    "age=1": {
+      "model": "immortalpath:block/iron_root_1"
+    },
+    "age=2": {
+      "model": "immortalpath:block/iron_root_2"
     }
   }
 }

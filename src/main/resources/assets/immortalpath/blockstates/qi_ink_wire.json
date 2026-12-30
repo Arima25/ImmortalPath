@@ -1,0 +1,772 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "power": "0"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_0"
+      }
+    },
+    {
+      "when": {
+        "power": "0",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_0_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "0",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_0_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "0",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_0_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "0",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_0_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "1"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_1"
+      }
+    },
+    {
+      "when": {
+        "power": "1",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_1_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "1",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_1_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "1",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_1_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "1",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_1_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "2"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_2"
+      }
+    },
+    {
+      "when": {
+        "power": "2",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_2_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "2",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_2_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "2",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_2_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "2",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_2_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "3"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_3"
+      }
+    },
+    {
+      "when": {
+        "power": "3",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_3_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "3",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_3_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "3",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_3_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "3",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_3_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "4"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_4"
+      }
+    },
+    {
+      "when": {
+        "power": "4",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_4_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "4",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_4_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "4",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_4_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "4",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_4_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "5"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_5"
+      }
+    },
+    {
+      "when": {
+        "power": "5",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_5_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "5",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_5_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "5",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_5_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "5",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_5_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "6"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_6"
+      }
+    },
+    {
+      "when": {
+        "power": "6",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_6_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "6",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_6_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "6",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_6_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "6",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_6_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "7"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_7"
+      }
+    },
+    {
+      "when": {
+        "power": "7",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_7_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "7",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_7_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "7",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_7_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "7",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_7_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "8"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_8"
+      }
+    },
+    {
+      "when": {
+        "power": "8",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_8_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "8",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_8_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "8",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_8_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "8",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_8_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "9"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_9"
+      }
+    },
+    {
+      "when": {
+        "power": "9",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_9_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "9",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_9_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "9",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_9_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "9",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_9_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "10"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_10"
+      }
+    },
+    {
+      "when": {
+        "power": "10",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_10_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "10",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_10_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "10",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_10_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "10",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_10_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "11"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_11"
+      }
+    },
+    {
+      "when": {
+        "power": "11",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_11_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "11",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_11_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "11",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_11_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "11",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_11_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "12"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_12"
+      }
+    },
+    {
+      "when": {
+        "power": "12",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_12_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "12",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_12_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "12",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_12_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "12",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_12_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "13"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_13"
+      }
+    },
+    {
+      "when": {
+        "power": "13",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_13_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "13",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_13_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "13",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_13_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "13",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_13_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "14"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_14"
+      }
+    },
+    {
+      "when": {
+        "power": "14",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_14_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "14",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_14_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "14",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_14_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "14",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_14_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "15"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_15"
+      }
+    },
+    {
+      "when": {
+        "power": "15",
+        "north": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_15_arm",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "15",
+        "east": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_15_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "15",
+        "south": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_15_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "15",
+        "west": "true"
+      },
+      "apply": {
+        "model": "immortalpath:block/qi_ink_wire_15_arm",
+        "y": 270
+      }
+    }
+  ]
+}

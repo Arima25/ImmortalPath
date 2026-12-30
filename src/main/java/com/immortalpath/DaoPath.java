@@ -107,6 +107,7 @@ public class DaoPath {
     public static void onHit(LivingIncomingDamageEvent event) {
         if (!striking || event.getEntity().level().isClientSide
                 || !(event.getSource().getEntity() instanceof Player player) || player == event.getEntity()) return;
+        if (TeaDao.has(player, TeaDao.Tea.SWORD)) event.setAmount(event.getAmount() * 1.1f);
         if (of(Cultivation.of(player)) == Path.HEART) event.setAmount(event.getAmount() * 1.15f);
     }
 

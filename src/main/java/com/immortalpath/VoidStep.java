@@ -5,6 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -115,6 +116,7 @@ public class VoidStep {
         state.charges.period = DaoPath.stepRecharge(Cultivation.of(player),
                 player.hasEffect(MortalWares.SWIFT_BREATH) ? RECHARGE * 3 / 4 : RECHARGE);
         state.charges.take(now);
+        WuxiaDecor.windStep((ServerLevel) player.level(), player.blockPosition());
         state.started = now;
         state.feather = true;
         state.grounded = 0;

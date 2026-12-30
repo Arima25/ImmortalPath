@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "immortalpath:block/tea_stove",
+      "y": 0
+    }
+  }
+}

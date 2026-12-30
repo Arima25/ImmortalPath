@@ -59,6 +59,7 @@ public class Cultivation {
     /** Gathered souls and the heart demon they feed. Lost on regression. */
     public Banner banner = new Banner();
     /** Karma, sect, rumors and errand. Lost on regression. */
+    public TeaDao.State tea = TeaDao.State.EMPTY;
     public Social social = new Social();
     /** The story so far. Chapters reset on regression; the Chronicle and what the soul remembers do not. */
     public StoryArc.State story = new StoryArc.State();
@@ -154,8 +155,10 @@ public class Cultivation {
             Codec.INT.optionalFieldOf("masters", 0).forGetter(c -> c.masters),
             Codec.INT.optionalFieldOf("talents", 0).forGetter(c -> c.talents),
             Social.CODEC.optionalFieldOf("social").forGetter(c -> java.util.Optional.of(c.social)),
-            StoryArc.State.CODEC.optionalFieldOf("story").forGetter(c -> java.util.Optional.of(c.story))
-    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story) -> {
+            StoryArc.State.CODEC.optionalFieldOf("story").forGetter(c -> java.util.Optional.of(c.story)),
+            TeaDao.State.CODEC.optionalFieldOf("tea", TeaDao.State.EMPTY).forGetter(c -> c.tea)
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story, tea) -> {
+        c.tea = tea;
         story.ifPresent(s -> c.story = s);
         social.ifPresent(s -> c.social = s);
         c.talents = talents;
@@ -225,6 +228,7 @@ public class Cultivation {
         next.grave = grave;
         next.seized = seized;
         next.story = story.nextLife();
+        next.tea = tea.nextLife();
         next.justRegressed = true;
         return next;
     }

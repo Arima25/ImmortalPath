@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "minecraft:stone_pressure_plate"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:trigger_seal",
+    "count": 1
+  }
+}

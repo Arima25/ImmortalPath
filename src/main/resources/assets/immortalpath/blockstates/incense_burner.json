@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "immortalpath:block/incense_burner",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "immortalpath:block/incense_burner",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "immortalpath:block/incense_burner",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "immortalpath:block/incense_burner",
+      "y": 270
+    }
+  }
+}

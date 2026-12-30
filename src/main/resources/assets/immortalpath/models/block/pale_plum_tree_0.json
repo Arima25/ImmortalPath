@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "blossom": "immortalpath:block/court_blossom",
+    "ebony": "immortalpath:block/court_ebony",
+    "particle": "immortalpath:block/court_ebony"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        8,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ebony"
+        },
+        "down": {
+          "texture": "#ebony"
+        },
+        "north": {
+          "texture": "#ebony"
+        },
+        "east": {
+          "texture": "#ebony"
+        },
+        "south": {
+          "texture": "#ebony"
+        },
+        "west": {
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#blossom"
+        },
+        "down": {
+          "texture": "#blossom"
+        },
+        "north": {
+          "texture": "#blossom"
+        },
+        "east": {
+          "texture": "#blossom"
+        },
+        "south": {
+          "texture": "#blossom"
+        },
+        "west": {
+          "texture": "#blossom"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

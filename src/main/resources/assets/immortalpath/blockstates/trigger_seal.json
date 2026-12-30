@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "power=0": {
+      "model": "immortalpath:block/trigger_seal_0"
+    },
+    "power=1": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=2": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=3": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=4": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=5": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=6": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=7": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=8": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=9": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=10": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=11": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=12": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=13": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=14": {
+      "model": "immortalpath:block/trigger_seal_15"
+    },
+    "power=15": {
+      "model": "immortalpath:block/trigger_seal_15"
+    }
+  }
+}

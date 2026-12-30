@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cedar": "immortalpath:block/court_cedar",
+    "ebony": "immortalpath:block/court_ebony",
+    "particle": "immortalpath:block/court_ebony"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ebony"
+        },
+        "down": {
+          "texture": "#ebony"
+        },
+        "north": {
+          "texture": "#ebony"
+        },
+        "east": {
+          "texture": "#ebony"
+        },
+        "south": {
+          "texture": "#ebony"
+        },
+        "west": {
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        4,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cedar"
+        },
+        "down": {
+          "texture": "#cedar"
+        },
+        "north": {
+          "texture": "#cedar"
+        },
+        "east": {
+          "texture": "#cedar"
+        },
+        "south": {
+          "texture": "#cedar"
+        },
+        "west": {
+          "texture": "#cedar"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

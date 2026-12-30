@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "age=3": {
       "model": "immortalpath:block/moon_lotus"
+    },
+    "age=0": {
+      "model": "immortalpath:block/moon_lotus_0"
+    },
+    "age=1": {
+      "model": "immortalpath:block/moon_lotus_1"
+    },
+    "age=2": {
+      "model": "immortalpath:block/moon_lotus_2"
     }
   }
 }

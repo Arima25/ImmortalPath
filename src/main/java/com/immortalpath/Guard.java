@@ -105,7 +105,7 @@ public class Guard {
         long now = player.level().getGameTime();
         if (!canParry(player.getMainHandItem()) || now < state.parryFrom) return false;
         state.parried = now;
-        state.parryFrom = now + PARRY_EVERY;
+        state.parryFrom = now + PARRY_EVERY - (TeaDao.has(player, TeaDao.Tea.STILLWATER) ? 4 : 0);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(),
                 SoundSource.PLAYERS, 0.6f, 1.6f);
         // Epic Fight draws the body its own way, so the press has to show somewhere else
@@ -136,7 +136,7 @@ public class Guard {
             return;
         }
         int window = (player.hasEffect(MortalWares.STEADY_HAND) ? PARRY + 3 : PARRY)
-                + DaoPath.parryBonus(Cultivation.of(player));
+                + DaoPath.parryBonus(Cultivation.of(player)) + (TeaDao.has(player, TeaDao.Tea.STILLWATER) ? 2 : 0);
         if (unparryable || now - state.parried >= window ||!(direct instanceof LivingEntity || direct instanceof Projectile)) return;
         // the blade has to be between the blow and the body
         Vec3 to = direct.position().subtract(player.position()).multiply(1, 0, 1).normalize();

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:cedar_pillar"
+    },
+    {
+      "item": "minecraft:ink_sac"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "c:feathers"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:calligraphy_desk",
+    "count": 1
+  }
+}

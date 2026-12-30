@@ -83,9 +83,9 @@ public class Wild {
     }
 
     private static DeferredBlock<FlowerBlock> herb(String name, Holder<MobEffect> stewEffect) {
-        return SectContent.BLOCKS.registerBlock(name, p -> new FlowerBlock(stewEffect, 4, p),
+        return SectContent.BLOCKS.registerBlock(name, p -> new SpiritHerb(name, stewEffect, p),
                 BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS)
-                        .offsetType(BlockBehaviour.OffsetType.XZ).lightLevel(s -> 5));
+                        .randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).lightLevel(s -> 5));
     }
 
     private static DeferredItem<PillItem> pill(String name, int toxicity, Consumer<Player> effect) {

@@ -48,7 +48,7 @@ public class SparringPost {
     public static final DeferredHolder<EntityType<?>, EntityType<Dummy>> TYPE = SectContent.ENTITIES.register(
             "sparring_post", () -> EntityType.Builder.of(Dummy::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(8).build("sparring_post"));
-    public static final DeferredItem<PostItem> ITEM = SectContent.ITEMS.register("sparring_post", PostItem::new);
+    public static final DeferredItem<PostItem> ITEM = SectContent.ITEMS.register("sparring_post", () -> new PostItem());
 
     static void register(IEventBus modBus) {
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(TYPE.get(), Mob.createMobAttributes()
@@ -60,8 +60,15 @@ public class SparringPost {
     }
 
     public static class PostItem extends Item {
+        private final boolean outdoor;
+
         public PostItem() {
+            this(false);
+        }
+
+        PostItem(boolean outdoor) {
             super(new Item.Properties().stacksTo(MOST));
+            this.outdoor = outdoor;
         }
 
         @Override
@@ -70,12 +77,18 @@ public class SparringPost {
             Player player = context.getPlayer();
             if (player == null) return InteractionResult.PASS;
             if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
-            if (!Artifact.inside(player)) return refuse(player, "post_only_sanctum");
+            if (!outdoor && !Artifact.inside(player)) return refuse(player, "post_only_sanctum");
             BlockPos at = context.getClickedPos().relative(context.getClickedFace());
             if (server.getEntitiesOfClass(Dummy.class, new AABB(at).inflate(32)).size() >= MOST) {
                 return refuse(player, "post_cap");
             }
-            if (TYPE.get().spawn(server, at, MobSpawnType.MOB_SUMMONED) != null) context.getItemInHand().consume(1, player);
+            if (SectCourt.forbidsDevice(level, at, player) || !level.getBlockState(at).canBeReplaced()
+                    || !level.getBlockState(at.above()).canBeReplaced()) return InteractionResult.FAIL;
+            Dummy post = TYPE.get().spawn(server, at, MobSpawnType.MOB_SUMMONED);
+            if (post != null) {
+                post.getPersistentData().putBoolean("courtyard", outdoor);
+                context.getItemInHand().consume(1, player);
+            }
             return InteractionResult.CONSUME;
         }
 
@@ -87,7 +100,7 @@ public class SparringPost {
 
     public static class Dummy extends Mob {
         private boolean sparring, parryNext = true, parry;
-        private int clock;
+        private int clock, displaying, posture;
         private Player partner;
 
         public Dummy(EntityType<? extends Mob> type, Level level) {
@@ -110,7 +123,8 @@ public class SparringPost {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (level().isClientSide) return InteractionResult.SUCCESS;
             if (player.isSecondaryUseActive()) {
-                player.getInventory().placeItemBackInInventory(ITEM.toStack());
+                player.getInventory().placeItemBackInInventory(getPersistentData().getBoolean("courtyard")
+                        ? WuxiaDecor.DUMMY.toStack() : ITEM.toStack());
                 discard();
             } else {
                 spar(!sparring);
@@ -122,7 +136,16 @@ public class SparringPost {
         @Override
         public void tick() {
             super.tick();
-            if (level() instanceof ServerLevel server && sparring) drill(server);
+            if (level() instanceof ServerLevel server) {
+                if (sparring) drill(server);
+                if (displaying == 0 && getPersistentData().getBoolean("ip_showing_combo")) displaying = 1;
+                if (displaying > 0 && --displaying == 0) {
+                    getPersistentData().remove("ip_showing_combo");
+                    setCustomName(null);
+                    setCustomNameVisible(false);
+                    posture = 0;
+                }
+            }
         }
 
         private void drill(ServerLevel server) {
@@ -168,6 +191,15 @@ public class SparringPost {
             if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
             setHealth(getMaxHealth());
             boolean hurt = super.hurt(source, Math.min(amount, 100));
+            float dealt = getMaxHealth() - getHealth();
+            if (hurt && dealt > 0 && !level().isClientSide && getPersistentData().getBoolean("courtyard")) {
+                posture = Math.min(100, posture + Math.round(dealt * 2));
+                setCustomName(Component.translatable("msg.immortalpath.tea_damage",
+                        String.format(java.util.Locale.ROOT, "%.1f", dealt), posture));
+                setCustomNameVisible(true);
+                displaying = 28;
+                getPersistentData().putBoolean("ip_showing_combo", true);
+            }
             setHealth(getMaxHealth());
             return hurt;
         }

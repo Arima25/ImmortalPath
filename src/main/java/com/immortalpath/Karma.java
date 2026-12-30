@@ -49,6 +49,7 @@ public class Karma {
     public static void shift(Player player, int amount) {
         if (amount == 0 || player.level().isClientSide) return;
         Cultivation c = Cultivation.of(player);
+        if (amount < 0 && TeaDao.has(c, TeaDao.Tea.PLUM)) amount /= 2;
         String before = pathKey(c);
         c.social.karma = Math.max(-LIMIT, Math.min(LIMIT, c.social.karma + amount));
         String now = pathKey(c);

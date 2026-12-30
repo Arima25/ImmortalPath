@@ -1,0 +1,36 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "immortalpath:block/trigger_seal_15",
+    "ink": "immortalpath:block/trigger_seal_15"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.2,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#ink",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 15
+          }
+        }
+      }
+    }
+  ]
+}

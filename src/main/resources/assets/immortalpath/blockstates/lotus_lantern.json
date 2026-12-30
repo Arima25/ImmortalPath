@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "model": "immortalpath:block/lotus_lantern",
+      "y": 0
+    }
+  }
+}

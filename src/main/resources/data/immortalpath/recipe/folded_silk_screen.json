@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:iron_bamboo"
+    },
+    {
+      "item": "immortalpath:jade_mulberry"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:folded_silk_screen",
+    "count": 3
+  }
+}

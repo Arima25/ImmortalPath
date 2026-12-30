@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "cups=0": {
+      "model": "immortalpath:block/low_tea_table_0",
+      "y": 0
+    },
+    "cups=1": {
+      "model": "immortalpath:block/low_tea_table_1",
+      "y": 0
+    },
+    "cups=2": {
+      "model": "immortalpath:block/low_tea_table_2",
+      "y": 0
+    },
+    "cups=3": {
+      "model": "immortalpath:block/low_tea_table_3",
+      "y": 0
+    },
+    "cups=4": {
+      "model": "immortalpath:block/low_tea_table_4",
+      "y": 0
+    }
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cedar": "immortalpath:block/court_cedar",
+    "ebony": "immortalpath:block/court_ebony",
+    "gold": "immortalpath:block/court_gold",
+    "red": "immortalpath:block/court_red",
+    "particle": "immortalpath:block/court_ebony"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ebony"
+        },
+        "down": {
+          "texture": "#ebony"
+        },
+        "north": {
+          "texture": "#ebony"
+        },
+        "east": {
+          "texture": "#ebony"
+        },
+        "south": {
+          "texture": "#ebony"
+        },
+        "west": {
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        1
+      ],
+      "to": [
+        11,
+        7,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cedar"
+        },
+        "down": {
+          "texture": "#cedar"
+        },
+        "north": {
+          "texture": "#cedar"
+        },
+        "east": {
+          "texture": "#cedar"
+        },
+        "south": {
+          "texture": "#cedar"
+        },
+        "west": {
+          "texture": "#cedar"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        7,
+        4
+      ],
+      "to": [
+        15,
+        10,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        },
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        4,
+        14,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cedar"
+        },
+        "down": {
+          "texture": "#cedar"
+        },
+        "north": {
+          "texture": "#cedar"
+        },
+        "east": {
+          "texture": "#cedar"
+        },
+        "south": {
+          "texture": "#cedar"
+        },
+        "west": {
+          "texture": "#cedar"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        10,
+        0
+      ],
+      "to": [
+        10,
+        14,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cedar"
+        },
+        "down": {
+          "texture": "#cedar"
+        },
+        "north": {
+          "texture": "#cedar"
+        },
+        "east": {
+          "texture": "#cedar"
+        },
+        "south": {
+          "texture": "#cedar"
+        },
+        "west": {
+          "texture": "#cedar"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cedar"
+        },
+        "down": {
+          "texture": "#cedar"
+        },
+        "north": {
+          "texture": "#cedar"
+        },
+        "east": {
+          "texture": "#cedar"
+        },
+        "south": {
+          "texture": "#cedar"
+        },
+        "west": {
+          "texture": "#cedar"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        5
+      ],
+      "to": [
+        4,
+        7,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ebony"
+        },
+        "down": {
+          "texture": "#ebony"
+        },
+        "north": {
+          "texture": "#ebony"
+        },
+        "east": {
+          "texture": "#ebony"
+        },
+        "south": {
+          "texture": "#ebony"
+        },
+        "west": {
+          "texture": "#ebony"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        4,
+        5
+      ],
+      "to": [
+        15,
+        7,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ebony"
+        },
+        "down": {
+          "texture": "#ebony"
+        },
+        "north": {
+          "texture": "#ebony"
+        },
+        "east": {
+          "texture": "#ebony"
+        },
+        "south": {
+          "texture": "#ebony"
+        },
+        "west": {
+          "texture": "#ebony"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

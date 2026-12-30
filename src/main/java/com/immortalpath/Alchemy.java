@@ -42,6 +42,15 @@ public class Alchemy {
     public static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (event.getEntity().level().isClientSide) return;
         int worth = worth(event.getCrafting());
-        if (worth > 0) addXp(event.getEntity(), worth * Math.max(1, event.getCrafting().getCount()));
+        if (worth <= 0) return;
+        int bonus = 0;
+        for (int i = 0; i < event.getInventory().getContainerSize(); i++) {
+            if (SpiritHerb.isPure(event.getInventory().getItem(i))) {
+                bonus = 3;
+                if (event.getCrafting().getItem() instanceof Wild.PillItem) PillFurnace.purify(event.getCrafting());
+                break;
+            }
+        }
+        addXp(event.getEntity(), bonus + worth * Math.max(1, event.getCrafting().getCount()));
     }
 }

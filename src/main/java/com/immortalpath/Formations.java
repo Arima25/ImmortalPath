@@ -2,6 +2,10 @@ package com.immortalpath;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -99,7 +103,7 @@ public class Formations {
 
     public static final DeferredBlock<Flag> FLAG = SectContent.BLOCKS.registerBlock("formation_flag", Flag::new,
             BlockBehaviour.Properties.of().strength(0.5f).sound(SoundType.BAMBOO_WOOD).noOcclusion().noCollission()
-                    .lightLevel(s -> 5));
+                    .lightLevel(s -> Math.max(5, s.getValue(QiSignal.POWER))));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Core>> ENTITY = ENTITIES.register(
             "formation_flag", () -> BlockEntityType.Builder.of(Core::new, FLAG.get()).build(null));
@@ -135,6 +139,26 @@ public class Formations {
 
         Flag(Properties properties) {
             super(properties);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(QiSignal.POWER);
+        }
+
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+            if (!level.isClientSide && !old.is(this)) level.scheduleTick(pos, this, 1);
+        }
+
+        @Override
+        protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
+            if (!level.isClientSide) level.scheduleTick(pos, this, 1);
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (level.getBlockEntity(pos) instanceof Core flag) flag.propagate(level, state);
         }
 
         @Override
@@ -233,9 +257,11 @@ public class Formations {
         if (!(player.level() instanceof ServerLevel level) || !(level.getBlockEntity(at) instanceof Core core)) return false;
         if (coreOf(level, at) != null) return refuse(player, "array_taken");
         List<BlockPos> flags = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-SPAN, -6, -SPAN), at.offset(SPAN, 6, SPAN))) {
-            if (level.isLoaded(pos) && level.getBlockState(pos).is(FLAG.get()) && !pos.equals(at)
-                    && pos.distSqr(at) <= SPAN * SPAN && coreOf(level, pos) == null) flags.add(pos.immutable());
+        // Include flags placed earlier this tick, before their first scheduled update.
+        core.connect(level);
+        for (BlockPos pos : core.links) {
+            if (level.isLoaded(pos) && level.getBlockState(pos).is(FLAG.get())
+                    && coreOf(level, pos) == null) flags.add(pos);
         }
         flags.sort(Comparator.comparingDouble(pos -> pos.distSqr(at)));
         if (flags.size() > MOST - 1) flags = new ArrayList<>(flags.subList(0, MOST - 1));
@@ -254,6 +280,7 @@ public class Formations {
         Cultivation c = Cultivation.of(player);
 
         core.type = type;
+        core.controlled = false;
         core.members = flags;
         core.owner = player.getUUID();
         core.potency = DaoPath.potency(c) * (1 + 0.02f * Talismans.level(c));
@@ -263,6 +290,8 @@ public class Formations {
         // the gravity array lies unseen until something walks into it
         core.shown = type != Type.SUPPRESSING;
         ACTIVE.computeIfAbsent(level.dimension(), d -> new HashSet<>()).add(at.immutable());
+        core.refreshPressure(level);
+        for (BlockPos flag : flags) level.updateNeighborsAt(flag, FLAG.get());
         core.changed(level);
         level.playSound(null, at, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, core.shown ? 1.2f : 0.6f);
         Talismans.practise(player, 4);
@@ -307,11 +336,125 @@ public class Formations {
         public Vec3 center = Vec3.ZERO;
         public float radius, fuel, potency = 1;
         public boolean shown;
+        public int pressure = 15;
+        final Set<BlockPos> links = new HashSet<>();
+        private boolean linked;
+        private boolean wired, controlled;
         private UUID owner;
         private int age;
 
         Core(BlockPos pos, BlockState state) {
             super(ENTITY.get(), pos, state);
+        }
+
+        @Override
+        public void onLoad() {
+            super.onLoad();
+            if (level instanceof ServerLevel server) {
+                if (type != null) ACTIVE.computeIfAbsent(server.dimension(), d -> new HashSet<>()).add(worldPosition);
+                server.scheduleTick(worldPosition, FLAG.get(), 1);
+            }
+        }
+
+        // On load and disk use, inspect only block entities in loaded chunks. Links are symmetric.
+        private void connect(ServerLevel level) {
+            linked = true;
+            int x = worldPosition.getX(), z = worldPosition.getZ();
+            for (int cx = (x - SPAN) >> 4; cx <= (x + SPAN) >> 4; cx++) {
+                for (int cz = (z - SPAN) >> 4; cz <= (z + SPAN) >> 4; cz++) {
+                    var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                    if (chunk == null) continue;
+                    for (BlockEntity entry : chunk.getBlockEntities().values()) {
+                        if (!(entry instanceof Core other) || other == this || other.isRemoved()
+                                || worldPosition.distSqr(other.worldPosition) > SPAN * SPAN) continue;
+                        links.add(other.worldPosition);
+                        if (other.links.add(worldPosition)) {
+                            other.changed(level);
+                            level.scheduleTick(other.worldPosition, FLAG.get(), 1);
+                        }
+                    }
+                }
+            }
+            changed(level);
+        }
+
+        @Override
+        public void onChunkUnloaded() {
+            disconnect();
+            if (level instanceof ServerLevel server && ACTIVE.containsKey(server.dimension())) {
+                ACTIVE.get(server.dimension()).remove(worldPosition);
+            }
+        }
+
+        private void disconnect() {
+            if (!(level instanceof ServerLevel server) || !linked) return;
+            linked = false;
+            for (BlockPos at : links) {
+                if (server.isLoaded(at) && server.getBlockEntity(at) instanceof Core other) {
+                    other.links.remove(worldPosition);
+                    other.changed(server);
+                    server.scheduleTick(at, FLAG.get(), 1);
+                }
+            }
+            links.clear();
+        }
+
+        void propagate(ServerLevel level, BlockState state) {
+            if (!linked) connect(level);
+            int next = QiSignal.input(level, worldPosition, true);
+            wired = false;
+            for (Direction side : Direction.values()) {
+                BlockPos at = worldPosition.relative(side);
+                if (!level.isLoaded(at)) continue;
+                BlockState neighbor = level.getBlockState(at);
+                if (neighbor.getBlock() instanceof QiSignal.Plate || neighbor.getBlock() instanceof SpiritHerb
+                        || neighbor.getBlock() instanceof QiSignal.Gate && neighbor.getValue(QiSignal.FACE) == side.getOpposite()) {
+                    wired = true;
+                }
+            }
+            for (BlockPos at : links) {
+                if (!level.isLoaded(at)) continue;
+                BlockState peer = level.getBlockState(at);
+                if (peer.is(FLAG.get())) next = Math.max(next, peer.getValue(QiSignal.POWER) - 1);
+            }
+            if (next != state.getValue(QiSignal.POWER)) {
+                QiSignal.publish(level, worldPosition, state, next);
+                for (BlockPos at : links) if (level.isLoaded(at)) level.scheduleTick(at, FLAG.get(), 1);
+            }
+            Core core = coreOf(level, worldPosition);
+            if (core != null) core.refreshPressure(level);
+        }
+
+        void refreshPressure(ServerLevel level) {
+            int next = 0;
+            boolean wasControlled = controlled;
+            for (BlockPos at : members) {
+                if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof Core member)) continue;
+                controlled |= member.wired;
+                next = Math.max(next, member.getBlockState().getValue(QiSignal.POWER));
+            }
+            // Stone-fed arrays from existing worlds work at full strength until wired.
+            controlled |= next > 0;
+            if (wasControlled != controlled) setChanged();
+            if (!controlled) next = 15;
+            if (pressure != next) {
+                if (pressure == 0 && next > 0 && type == Type.GATHERING) SpiritSoil.pulse(level, members);
+                pressure = next;
+                if (pressure == 0 && type == Type.SUPPRESSING) shown = false;
+                changed(level);
+            }
+        }
+
+        float strength() {
+            return 0.35f + 0.65f * pressure / 15f;
+        }
+
+        float reach() {
+            return radius * strength();
+        }
+
+        private boolean due(int interval) {
+            return age % Math.round(interval / strength()) == 0;
         }
 
         void changed(ServerLevel level) {
@@ -321,6 +464,9 @@ public class Formations {
 
         void stop(ServerLevel level) {
             type = null;
+            for (BlockPos member : members) {
+                if (level.isLoaded(member)) level.updateNeighborsAt(member, FLAG.get());
+            }
             fuel = 0;
             members = new ArrayList<>();
             ACTIVE.getOrDefault(level.dimension(), Set.of()).remove(worldPosition);
@@ -338,7 +484,10 @@ public class Formations {
             if (type == null) return;
             ACTIVE.computeIfAbsent(level.dimension(), d -> new HashSet<>()).add(worldPosition);
             age++;
-            fuel -= drain();
+            if (pressure > 0) {
+                Player brewer = owner == null ? null : level.getPlayerByUUID(owner);
+                fuel -= drain() * (brewer != null && TeaDao.has(brewer, TeaDao.Tea.HEAVENS) ? 0.7f : 1);
+            }
             if (fuel <= 0) {
                 level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1f, 1f);
                 stop(level);
@@ -352,8 +501,9 @@ public class Formations {
                         return;
                     }
                 }
-                setChanged();
+                if (pressure > 0) setChanged();
             }
+            if (pressure == 0) return;
             if (age % 100 == 0) changed(level);
             switch (type) {
                 case GATHERING -> gathering(level);
@@ -364,11 +514,11 @@ public class Formations {
         }
 
         private boolean inside(Vec3 at) {
-            return Math.abs(at.y - center.y) < 8 && Math.hypot(at.x - center.x, at.z - center.z) <= radius;
+            return Math.abs(at.y - center.y) < 8 && Math.hypot(at.x - center.x, at.z - center.z) <= reach();
         }
 
         private AABB area(double extra) {
-            return new AABB(center, center).inflate(radius + extra, 8, radius + extra);
+            return new AABB(center, center).inflate(reach() + extra, 8, reach() + extra);
         }
 
         private List<LivingEntity> intruders(ServerLevel level) {
@@ -378,13 +528,13 @@ public class Formations {
         }
 
         private void gathering(ServerLevel level) {
-            if (age % 10 != 0) return;
+            if (!due(10)) return;
             for (Player player : level.getEntitiesOfClass(Player.class, area(0), p -> p.isAlive() && inside(p.position()))) {
                 Cultivation c = Cultivation.of(player);
                 int gain = (members.size() >= MOST ? 4 : 3) + (DaoPath.of(c) == DaoPath.Path.HEAVEN ? 2 : 0);
-                c.energy = Math.min(c.maxEnergy(), c.energy + gain);
+                c.energy = Math.min(c.maxEnergy(), c.energy + gain * strength());
                 // stillness within the array ripens understanding
-                if (age % 40 == 0 && player.isCrouching()
+                if (age / Math.round(10 / strength()) % 4 == 0 && player.isCrouching()
                         && player.getDeltaMovement().horizontalDistanceSqr() < 0.001) {
                     Cultivation.addTraining(player, 1);
                 }
@@ -403,17 +553,17 @@ public class Formations {
                 // every tick, so that a dash is dragged short as it happens
                 Vec3 motion = target.getDeltaMovement();
                 if (motion.horizontalDistanceSqr() > 0.16) {
-                    target.setDeltaMovement(motion.x * 0.6, motion.y, motion.z * 0.6);
+                    target.setDeltaMovement(motion.x * (1 - 0.4 * strength()), motion.y, motion.z * (1 - 0.4 * strength()));
                     target.hurtMarked = true;
                 }
-                if (age % 20 != 0) continue;
+                if (!due(20)) continue;
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
-                MortalWares.strain(target, 6 * potency);
+                MortalWares.strain(target, 6 * potency * strength());
             }
         }
 
         private void killing(ServerLevel level) {
-            if (age % STRIKE_EVERY != 0) return;
+            if (!due(STRIKE_EVERY)) return;
             Player by = owner == null ? null : level.getPlayerByUUID(owner);
             // a truce declared after the array was raised holds it too
             if (by != null && SectCourt.atPeace(level, worldPosition, by)) return;
@@ -425,7 +575,7 @@ public class Formations {
                 LivingEntity target = caught.get((first + i) % caught.size());
                 BlockPos from = members.get(level.random.nextInt(members.size()));
                 if (target.hurt(by != null ? level.damageSources().indirectMagic(by, by) : level.damageSources().magic(),
-                        6 * potency)) {
+                        6 * potency * strength())) {
                     fuel -= STRIKE_COST;
                     arc(level, Vec3.atCenterOf(from).add(0, 1.2, 0), target.position().add(0, target.getBbHeight() / 2, 0),
                             type.color);
@@ -435,7 +585,7 @@ public class Formations {
 
         /** Those outside lose sight of those within, and wander. */
         private void illusion(ServerLevel level) {
-            if (age % 10 != 0) return;
+            if (!due(10)) return;
             for (Mob mob : level.getEntitiesOfClass(Mob.class, area(16), m -> m.getTarget() != null
                     && !inside(m.position()) && inside(m.getTarget().position()))) {
                 Threat.Entry threat = Threat.of(mob);
@@ -451,7 +601,7 @@ public class Formations {
 
         @Override
         public void setRemoved() {
-            if (level instanceof ServerLevel server) ACTIVE.getOrDefault(server.dimension(), Set.of()).remove(worldPosition);
+            onChunkUnloaded();
             super.setRemoved();
         }
 
@@ -460,6 +610,8 @@ public class Formations {
             super.saveAdditional(tag, registries);
             if (type == null) return;
             tag.putInt("type", type.ordinal());
+            tag.putInt("pressure", pressure);
+            tag.putBoolean("controlled", controlled);
             tag.putLongArray("members", members.stream().mapToLong(BlockPos::asLong).toArray());
             tag.putDouble("x", center.x);
             tag.putDouble("y", center.y);
@@ -474,6 +626,12 @@ public class Formations {
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
+            controlled = tag.getBoolean("controlled");
+            pressure = tag.contains("pressure") ? tag.getInt("pressure") : 15;
+            if (tag.contains("links")) {
+                links.clear();
+                for (long pos : tag.getLongArray("links")) links.add(BlockPos.of(pos));
+            }
             type = tag.contains("type") ? Type.values()[Math.floorMod(tag.getInt("type"), Type.values().length)] : null;
             members = new ArrayList<>();
             for (long pos : tag.getLongArray("members")) members.add(BlockPos.of(pos));
@@ -490,6 +648,7 @@ public class Formations {
             // an idle flag still says so, or the client keeps drawing the array that was
             CompoundTag tag = saveCustomOnly(registries);
             tag.putBoolean("sent", true);
+            tag.putLongArray("links", links.stream().mapToLong(BlockPos::asLong).toArray());
             return tag;
         }
 

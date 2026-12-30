@@ -1,6 +1,7 @@
 package com.immortalpath;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -221,6 +222,10 @@ public class Talismans {
         if (!(player.level() instanceof ServerLevel level) || SNARES.size() >= MOST_SNARES) return;
         Vec3 eye = player.getEyePosition();
         Vec3 end = reach(player, 24);
+        snare(level, player, eye, end, tier);
+    }
+
+    private static void snare(ServerLevel level, Player player, Vec3 eye, Vec3 end, int tier) {
         LivingEntity marked = null;
         double near = Double.MAX_VALUE;
         for (LivingEntity target : along(player, eye, end, 0.6)) {
@@ -421,17 +426,46 @@ public class Talismans {
         boolean fire = weapon.is(Arsenal.MOLTEN_GREATSWORD.get()) || weapon.getEnchantmentLevel(
                 player.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
                         .getOrThrow(Enchantments.FIRE_ASPECT)) > 0;
+        slash(player, from, to, power, fire);
+    }
+
+    /** Cast from the muzzle, preserving the loader's grade, PvP rules and attribution. */
+    static boolean project(ServerLevel level, BlockPos pos, Direction face, Player owner, Talisman talisman) {
+        Vec3 ray = Vec3.atLowerCornerOf(face.getNormal());
+        Vec3 start = pos.getCenter().add(ray.scale(0.501));
+        Vec3 end = level.clip(new ClipContext(start, start.add(ray.scale(talisman.kind == Kind.THUNDER ? 24 : 16)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner)).getLocation();
+        switch (talisman.kind) {
+            case SWORD_LIGHT -> slash(owner, start, end, strength(owner, talisman.tier), false);
+            case THUNDER -> {
+                if (SNARES.size() >= MOST_SNARES) return false;
+                snare(level, owner, start, end, talisman.tier);
+            }
+            case VAJRA, CONCEALMENT -> {
+                Player target = level.getEntitiesOfClass(Player.class, new AABB(start, end).inflate(0.6),
+                        p -> p.isAlive() && !p.isSpectator() && p.getBoundingBox().inflate(0.5).clip(start, end).isPresent())
+                        .stream().min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(start))).orElse(null);
+                if (target == null) return false;
+                invoke(target, talisman.kind, talisman.tier);
+                Formations.arc(level, start, target.getEyePosition(), 0x9ff4ff);
+            }
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    private static void slash(Player player, Vec3 from, Vec3 to, float power, boolean fire) {
         for (LivingEntity target : along(player, from, to, 0.7)) {
             // it runs down the fleeing and the called-up alike
             boolean fleeing = target.getDeltaMovement().multiply(1, 0, 1)
-                    .dot(target.position().subtract(player.position()).multiply(1, 0, 1).normalize()) > 0.08;
+                    .dot(target.position().subtract(from).multiply(1, 0, 1).normalize()) > 0.08;
             float damage = 10 * power * (fleeing || target.getTags().contains(GhostHorde.TAG) ? 1.5f : 1);
             if (target.hurt(player.damageSources().indirectMagic(player, player), damage) && fire) {
                 target.igniteForSeconds(4);
             }
         }
         Formations.arc(player.level(), from.add(to.subtract(from).normalize()), to, fire ? 0xffa060 : 0xe8f0ff);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
+        player.level().playSound(null, from.x, from.y, from.z, SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 1f, 1.6f);
     }
 

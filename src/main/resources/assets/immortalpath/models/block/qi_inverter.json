@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "immortalpath:block/qi_inverter",
+    "side": "immortalpath:block/qi_side",
+    "front": "immortalpath:block/qi_side"
+  }
+}

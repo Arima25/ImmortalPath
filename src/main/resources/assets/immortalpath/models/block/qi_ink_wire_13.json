@@ -1,0 +1,36 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "immortalpath:block/qi_ink_wire_13",
+    "ink": "immortalpath:block/qi_ink_wire_13"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        0.2,
+        13
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#ink",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "neoforge_data": {
+            "block_light": 13
+          }
+        }
+      }
+    }
+  ]
+}

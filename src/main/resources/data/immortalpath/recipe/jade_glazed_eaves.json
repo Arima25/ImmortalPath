@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:slate_grey_eaves"
+    },
+    {
+      "item": "minecraft:green_dye"
+    },
+    {
+      "tag": "c:ingots/copper"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:jade_glazed_eaves",
+    "count": 4
+  }
+}

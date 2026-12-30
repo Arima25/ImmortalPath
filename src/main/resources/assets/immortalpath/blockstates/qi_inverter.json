@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "immortalpath:block/qi_inverter",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "immortalpath:block/qi_inverter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "immortalpath:block/qi_inverter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "immortalpath:block/qi_inverter",
+      "y": 270
+    }
+  }
+}

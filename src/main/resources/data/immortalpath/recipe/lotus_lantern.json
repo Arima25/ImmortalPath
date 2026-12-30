@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:moon_lotus"
+    },
+    {
+      "item": "minecraft:torch"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:lotus_lantern",
+    "count": 2
+  }
+}

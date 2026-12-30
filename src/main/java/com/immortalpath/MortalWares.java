@@ -111,9 +111,9 @@ public class MortalWares {
     }
 
     private static DeferredBlock<FlowerBlock> herb(String name) {
-        return SectContent.BLOCKS.registerBlock(name, p -> new FlowerBlock(MobEffects.REGENERATION, 4, p),
+        return SectContent.BLOCKS.registerBlock(name, p -> new SpiritHerb(name, MobEffects.REGENERATION, p),
                 BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS)
-                        .offsetType(BlockBehaviour.OffsetType.XZ).lightLevel(s -> 4));
+                        .randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).lightLevel(s -> 4));
     }
 
     private static DeferredItem<Wild.PillItem> pill(String name, int toxicity, java.util.function.Consumer<Player> effect) {

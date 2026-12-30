@@ -143,7 +143,8 @@ class IntentClient {
         ribbon(quads, matrix, camera);
         // the sharper eye of the Five Energies sees the point of a blow as well as its path
         boolean sharp = Network.client != null
-                && Network.client.data().realm().ordinal() >= RealmTier.FIVE_ENERGIES.ordinal();
+                && (Network.client.data().realm().ordinal() >= RealmTier.FIVE_ENERGIES.ordinal()
+                || TeaDao.has(Network.client.data(), TeaDao.Tea.SWORD));
         for (Line line : LINES) intent(quads, matrix, camera, line, partial, sharp);
         MeshData mesh = quads.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "immortalpath:block/gleaning_node",
+    "side": "immortalpath:block/qi_side",
+    "front": "immortalpath:block/qi_side"
+  }
+}

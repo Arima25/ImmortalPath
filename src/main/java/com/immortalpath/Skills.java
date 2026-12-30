@@ -485,7 +485,8 @@ public class Skills {
         if (player.hasEffect(MortalWares.SWIFT_BREATH)) regen += regen / 2 + 1;
         // stillness in one's own cave abode is a little deeper
         if (meditating && Artifact.inside(player)) regen += regen / 2 + 1;
-        regen = Math.round(regen * Foundation.might(c));
+        regen = Math.round(regen * Foundation.might(c)) + TeaDao.tick(player, meditating);
+        if (meditating && HomesteadData.resting(player)) regen++;
         SectReputation.rest(player, meditating);
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));
         // stillness at a full bottleneck is one way through it

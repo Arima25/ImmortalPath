@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "immortalpath:block/jade_glazed_eaves",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "immortalpath:block/jade_glazed_eaves",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "immortalpath:block/jade_glazed_eaves",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "immortalpath:block/jade_glazed_eaves",
+      "y": 270
+    }
+  }
+}

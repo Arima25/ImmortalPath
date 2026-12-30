@@ -716,6 +716,20 @@ public class SectCourt {
         return false;
     }
 
+    /** A device sits in the air above the protected floor. Check the full arena and its own master. */
+    static boolean forbidsDevice(Level level, BlockPos pos, Player player) {
+        for (BlockPos heart : LOADED.getOrDefault(level.dimension(), Set.of())) {
+            if (!level.isLoaded(heart) || !(level.getBlockEntity(heart) instanceof Heart h) || h.bossDead) continue;
+            int x = pos.getX() - heart.getX(), y = pos.getY() - heart.getY(), z = pos.getZ() - heart.getZ();
+            if (!h.kind().within(x, y, z) && !h.kind().keeps(x, y, z)) continue;
+            if (player == null || !h.bossSpawned || welcomed(player, heart.asLong(), h.kind())) return true;
+            if (level.getEntitiesOfClass(Mob.class, new AABB(heart).inflate(40, SPIRE, 40),
+                    mob -> mob instanceof CourtMaster && mob.getPersistentData().getLong(GUARD) == heart.asLong()
+                            && mob.getTarget() != null).isEmpty()) return true;
+        }
+        return false;
+    }
+
     @SubscribeEvent
     public static void explode(ExplosionEvent.Detonate event) {
         event.getAffectedBlocks().removeIf(pos -> protects(event.getLevel(), pos));

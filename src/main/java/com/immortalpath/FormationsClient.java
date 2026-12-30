@@ -66,7 +66,18 @@ class FormationsClient {
         @Override
         public void render(Formations.Core core, float partial, PoseStack pose, MultiBufferSource buffers, int light,
                            int overlay) {
-            if (core.type == null || !core.shown || core.getLevel() == null) return;
+            if (core.getLevel() == null) return;
+            int power = core.getBlockState().getValue(QiSignal.POWER);
+            if (power > 0) {
+                VertexConsumer lines = buffers.getBuffer(RenderType.lightning());
+                Vec3 from = new Vec3(0.5, 1.05, 0.5);
+                for (BlockPos peer : core.links) {
+                    if (peer.compareTo(core.getBlockPos()) <= 0) continue;
+                    Vec3 to = from.add(Vec3.atLowerCornerOf(peer.subtract(core.getBlockPos())));
+                    beam(lines, pose.last().pose(), from, to, 0.025, 0x55f5ff, 40 + power * 10);
+                }
+            }
+            if (core.type == null || core.pressure == 0 || !core.shown) return;
             float time = core.getLevel().getGameTime() + partial;
             // a starved array stutters before it goes dark
             if (core.fuel < 200 && Mth.sin(time * 2.3f) + Mth.sin(time * 0.7f) < 0) return;
@@ -86,11 +97,11 @@ class FormationsClient {
                 if (n == 5) beam(glow, m, tops.get(i), tops.get((i + 2) % n), 0.03, color, (int) (110 * pulse));
                 beam(glow, m, tops.get(i).add(0, -1.1, 0), tops.get(i).add(0, 1.4, 0), 0.09, color, 60);
             }
-            sigil(glow, m, core.center.subtract(base).add(0, 0.06, 0), Math.min(6, core.radius * 0.55f), time,
+            sigil(glow, m, core.center.subtract(base).add(0, 0.06, 0), Math.min(6, core.reach() * 0.55f), time,
                     color, (int) (150 * pulse));
 
             if (core.type == Formations.Type.ILLUSION) {
-                mist(buffers.getBuffer(RenderType.debugQuads()), m, core.center.subtract(base), core.radius, time);
+                mist(buffers.getBuffer(RenderType.debugQuads()), m, core.center.subtract(base), core.reach(), time);
             }
         }
 
@@ -106,7 +117,7 @@ class FormationsClient {
 
         @Override
         public AABB getRenderBoundingBox(Formations.Core core) {
-            return new AABB(core.getBlockPos()).inflate(Formations.SPAN * 2, 8, Formations.SPAN * 2);
+            return new AABB(core.getBlockPos()).inflate(Formations.SPAN * 2);
         }
     }
 

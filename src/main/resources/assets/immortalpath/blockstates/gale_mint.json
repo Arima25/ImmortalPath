@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "age=3": {
       "model": "immortalpath:block/gale_mint"
+    },
+    "age=0": {
+      "model": "immortalpath:block/gale_mint_0"
+    },
+    "age=1": {
+      "model": "immortalpath:block/gale_mint_1"
+    },
+    "age=2": {
+      "model": "immortalpath:block/gale_mint_2"
     }
   }
 }

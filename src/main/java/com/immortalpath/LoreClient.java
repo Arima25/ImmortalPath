@@ -26,7 +26,7 @@ final class LoreClient {
         }
     }
 
-    private static void parchment(GuiGraphics g, int x, int y, int width, int height) {
+    static void parchment(GuiGraphics g, int x, int y, int width, int height) {
         g.fill(x, y, x + width, y + height, 0xFFE4D3A8);
         g.renderOutline(x, y, width, height, 0xFF6B4A2A);
         g.renderOutline(x + 3, y + 3, width - 6, height - 6, 0x806B4A2A);

@@ -62,8 +62,9 @@ public class SpiritualSense {
 
     /** How far this cultivator's sense reaches; 0 before the Five Energies. */
     public static int reach(Cultivation c) {
-        if (c.realm().ordinal() < RealmTier.FIVE_ENERGIES.ordinal()) return 0;
-        return (c.awakened ? WIDE : BASIC) + DaoPath.senseBonus(c);
+        if (c.realm().ordinal() < RealmTier.FIVE_ENERGIES.ordinal()
+                && !(c.realm() == RealmTier.THREE_FLOWERS && TeaDao.has(c, TeaDao.Tea.SKY))) return 0;
+        return (c.awakened ? WIDE : BASIC) + DaoPath.senseBonus(c) + (TeaDao.keen(c) ? 12 : 0);
     }
 
     /** A thing found, and whether it stands a realm above the one looking. */

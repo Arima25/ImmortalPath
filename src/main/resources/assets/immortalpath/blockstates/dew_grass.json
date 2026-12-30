@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "age=3": {
       "model": "immortalpath:block/dew_grass"
+    },
+    "age=0": {
+      "model": "immortalpath:block/dew_grass_0"
+    },
+    "age=1": {
+      "model": "immortalpath:block/dew_grass_1"
+    },
+    "age=2": {
+      "model": "immortalpath:block/dew_grass_2"
     }
   }
 }
