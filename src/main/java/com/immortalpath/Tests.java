@@ -530,6 +530,36 @@ public class Tests {
         helper.succeed();
     }
 
+    /** Through the event bus: the art must change the next arrow from a bow, and only that one. */
+    @GameTest(template = "empty")
+    public static void huntingStarRidesTheNextShot(GameTestHelper helper) {
+        var p = serverPlayer(helper, false);
+        Progression.setRealm(p, RealmTier.THREE_FLOWERS);
+        Cultivation.learn(p, Skills.Skill.HUNTING_STAR);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        helper.assertTrue(Skills.weaponArt(p), "the bow art is drawn");
+        var blade = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), p, new ItemStack(Items.ARROW),
+                new ItemStack(Items.IRON_SWORD));
+        helper.getLevel().addFreshEntity(blade);
+        helper.assertTrue(!HuntingStar.carries(blade) && HuntingStar.primed(p), "only a bow looses the star");
+        var first = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), p, new ItemStack(Items.ARROW),
+                new ItemStack(Items.BOW));
+        double plain = first.getBaseDamage();
+        helper.getLevel().addFreshEntity(first);
+        var second = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), p, new ItemStack(Items.ARROW),
+                new ItemStack(Items.BOW));
+        helper.getLevel().addFreshEntity(second);
+        boolean rode = HuntingStar.carries(first) && first.getBaseDamage() == plain * 3;
+        boolean once = !HuntingStar.carries(second) && second.getBaseDamage() == plain && !HuntingStar.primed(p);
+        blade.discard();
+        first.discard();
+        second.discard();
+        p.getServer().getPlayerList().remove(p);
+        helper.assertTrue(rode, "the next shot is three times as heavy");
+        helper.assertTrue(once, "and the one after is an ordinary arrow");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void tooManyPillsPoison(GameTestHelper helper) {
         Player p = player(helper);

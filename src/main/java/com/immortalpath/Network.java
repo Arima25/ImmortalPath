@@ -67,6 +67,7 @@ public class Network {
         GhostDevil.payloads(registrar);
         Choreo.payloads(registrar);
         Tribulation.payloads(registrar);
+        HuntingStar.payloads(registrar);
         Intent.payloads(registrar);
         DaoPath.payloads(registrar);
         SpiritualSense.payloads(registrar);

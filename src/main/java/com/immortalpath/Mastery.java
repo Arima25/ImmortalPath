@@ -220,11 +220,5 @@ public class Mastery {
         if (arrow.tickCount == 0 && level(Cultivation.of(player), Weapon.BOW) >= SWIFT) {
             arrow.setDeltaMovement(arrow.getDeltaMovement().scale(1.1));
         }
-        Cultivation c = Cultivation.of(player);
-        if (event.getLevel().getGameTime() >= c.starUntil) return;
-        c.starUntil = 0;
-        arrow.setBaseDamage(arrow.getBaseDamage() * 2.5);
-        arrow.setCritArrow(true);
-        arrow.setGlowingTag(true);
     }
 }

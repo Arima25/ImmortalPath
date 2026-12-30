@@ -174,11 +174,7 @@ public class Skills {
                 case GALE_THRUST -> galeThrust(player);
                 case GALE_FAN -> galeFan(player);
                 case TURNING_CANOPY -> turningCanopy(player);
-                default -> {
-                    Cultivation.of(player).starUntil = player.level().getGameTime() + 100;
-                    particles(player, ParticleTypes.END_ROD, player.getEyePosition().add(player.getLookAngle()), 20, 0.3);
-                    sound(player, SoundEvents.CROSSBOW_LOADING_END.value(), 0.7f);
-                }
+                default -> HuntingStar.prime(player);
             }
         });
         Cultivation.addTraining(player, 1);

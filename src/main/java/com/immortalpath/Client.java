@@ -60,6 +60,7 @@ public class Client {
         SuruhtraClient.register(modBus);
         SkyIsleClient.register(modBus);
         TribulationClient.register();
+        HuntingStarClient.register();
         IntentClient.register();
         SpiritualSenseClient.register(modBus);
         DaoPathScreen.register();

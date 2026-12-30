@@ -77,6 +77,7 @@ public class ImmortalPath {
         MortalWares.register(modBus);
         NeoForge.EVENT_BUS.register(MortalWares.class);
         NeoForge.EVENT_BUS.register(Tribulation.class);
+        NeoForge.EVENT_BUS.register(HuntingStar.class);
         PillFurnace.register(modBus);
         RematchTokens.register();
         Talismans.register();
