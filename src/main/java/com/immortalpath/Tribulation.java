@@ -165,8 +165,7 @@ public class Tribulation {
             boolean ring) {
         trial.bolts.add(new Bolt(at, windup, share, radius, last, ring));
         send(player, new Mark(at.x, at.y, at.z, windup, radius, last, ring));
-        player.level().playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.WEATHER, 0.8f,
-                last ? 0.6f : 1.8f);
+        ImmortalSounds.charge(player.level(), player, at, windup);
     }
 
     @SubscribeEvent
@@ -255,10 +254,15 @@ public class Tribulation {
         }
         // struck after the list is walked: a death in here ends the trial
         for (Bolt bolt : due) {
-            player.level().playSound(null, bolt.at.x, bolt.at.y, bolt.at.z, SoundEvents.LIGHTNING_BOLT_THUNDER,
-                    SoundSource.WEATHER, bolt.last ? 6f : 2.5f, bolt.last ? 0.6f : 1f);
-            player.level().playSound(null, bolt.at.x, bolt.at.y, bolt.at.z, SoundEvents.LIGHTNING_BOLT_IMPACT,
-                    SoundSource.WEATHER, 2f, 0.7f);
+            if (bolt.last) {
+                player.level().playSound(null, bolt.at.x, bolt.at.y, bolt.at.z, ImmortalSounds.TRIBULATION_FINAL.get(),
+                        SoundSource.WEATHER, 1, 1);
+            } else {
+                player.level().playSound(null, bolt.at.x, bolt.at.y, bolt.at.z, SoundEvents.LIGHTNING_BOLT_THUNDER,
+                        SoundSource.WEATHER, 2.5f, 1f);
+                player.level().playSound(null, bolt.at.x, bolt.at.y, bolt.at.z, SoundEvents.LIGHTNING_BOLT_IMPACT,
+                        SoundSource.WEATHER, 2f, 0.7f);
+            }
             if (bolt.ring) trial.rings.add(new Wave(bolt.at));
             if (player.position().subtract(bolt.at).multiply(1, 0, 1).length() <= bolt.radius) {
                 boolean met = strike(player, bolt.share);
@@ -284,7 +288,7 @@ public class Tribulation {
         if (Guard.parriedWithin(player, PARRY_WINDOW)) {
             Cultivation c = Cultivation.of(player);
             c.energy = Math.min(c.maxEnergy(), c.energy + 20);
-            player.level().playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.5f, 1.2f);
+            ImmortalSounds.PARRY.play(player);
             hurt(player, share * 0.35f);
             return true;
         }

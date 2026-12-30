@@ -330,7 +330,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             stagger = STAGGER;
             pose("ghost_kneel", false, STAGGER);
             fx(Fx.BREAK, position(), aim, 3, 16, 0);
-            sound(SoundEvents.SHIELD_BREAK, 3, 0.6f);
+            ImmortalSounds.POSTURE_BREAK.play(this);
             if (phase() == 3) release();
         }
         broadcastState(true);
@@ -566,7 +566,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
                 nextGuillotine = level().getGameTime() + 500;
                 setNoGravity(true);
                 pose("ghost_guillotine", false, 24);
-                sound(SoundEvents.WARDEN_SONIC_CHARGE, 3, 1.2f);
+                ImmortalSounds.GHOST_ULTIMATE.windup(this, 24);
             }
             default -> {}
         }
@@ -583,7 +583,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             case SUMMON, HORDE -> {
                 setDeltaMovement(0, time < 20 ? 0.06 : -0.06, 0);
                 hurtMarked = true;
-                if (time % 4 == 0) sound(SoundEvents.NOTE_BLOCK_HARP.value(), 3, 0.7f + (time % 24) * 0.05f);
                 if (time >= 40) end(20, 20);
             }
             case SNARE -> {
@@ -612,8 +611,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         if (time == 12) {
             pose("ghost_strum", true, 12);
             for (int i = -1; i <= 1; i++) fx(Fx.SOUNDWAVE, position(), AzureTiger.turned(aim, i * 25), 16, 16, 0);
-            sound(SoundEvents.NOTE_BLOCK_GUITAR.value(), 4, 1.2f);
-            sound(SoundEvents.SOUL_ESCAPE.value(), 2, 1.4f);
+            ImmortalSounds.GHOST_DRAIN.play(this);
         }
         if (time == 14) say("drain");
         if (time > 12 && time <= 28) {
@@ -652,7 +650,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         say("summon");
         pose("ghost_arpeggio", false, 40);
         fx(Fx.BAGUA, position(), aim, 10, 80, phase() == 3 ? 1 : 0);
-        sound(SoundEvents.BELL_RESONATE, 3, 0.6f);
+        ImmortalSounds.GHOST_SUMMON.windup(this, 40);
         for (int i = 0; i < WAVE; i++) queue.add(i < elites || random.nextFloat() < 0.08f);
     }
 
@@ -686,7 +684,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         if (mob == null) return;
         horde.add(mob);
         fx(Fx.PILLAR, mob.position(), aim, mob.getBbWidth() + 0.4f, 20, phase() == 3 ? 1 : 0);
-        sound(SoundEvents.NOTE_BLOCK_CHIME.value(), 2, 0.7f + horde.size() * 0.05f);
     }
 
     /** One of hers has fallen: a wisp of it comes home. */
@@ -723,8 +720,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             mark = from.add(way.scale(length));
             fx(Fx.GALE, from, way, (float) length, 26, phase());
             pose("ghost_slash", true, 7);
-            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3, 0.6f);
-            sound(SoundEvents.BLAZE_SHOOT, 2, 1.2f);
+            ImmortalSounds.GHOST_DASH.play(this);
             line(from, way, 0, length, 2, 0.8f, true);
             chain++;
         }
@@ -899,8 +895,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             fissureUntil = level().getGameTime() + 100;
             fx(Fx.CLEAVE, fissure, aim, 20, 16, 0);
             fx(Fx.FISSURE, fissure, aim, 20, 100, 0);
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.5f);
-            sound(SoundEvents.WARDEN_SONIC_BOOM, 2, 1.4f);
             line(fissure, fissureWay, -1, 20, 1.8, 2f, false);
         }
         if (time > 24) open = 2;
@@ -1009,8 +1003,8 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         pose("ghost_snap", false, TRANSITION);
         fx(Fx.STRINGS, position(), aim, 3, 12, 0);
         fx(Fx.FLASH, position(), aim, 0, 3, 0);
-        for (int i = 0; i < 4; i++) sound(SoundEvents.TRIPWIRE_CLICK_OFF, 4, 0.5f + i * 0.2f);
-        sound(SoundEvents.NOTE_BLOCK_GUITAR.value(), 4, 0.5f);
+        // four strings, and the fire that takes her at tick 36
+        ImmortalSounds.GHOST_PHASE2.play(this);
         broadcastState(true);
     }
 
@@ -1022,7 +1016,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         if (t == 6) fx(Fx.EMBERS, position(), aim, 3, 36, 0);
         if (t == 36) {
             arm();
-            sound(SoundEvents.FIRECHARGE_USE, 3, 0.6f);
             fx(Fx.ARENA_FIRE, position(), aim, 16, 600, 0);
             for (LivingEntity foe : marks(32)) scorch(foe, 600);
         }
@@ -1077,6 +1070,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
             }
         }
         if (t > ARRIVE && t < STRIKE && victim != null) behind(victim);
+        if (t == STRIKE - ImmortalSounds.AMBUSH_LEAD && victim instanceof Player) ImmortalSounds.GHOST_AMBUSH.play(this);
         if (t == STRIKE && victim instanceof Player player) backstab(player);
         if (fade == 0) {
             setHealth(getMaxHealth());
@@ -1104,8 +1098,6 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
         fx(Fx.STAB, victim.position(), aim, 1, 10, 0);
         fx(Fx.FLASH, victim.position(), aim, 1, 4, 0);
         say("ambush");
-        sound(SoundEvents.PLAYER_ATTACK_CRIT, 4, 0.5f);
-        sound(SoundEvents.ANVIL_LAND, 1, 0.5f);
         float harm = Math.min(victim.getMaxHealth() * 0.25f, victim.getHealth() - 1);
         if (harm > 0) {
             victim.setHealth(victim.getHealth() - harm);
@@ -1234,6 +1226,7 @@ public class GhostDevil extends Foes.Ghost implements CourtMaster {
     }
 
     private void cancel() {
+        ImmortalSounds.hush(this);
         attack = Attack.NONE;
         struck.clear();
         notes.clear();

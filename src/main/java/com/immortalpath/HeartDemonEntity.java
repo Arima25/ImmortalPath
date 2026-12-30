@@ -66,8 +66,7 @@ public class HeartDemonEntity extends Monster {
         mirror.copy(player, echo);
         if (!level.addFreshEntity(mirror)) return null;
         level.sendParticles(ParticleTypes.SQUID_INK, mirror.getX(), mirror.getY() + 1, mirror.getZ(), 60, 0.4, 0.9, 0.4, 0.05);
-        level.playSound(null, at, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2f, 0.5f);
-        level.playSound(null, at, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.5f, 0.6f);
+        ImmortalSounds.HEART_DEMON.play(mirror);
         return mirror;
     }
 

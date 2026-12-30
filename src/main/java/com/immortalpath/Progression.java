@@ -7,8 +7,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -196,8 +194,8 @@ public class Progression {
         player.setHealth(player.getMaxHealth());
         player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 24, 0, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, false, false));
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT,
-                SoundSource.PLAYERS, 1f, 0.7f + tier.ordinal() * 0.1f);
+        // it climbs while the qi gathers and opens as ProgressionClient's scene bursts
+        ImmortalSounds.BREAKTHROUGH.play(player);
         send(player, new Breakthrough(player.getId(), tier.ordinal()));
         if (tier == RealmTier.THREE_FLOWERS && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
             flowers(level, player);

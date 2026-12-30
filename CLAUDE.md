@@ -89,6 +89,10 @@ update it in the same piece of work whenever any of those change.
   game test for its special behaviour.
 - Spawns respect peaceful difficulty and don't crowd villages or the player's base.
 
+## Sound
+- Play the mod's sounds through `ImmortalSounds` at volume 1; loudness and range live in `gen_sounds.py`, recordings in
+  `gen_audio.py`. A sound that holds its own blow starts with `windup` and must be hushed when the attack breaks off.
+
 ## Weapons and items
 - Each weapon needs its own model, a feel (reach, speed, effect), a mastery kind (`Mastery.weapon`), a
   recipe or drop, and an Epic Fight capability file when it has a melee moveset.

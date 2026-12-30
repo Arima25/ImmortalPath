@@ -48,6 +48,7 @@ public class Client {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, "key.categories.immortalpath");
 
     static void init(IEventBus modBus) {
+        ImmortalSoundsClient.register(modBus);
         BeastModels.register(modBus);
         VoidEclipseClient.register(modBus);
         VoidStepClient.register(modBus);

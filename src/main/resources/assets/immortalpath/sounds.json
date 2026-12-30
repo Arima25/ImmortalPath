@@ -1,0 +1,380 @@
+{
+  "boss.thunder.ambient": {
+    "subtitle": "subtitles.immortalpath.boss.thunder.ambient",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/thunder/ambient",
+        "volume": 0.22,
+        "attenuation_distance": 48,
+        "stream": true
+      }
+    ]
+  },
+  "boss.thunder.telegraph": {
+    "subtitle": "subtitles.immortalpath.boss.thunder.telegraph",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/thunder/telegraph",
+        "volume": 0.75,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.thunder.palm": {
+    "subtitle": "subtitles.immortalpath.boss.thunder.palm",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/thunder/palm_1",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:boss/thunder/palm_2",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.thunder.pillar": {
+    "subtitle": "subtitles.immortalpath.boss.thunder.pillar",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/thunder/pillar_1",
+        "volume": 0.8,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:boss/thunder/pillar_2",
+        "volume": 0.8,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:boss/thunder/pillar_3",
+        "volume": 0.8,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.thunder.phase2": {
+    "subtitle": "subtitles.immortalpath.boss.thunder.phase2",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/thunder/phase2",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.thunder.guard_clang": {
+    "subtitle": "subtitles.immortalpath.boss.thunder.guard_clang",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/thunder/guard_clang",
+        "volume": 0.95,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.tiger.ambient": {
+    "subtitle": "subtitles.immortalpath.boss.tiger.ambient",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/ambient",
+        "volume": 0.2,
+        "attenuation_distance": 48,
+        "stream": true
+      }
+    ]
+  },
+  "boss.tiger.combo_hit": {
+    "subtitle": "subtitles.immortalpath.boss.tiger.combo_hit",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/combo_hit_1",
+        "volume": 0.85,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "immortalpath:boss/tiger/combo_hit_2",
+        "volume": 0.85,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "immortalpath:boss/tiger/combo_hit_3",
+        "volume": 0.85,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "boss.tiger.roar": {
+    "subtitle": "subtitles.immortalpath.boss.tiger.roar",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/roar",
+        "volume": 0.9,
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "boss.tiger.stomp": {
+    "subtitle": "subtitles.immortalpath.boss.tiger.stomp",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/stomp_1",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:boss/tiger/stomp_2",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.tiger.phase2": {
+    "subtitle": "subtitles.immortalpath.boss.tiger.phase2",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/phase2",
+        "volume": 0.95,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.tiger.ultimate": {
+    "subtitle": "subtitles.immortalpath.boss.tiger.ultimate",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/ultimate",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.ghost.ambient": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.ambient",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/ambient",
+        "volume": 0.18,
+        "attenuation_distance": 48,
+        "stream": true
+      }
+    ]
+  },
+  "boss.ghost.pipa_drain": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.pipa_drain",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/pipa_drain",
+        "volume": 0.8,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.ghost.summon": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.summon",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/summon",
+        "volume": 0.85,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.ghost.phase2_snap": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.phase2_snap",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/phase2_snap",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.ghost.sword_dash": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.sword_dash",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/sword_dash_1",
+        "volume": 0.85,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:boss/ghost/sword_dash_2",
+        "volume": 0.85,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.ghost.ambush_pierce": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.ambush_pierce",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/ambush_pierce",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.ghost.ultimate": {
+    "subtitle": "subtitles.immortalpath.boss.ghost.ultimate",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/ghost/ultimate",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.suruhtra.cleave": {
+    "subtitle": "subtitles.immortalpath.boss.suruhtra.cleave",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/suruhtra/cleave",
+        "volume": 0.85,
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "boss.suruhtra.slam": {
+    "subtitle": "subtitles.immortalpath.boss.suruhtra.slam",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/suruhtra/slam",
+        "volume": 0.95,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "boss.suruhtra.magma_wall": {
+    "subtitle": "subtitles.immortalpath.boss.suruhtra.magma_wall",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/suruhtra/magma_wall",
+        "volume": 0.8,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "boss.suruhtra.phase2": {
+    "subtitle": "subtitles.immortalpath.boss.suruhtra.phase2",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/suruhtra/phase2",
+        "volume": 1.0,
+        "attenuation_distance": 72
+      }
+    ]
+  },
+  "boss.suruhtra.ultimate": {
+    "subtitle": "subtitles.immortalpath.boss.suruhtra.ultimate",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/suruhtra/ultimate",
+        "volume": 1.0,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "combat.parry_success": {
+    "subtitle": "subtitles.immortalpath.combat.parry_success",
+    "sounds": [
+      {
+        "name": "immortalpath:combat/parry_success_1",
+        "volume": 1.0,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "immortalpath:combat/parry_success_2",
+        "volume": 1.0,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "immortalpath:combat/parry_success_3",
+        "volume": 1.0,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combat.posture_break": {
+    "subtitle": "subtitles.immortalpath.combat.posture_break",
+    "sounds": [
+      {
+        "name": "immortalpath:combat/posture_break",
+        "volume": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "combat.void_step": {
+    "subtitle": "subtitles.immortalpath.combat.void_step",
+    "sounds": [
+      {
+        "name": "immortalpath:combat/void_step_1",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "immortalpath:combat/void_step_2",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "immortalpath:combat/void_step_3",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "combat.intent_flash": {
+    "subtitle": "subtitles.immortalpath.combat.intent_flash",
+    "sounds": [
+      {
+        "name": "immortalpath:combat/intent_flash",
+        "volume": 0.7,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "boss.heart_demon.spawn": {
+    "subtitle": "subtitles.immortalpath.boss.heart_demon.spawn",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/heart_demon/spawn",
+        "volume": 0.95,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "tribulation.thunder_charge": {
+    "subtitle": "subtitles.immortalpath.tribulation.thunder_charge",
+    "sounds": [
+      {
+        "name": "immortalpath:tribulation/thunder_charge",
+        "volume": 0.75,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tribulation.final_bolt": {
+    "subtitle": "subtitles.immortalpath.tribulation.final_bolt",
+    "sounds": [
+      {
+        "name": "immortalpath:tribulation/final_bolt",
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "progression.breakthrough": {
+    "subtitle": "subtitles.immortalpath.progression.breakthrough",
+    "sounds": [
+      {
+        "name": "immortalpath:progression/breakthrough",
+        "volume": 0.9,
+        "attenuation_distance": 32
+      }
+    ]
+  }
+}

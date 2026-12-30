@@ -16,6 +16,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -50,7 +51,7 @@ class IntentClient {
     private static final List<Line> LINES = new ArrayList<>();
     private static final Deque<Slice> RIBBON = new ArrayDeque<>();
     private static ClientLevel world;
-    private static int age;
+    private static int age, rung = -100;
 
     static boolean on() {
         return Loadout.get().intentSight();
@@ -65,6 +66,18 @@ class IntentClient {
         // where the foe means to strike: fixed at the moment of intent, so stepping off it is visible
         LINES.add(new Line(warn.foe(), target.position().add(0, target.getBbHeight() * 0.6, 0), warn.parry(), warn.ticks()));
         world = level;
+        // only what cannot be parried rings, and one chime serves a crowd
+        if (!warn.parry() && age - rung >= ImmortalSounds.INTENT.gap) {
+            rung = age;
+            Entity foe = level.getEntity(warn.foe());
+            if (foe == null) foe = target;
+            // near enough to be heard however far off the foe is
+            Vec3 ear = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            Vec3 to = foe.getEyePosition().subtract(ear);
+            Vec3 at = ear.add(to.lengthSqr() < 9 ? to : to.normalize().scale(3));
+            level.playLocalSound(at.x, at.y, at.z, ImmortalSounds.INTENT.get(), SoundSource.HOSTILE, 1,
+                    ImmortalSounds.INTENT.pitch(level), false);
+        }
     }
 
     static void register() {

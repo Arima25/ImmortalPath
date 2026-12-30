@@ -94,6 +94,33 @@ off. The weapon's bleeding, burning and venom still count.
 
 Saves from before the steeper curve keep their XP but show lower levels, stopping at 4 until the trial.
 
+## Sound
+
+`ImmortalSounds` (32 events, server) / `ImmortalSoundsClient`. Every recording is synthesised by `gen_audio.py`: no
+samples, so nothing to license.
+
+- **Table:** `gen_sounds.py` holds each sound's volume, range, variants and subtitle, and writes `sounds.json`. Play at
+  volume 1: the mix lives only there. `ImmortalSounds` repeats id and range; `SoundTests` compares the two and reads
+  every ogg's header (Vorbis, 44.1 kHz, mono; the three ambient loops are stereo).
+- **Changing one:** `python gen_audio.py boss.ghost` renders those whose name starts so (numpy and an ffmpeg with
+  libvorbis, on the PATH or named by `FFMPEG`), then `python gen_assets.py`. `gen_assets.py` alone needs neither.
+- **Blows inside a recording:** some hold the wind-up and the hit (`MARKS` in `gen_audio.py`). They start with the
+  attack through `windup`, and `hush` stops them when it is broken off, by posture, reset or Suruhtra's leap. **If a
+  wind-up's ticks change, change the mark too.** The phase changes, the ambush (8 ticks early) and Suruhtra's
+  detonation (4 ticks early) work the same way.
+- **No spam:** each source has its own least gap per sound. Repeated blows wander in pitch by up to 8%; timed ones by
+  3% or not at all, or the hit would drift off its tick.
+- **Loops:** client only, one a kind, fading over 48 blocks round a living Kang, Lan Zhen or Ghost Devil. They fall
+  silent as a phase change or the ambush opens.
+- **Lost files:** one warning at resource load names them all, and a vanilla sound stands in.
+- The red-intent chime sounds only where the red line is drawn: Three Flowers and up, Intent Sight on.
+- Moves without a sound of their own (blinks, tethers, spears, grab, lotus, meteor crescents) keep vanilla sounds.
+- Kang's opening rains a bolt every four ticks; only every other one is heard.
+- **Checked** (2026-12-30, scripted fight in a real client, all 122 game tests passing): all 32 started from the game's
+  own code or were played directly, wind-ups stopped on a posture break, and hidden files fell back to vanilla.
+  **Not checked:** the mix by ear, a hand-played fight (a real parry and Void Step included), multiplayer, and Epic
+  Fight's own combat sounds on top.
+
 ## Systems
 
 Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server) and `FeatureClient` (input, drawing).

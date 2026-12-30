@@ -220,7 +220,7 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
         cancel();
         stagger = 50;
         pose("thunder_stagger", false, 50);
-        sound(SoundEvents.SHIELD_BREAK, 1, 0.7f);
+        ImmortalSounds.POSTURE_BREAK.play(this);
     }
 
     private void counter(LivingEntity attacker) {
@@ -228,8 +228,7 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
         attack = Attack.NONE;
         rest = 20;
         fx(Fx.RING, position(), aim, 9, 14, 0);
-        sound(SoundEvents.BELL_BLOCK, 2, 0.6f);
-        sound(SoundEvents.TRIDENT_THUNDER.value(), 1, 1.6f);
+        ImmortalSounds.THUNDER_GUARD.play(this);
         area(position(), 6.5, 1.3f, false, false);
         // whoever dared is answered, player or not
         if (!(attacker instanceof Player) && attacker != getTarget()) blow(attacker, 1.3f, false);
@@ -352,12 +351,12 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
             case PALM -> {
                 pose("thunder_palm", false, 13);
                 fx(Fx.PALM_CHARGE, position(), aim, 8, 13, 0);
-                sound(SoundEvents.BEACON_POWER_SELECT, 1, 1.8f);
+                ImmortalSounds.THUNDER_TELEGRAPH.windup(this, 13);
             }
             case ARRAY -> {
                 pose("thunder_stamp", false, 18);
                 fx(Fx.RING, position(), aim, 10, 12, 1);
-                sound(SoundEvents.BELL_BLOCK, 1.5f, 0.5f);
+                ImmortalSounds.THUNDER_TELEGRAPH.windup(this, 13);
             }
             case STEP -> {
                 pose("thunder_step", false, 6);
@@ -424,8 +423,7 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
                 if (time == 13) {
                     pose("thunder_palm", true, 14);
                     fx(Fx.CRESCENT, position(), aim, 16, 14, 0);
-                    sound(SoundEvents.GENERIC_EXPLODE.value(), 1, 0.6f);
-                    sound(SoundEvents.FIREWORK_ROCKET_BLAST, 2, 0.8f);
+                    ImmortalSounds.THUNDER_PALM.play(this);
                 }
                 // the wave travels, so it can be rolled through or outrun
                 if (time > 13 && time <= 27) wave((time - 13) * 16.0 / 14);
@@ -495,11 +493,12 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
             }
             case JUDGMENT -> {
                 setDeltaMovement(Vec3.ZERO);
-                if (time == JUDGMENT_WINDUP - 4) sound(SoundEvents.ENDERMAN_TELEPORT, 0.4f, 0.1f);
+                if (time == JUDGMENT_WINDUP - 13) ImmortalSounds.THUNDER_TELEGRAPH.windup(this, 13);
                 if (time == JUDGMENT_WINDUP) {
                     pose("thunder_judgment", true, 20);
                     fx(Fx.DOME, hub, aim, (float) DOME, 30, 0);
-                    sound(SoundEvents.GENERIC_EXPLODE.value(), 3, 0.4f);
+                    ImmortalSounds.THUNDER_PALM.play(this);
+                    ImmortalSounds.THUNDER_PILLAR.play(this);
                     sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 3, 0.5f);
                     area(hub, DOME, 2.2f, false, false);
                 }
@@ -531,7 +530,7 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
         if (time == 92) {
             arm();
             fx(Fx.PILLAR, position(), aim, 2.5f, 14, 0);
-            sound(SoundEvents.TRIDENT_THUNDER.value(), 2, 0.8f);
+            ImmortalSounds.THUNDER_PILLAR.play(this);
         }
         if (time >= HEAVEN) {
             setNoGravity(false);
@@ -664,7 +663,8 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
                 }
             } else {
                 fx(Fx.PILLAR, d.where, d.way, (float) d.size, 14, 0);
-                sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 1, 1.2f);
+                // his opening rains a bolt every four ticks: every other one is heard, or it is only a roar
+                if (attack != Attack.HEAVEN || time % 8 < 4) ImmortalSounds.THUNDER_PILLAR.play(this, d.where);
                 area(d.where, d.size, d.power, d.parry, false);
             }
         }
@@ -718,7 +718,8 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
         say("transition");
         pose("thunder_kneel", false, 20);
         fx(Fx.FLASH, position(), aim, 1, 4, 0);
-        sound(SoundEvents.BELL_BLOCK, 3, 0.4f);
+        // the bell, the swell and the clap at tick 44 are one recording
+        ImmortalSounds.THUNDER_PHASE2.play(this);
         broadcastState(true);
     }
 
@@ -730,7 +731,6 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
         hurtMarked = true;
         if (t == 20) {
             pose("thunder_ascend", false, 40);
-            sound(SoundEvents.ELYTRA_FLYING, 2, 0.5f);
         }
         if (t == 44) {
             for (int i = 0; i < 4; i++) {
@@ -740,7 +740,6 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
                                 (i % 2 == 0 ? 1 : -1) * SectCourt.ARENA);
                 fx(Fx.ANCHOR, anchor, position().add(0, 1.5, 0).subtract(anchor), 1, 30, 0);
             }
-            sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 4, 0.7f);
         }
         setHealth(Math.max(1, getMaxHealth() * t / (TRANSITION - 1f)));
         if (transition == 0) {
@@ -754,6 +753,7 @@ public class ThunderLord extends Foes.Thunder implements CourtMaster {
     }
 
     private void cancel() {
+        ImmortalSounds.hush(this);
         attack = Attack.NONE;
         delayed.clear();
         chain = 0;

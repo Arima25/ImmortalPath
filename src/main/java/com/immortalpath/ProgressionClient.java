@@ -101,7 +101,6 @@ class ProgressionClient {
         scene.follow = player;
         scene.colour = REALM[RealmTier.of(breakthrough.realm()).ordinal()];
         add(scene);
-        sound(player, SoundEvents.BEACON_ACTIVATE, 1f, 0.6f);
         if (player == mc.player) {
             title = RealmTier.of(breakthrough.realm());
             // the name is brushed in as the gathering bursts
@@ -164,10 +163,6 @@ class ProgressionClient {
                     || effect.follow != null && (effect.follow.isRemoved() || !effect.follow.isAlive()));
             if (sceneAge < SCENE) {
                 sceneAge++;
-                if (sceneAge == GATHER && mc.player != null) {
-                    sound(mc.player, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.7f, 1.3f);
-                    sound(mc.player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 0.9f);
-                }
             }
             if (impact > 0) impact--;
             if (title != null && ++titleAge > 70) title = null;

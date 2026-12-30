@@ -6,7 +6,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -122,8 +121,8 @@ public class VoidStep {
         player.fallDistance = 0;
         stepUp(player, true);
         // the dashing player's own client has already played this
-        player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP,
-                SoundSource.PLAYERS, 0.8f, 1.5f);
+        player.level().playSound(player, player.getX(), player.getY(), player.getZ(), ImmortalSounds.VOID_STEP.get(),
+                SoundSource.PLAYERS, 1, ImmortalSounds.VOID_STEP.pitch(player.level()));
         if (player instanceof ServerPlayer server && server.connection != null && server.connection.hasChannel(Fx.TYPE)) {
             Vec3 way = direction.lengthSqr() > 1.0E-4 && direction.lengthSqr() < 4 ? direction.normalize() : Vec3.ZERO;
             PacketDistributor.sendToPlayersTrackingEntity(server, new Fx(server.getId(), (float) way.x, (float) way.z, Cultivation.of(player).getVfxTier()));

@@ -255,8 +255,7 @@ public class Suruhtra extends Monster {
             cancel();
             show(Attack.STAGGER);
             fx(Fx.BURST, position().add(0, 3, 0), aim, 6, 14, 0);
-            sound(SoundEvents.SHIELD_BREAK, 3, 0.5f);
-            sound(SoundEvents.ANVIL_LAND, 2, 0.5f);
+            ImmortalSounds.POSTURE_BREAK.play(this);
         }
     }
 
@@ -395,6 +394,8 @@ public class Suruhtra extends Monster {
 
     /** Starts a move with its warning. */
     public void begin(Attack next, LivingEntity target) {
+        // he may break off a blow half drawn to leap away
+        ImmortalSounds.hush(this);
         show(next);
         last = next;
         struck.clear();
@@ -405,13 +406,12 @@ public class Suruhtra extends Monster {
         switch (next) {
             case CLEAVE -> {
                 fx(Fx.TRENCH, position(), aim, 7, 18, 0);
-                sound(SoundEvents.GRINDSTONE_USE, 2.5f, 0.5f);
+                ImmortalSounds.SURUHTRA_CLEAVE.windup(this, 16);
             }
             case SLAM -> {
                 mark = target.position();
                 fx(Fx.HEAT, mark, aim, 3, 18, 0);
-                sound(SoundEvents.LAVA_AMBIENT, 3, 0.5f);
-                sound(SoundEvents.WARDEN_HEARTBEAT, 3, 0.6f);
+                ImmortalSounds.SURUHTRA_SLAM.windup(this, 18);
             }
             case RETREAT -> {
                 nextRetreat = now + RETREAT_EVERY;
@@ -486,8 +486,6 @@ public class Suruhtra extends Monster {
         if (time == 16) {
             fx(Fx.ARC, position(), aim, 10, 10, 0);
             fx(Fx.EMBERS, position(), aim, 14, 12, 0);
-            sound(SoundEvents.BLAZE_SHOOT, 3, 0.5f);
-            sound(SoundEvents.ANVIL_LAND, 1.5f, 0.6f);
             for (LivingEntity foe : marks(16)) {
                 Vec3 to = foe.position().subtract(position()).multiply(1, 0, 1);
                 if (to.length() <= 10 && to.dot(aim) >= -0.2 && Math.abs(foe.getY() - getY()) < 3.5
@@ -523,8 +521,6 @@ public class Suruhtra extends Monster {
         if (time == 18) {
             fx(Fx.FISSURE, position(), aim, (float) length, 26, 0);
             fx(Fx.SHOCK, position(), aim, 11, 14, 0);
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.4f);
-            sound(SoundEvents.LAVA_EXTINGUISH, 2, 0.6f);
         }
         if (time >= 18 && time <= 32) {
             double reach = (time - 17) * 1.6, ring = (time - 17) * 0.75;
@@ -550,8 +546,7 @@ public class Suruhtra extends Monster {
         wallWay = aim;
         wallUntil = level().getGameTime() + 60;
         fx(Fx.WALL, wallAt, wallWay, 6.5f, 60, 0);
-        sound(SoundEvents.LAVA_POP, 3, 0.5f);
-        sound(SoundEvents.ANVIL_LAND, 2, 0.4f);
+        ImmortalSounds.SURUHTRA_WALL.play(this);
     }
 
     /** Three crescents, staggered, across the whole field. */
@@ -600,15 +595,13 @@ public class Suruhtra extends Monster {
     /** His father's blade, twice the length of his own: one crash, a dome of fire and rings running out. */
     private void echo(LivingEntity target) {
         if (time < 24) face(target);
+        if (time == 30 - ImmortalSounds.SURUHTRA_LEAD) ImmortalSounds.SURUHTRA_ULTIMATE.windup(this, ImmortalSounds.SURUHTRA_LEAD);
         if (time == 30) {
             mark = position().add(aim.scale(9));
             fx(Fx.BURST, mark, aim, 6, 14, 0);
             fx(Fx.FLASH, mark, aim, 1, 4, 0);
             fx(Fx.DOME, mark, aim, 10, 24, 0);
             fx(Fx.SHOCK, mark, aim, 22, 30, 0);
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 6, 0.3f);
-            sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 4, 0.5f);
-            sound(SoundEvents.END_PORTAL_SPAWN, 2, 0.5f);
             for (LivingEntity foe : marks(32)) {
                 Vec3 flat = foe.position().subtract(position()).multiply(1, 0, 1);
                 double along = flat.dot(aim), across = flat.subtract(aim.scale(along)).length();
@@ -691,8 +684,8 @@ public class Suruhtra extends Monster {
         bar.setName(title(2));
         say("transition");
         fx(Fx.FLASH, position(), aim, 1, 3, 0);
-        sound(SoundEvents.DEEPSLATE_BREAK, 4, 0.4f);
-        sound(SoundEvents.GENERIC_EXPLODE.value(), 3, 0.5f);
+        // the horn, and the pillar at tick 24
+        ImmortalSounds.SURUHTRA_PHASE2.play(this);
     }
 
     private void transitionStep() {
@@ -702,9 +695,6 @@ public class Suruhtra extends Monster {
         if (time == 24) {
             fx(Fx.PILLAR, position(), aim, 5, 40, 0);
             fx(Fx.SHOCK, position(), aim, 12, 16, 0);
-            sound(SoundEvents.BLAZE_SHOOT, 4, 0.3f);
-            sound(SoundEvents.FIRE_AMBIENT, 4, 0.4f);
-            sound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(1).value(), 6, 0.5f);
             for (LivingEntity foe : marks(18)) {
                 Vec3 away = foe.position().subtract(position()).multiply(1, 0, 1);
                 if (away.length() < 12) shove(foe, away, 1.1, 0.4);
@@ -720,6 +710,7 @@ public class Suruhtra extends Monster {
     }
 
     private void cancel() {
+        ImmortalSounds.hush(this);
         show(Attack.NONE);
         struck.clear();
         crescents.clear();

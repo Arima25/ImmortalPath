@@ -25,6 +25,7 @@ public class ImmortalPath {
 
     public ImmortalPath(IEventBus modBus) {
         Cultivation.ATTACHMENTS.register(modBus);
+        ImmortalSounds.register(modBus);
         Wild.register(modBus);
         SectContent.register(modBus);
         TABS.register(modBus);

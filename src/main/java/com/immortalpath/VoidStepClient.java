@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -115,8 +114,8 @@ class VoidStepClient {
         way = VoidStep.direction(player.getYRot(), player.getXRot(), player.input.forwardImpulse, player.input.leftImpulse);
         tick = 0;
         VoidStep.stepUp(player, true);
-        player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP,
-                SoundSource.PLAYERS, 0.8f, 1.5f);
+        player.level().playSound(player, player.getX(), player.getY(), player.getZ(), ImmortalSounds.VOID_STEP.get(),
+                SoundSource.PLAYERS, 1, ImmortalSounds.VOID_STEP.pitch(player.level()));
         add(player, way, c.getVfxTier());
         PacketDistributor.sendToServer(new VoidStep.Dash((float) way.x, (float) way.y, (float) way.z));
     }

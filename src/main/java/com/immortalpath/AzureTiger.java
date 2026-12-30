@@ -323,8 +323,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
             say("broken");
             pose("azure_kneel", false, STAGGER);
             fx(Fx.BREAK, position(), aim, 3, 16, 0);
-            sound(SoundEvents.BELL_BLOCK, 4, 0.5f);
-            sound(SoundEvents.SHIELD_BREAK, 2, 0.7f);
+            ImmortalSounds.POSTURE_BREAK.play(this);
         }
         broadcastState(true);
     }
@@ -537,8 +536,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
                 hub = position();
                 pose("azure_charge", false, 32);
                 fx(Fx.TWIN_RINGS, hub, aim, 1.6f, 34, 0);
-                sound(SoundEvents.BELL_RESONATE, 3, 0.7f);
-                sound(SoundEvents.BELL_BLOCK, 3, 1.3f);
+                ImmortalSounds.TIGER_ULTIMATE.windup(this, 32);
             }
             case PUSH -> {
                 nextPush = level().getGameTime() + 120;
@@ -572,8 +570,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
                 if (time == 16) {
                     pose("azure_stomp", true, 14);
                     fx(Fx.FISSURES, position(), aim, 14, 22, 0);
-                    sound(SoundEvents.GENERIC_EXPLODE.value(), 2, 0.5f);
-                    sound(SoundEvents.ANVIL_LAND, 1, 0.5f);
+                    ImmortalSounds.TIGER_STOMP.play(this);
                     elemental();
                 }
                 if (time > 16 && time <= 30) lanes((time - 16) * 1.0);
@@ -590,7 +587,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
                 if (time == 5) {
                     pose("azure_haymaker", true, 10);
                     fx(Fx.BURST, position(), aim, 4, 10, 0);
-                    sound(SoundEvents.PLAYER_ATTACK_CRIT, 2, 0.6f);
+                    ImmortalSounds.TIGER_COMBO.play(this);
                     cone(3.8, 0.4, 1.2f, true);
                 }
                 if (time >= 20) end(8, 14);
@@ -643,8 +640,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
     private void push() {
         pose("azure_stomp", true, 10);
         fx(Fx.RING, position(), aim, 7, 14, phase);
-        sound(SoundEvents.GENERIC_EXPLODE.value(), 3, 1.1f);
-        sound(SoundEvents.ENDER_DRAGON_FLAP, 2, 0.7f);
+        ImmortalSounds.TIGER_ROAR.play(this);
         for (LivingEntity foe : marks(12)) {
             Vec3 away = foe.position().subtract(position()).multiply(1, 0, 1);
             if (away.length() > 7) continue;
@@ -702,7 +698,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
         if (axe && time == 49) {
             pose("azure_axe", true, 14);
             fx(Fx.BURST, mark, aim, 3, 14, 0);
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 2, 0.6f);
+            ImmortalSounds.TIGER_STOMP.play(this, mark);
             area(mark, 3, 1.5f, false);
         }
         if (time >= (axe ? 56 : 40)) end(8, 20);
@@ -711,8 +707,9 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
     private void strike(String move, double reach, double cos, float power) {
         pose(move, true, 8);
         fx(Fx.SLASH, position(), aim, (float) reach, 9, (cos < -1 ? 2 : phase == 2 ? 1 : 0));
-        sound(SoundEvents.PLAYER_ATTACK_STRONG, 2, 0.6f);
-        sound(SoundEvents.RAVAGER_ATTACK, 0.7f, 1.3f);
+        ImmortalSounds.TIGER_COMBO.play(this);
+        // the kick that ends the string is the one he gives his voice to
+        if (move.equals("azure_kick")) ImmortalSounds.TIGER_ROAR.play(this);
         cone(reach, cos, power, true);
         elemental();
     }
@@ -760,7 +757,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
                 held.fallDistance = 0;
                 pose("azure_axe", true, 12);
                 fx(Fx.CRATER, down, aim, 2.5f, 40, 0);
-                sound(SoundEvents.GENERIC_EXPLODE.value(), 2, 0.8f);
+                ImmortalSounds.TIGER_STOMP.play(this, down);
                 blow(held, 1.3f, false);
             } else if (time == 42) {
                 // a teacher's correction: he gives a little back
@@ -783,8 +780,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
             mark = aim.scale(reach / 8);
             pose("azure_uppercut", true, 16);
             fx(Fx.SPIRAL, position(), aim, (float) reach, 18, phase);
-            sound(SoundEvents.ENDER_DRAGON_FLAP, 2, 1.3f);
-            sound(SoundEvents.PLAYER_ATTACK_CRIT, 2, 0.8f);
+            ImmortalSounds.TIGER_ROAR.play(this);
         }
         if (time >= 9 && time < 17) {
             setDeltaMovement(mark.x, time < 14 ? 0.32 : -0.1, mark.z);
@@ -827,7 +823,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
             pose("azure_dive", true, 30);
             fx(Fx.DOME, mark, aim, 5, 24, 0);
             fx(Fx.FLASH, mark, aim, 1, 4, 0);
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.4f);
+            ImmortalSounds.TIGER_STOMP.play(this, mark);
             sound(SoundEvents.BEACON_DEACTIVATE, 3, 0.6f);
             area(mark, 5, 2f, false);
             // eight spears of starlight run out from the crater
@@ -847,7 +843,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
             String move = blow % 2 == 0 ? "azure_hook" : "azure_palm";
             pose(move, true, 4);
             fx(Fx.SLASH, position(), aim, 3.2f, 6, 1);
-            sound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 3, 0.8f + blow * 0.1f);
+            ImmortalSounds.TIGER_COMBO.play(this);
             cone(3.2, 0.3, 0.45f, true);
         }
         if (time >= 9 && time < 39 && distanceTo(target) > 2) step(0.22);
@@ -873,8 +869,6 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
             pose("azure_beam", true, 36);
             fx(Fx.BEAM, hub, aim, 24, 34, 0);
             fx(Fx.FLASH, hub, aim, 1, 4, 0);
-            sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 4, 1.4f);
-            sound(SoundEvents.ENDER_DRAGON_GROWL, 2, 1.5f);
         }
         if (time > 32 && time <= 62) {
             Vec3 way = beamWay(time - 32);
@@ -1068,7 +1062,8 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
         say("transition");
         pose("azure_wipe", false, 24);
         fx(Fx.FLASH, hub, aim, 1, 4, 0);
-        sound(SoundEvents.BELL_BLOCK, 3, 0.6f);
+        // silence, the chime at tick 24, hearts, and the last beat on the ring at tick 58: one recording
+        ImmortalSounds.TIGER_PHASE2.play(this);
         broadcastState(true);
     }
 
@@ -1081,13 +1076,10 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
         if (t == 24) {
             pose("azure_flowers", false, 40);
             fx(Fx.STARFALL, position(), aim, 4, 28, 0);
-            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 3, 0.6f);
-            sound(SoundEvents.WARDEN_HEARTBEAT, 4, 0.7f);
         }
         if (t == 48) fx(Fx.FLOWERS, position(), aim, 1, 14, 0);
         if (t == 58) {
             fx(Fx.RING, position(), aim, 9, 18, 2);
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 3, 0.6f);
             for (LivingEntity foe : marks(12)) {
                 Vec3 away = foe.position().subtract(position()).multiply(1, 0, 1);
                 if (away.length() < 9) shove(foe, away, 0.9, 0.3);
@@ -1104,6 +1096,7 @@ public class AzureTiger extends Foes.Loom implements CourtMaster {
     }
 
     private void cancel() {
+        ImmortalSounds.hush(this);
         attack = Attack.NONE;
         delayed.clear();
         struck.clear();

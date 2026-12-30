@@ -541,7 +541,7 @@ public class Moves {
             move = null;
             staggered = 60;
             Choreo.send(mob, Choreo.STAGGER, 60);
-            sound(SoundEvents.SHIELD_BREAK, 0.7f);
+            ImmortalSounds.POSTURE_BREAK.play(mob);
             particles(ParticleTypes.CRIT, mob.position().add(0, mob.getBbHeight(), 0), 30, 0.6);
         }
 

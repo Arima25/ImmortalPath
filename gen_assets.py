@@ -972,6 +972,8 @@ import gen_path
 gen_path.build(A, D, put, png, recipe, lang, sprite)
 import gen_story
 gen_story.build(A, D, put, png, lang, sprite)
+import gen_sounds
+gen_sounds.build(A, put, lang)
 put(A / "lang/en_us.json", lang)
 print("assets written")
 
