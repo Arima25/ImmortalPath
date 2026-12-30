@@ -105,7 +105,7 @@ ZH.update(keys("block", {
 ZH.update(keys("item", {
     "ancient_inheritance": "上古传承", "beast_core": "妖丹", "venom_sac": "毒囊", "venom_paste": "毒膏",
     "iron_spear": "铁枪", "qi_gathering_pill": "聚气丹", "marrow_washing_pill": "洗髓丹", "mending_pill": "回春丹",
-    "antidote_pill": "解毒丹", "stillwater_pendant": "静水玉佩", "soul_banner": "招魂幡",
+    "antidote_pill": "解毒丹", "stillwater_pendant": "静水玉佩", "soul_banner": "招魂幡", "innocent_soul": "无辜之魂",
     "hollow_edge_shard": "虚刃碎片", "comprehension_scroll": "悟道卷轴", "comprehension_seal": "破境悟道印",
     "ascension_talisman": "登仙符", "ascension_talisman.hint": "载绝顶境修士往返天界",
     "iron_fan": "铁扇", "oil_umbrella": "油纸伞", "jian": "长剑", "dao": "单刀", "great_sabre": "大砍刀",

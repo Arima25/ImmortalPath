@@ -26,9 +26,14 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.item.ItemEntity;
 import java.util.List;
 import java.util.UUID;
 
@@ -43,6 +48,11 @@ public class SoulBanner {
     private static final int SHADE_LIFE = 20 * 60;
 
     public static final DeferredItem<BannerItem> BANNER = SectContent.ITEMS.register("soul_banner", BannerItem::new);
+    /** What the banner is woven around; taken from someone who did the taker no wrong. */
+    public static final DeferredItem<Item> SOUL = SectContent.ITEMS.registerSimpleItem("innocent_soul");
+    /** Who carries such a soul; a tag, so that datapacks and other mods can add to it. */
+    public static final TagKey<EntityType<?>> INNOCENTS = TagKey.create(Registries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "innocents"));
     public static final DeferredHolder<EntityType<?>, EntityType<Shade>> SOUL_SHADE = shade("soul_shade");
     public static final DeferredHolder<EntityType<?>, EntityType<Shade>> HEART_DEMON = shade("heart_demon");
 
@@ -66,6 +76,15 @@ public class SoulBanner {
 
     private static boolean carriesBanner(Player player) {
         return player.getInventory().contains(stack -> stack.is(BANNER.get()));
+    }
+
+    /** An innocent a player kills leaves its soul behind; children never do. */
+    @SubscribeEvent
+    public static void onDrops(LivingDropsEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (!(event.getSource().getEntity() instanceof Player) || dead.isBaby() || !dead.getType().is(INNOCENTS)) return;
+        event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY() + 0.5, dead.getZ(),
+                new ItemStack(SOUL.get())));
     }
 
     /** A kill by a banner bearer yields a soul; great creatures yield more. */

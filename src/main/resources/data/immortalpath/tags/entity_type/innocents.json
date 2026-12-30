@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:villager",
+    "minecraft:wandering_trader",
+    "immortalpath:sect_disciple",
+    "immortalpath:frost_disciple",
+    "immortalpath:iron_disciple",
+    "immortalpath:lantern_disciple",
+    "immortalpath:thunder_disciple",
+    "immortalpath:loom_disciple",
+    "immortalpath:ghost_disciple"
+  ]
+}

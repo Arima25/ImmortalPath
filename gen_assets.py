@@ -517,10 +517,22 @@ def ghost(robe, trim, hair, eyes, alpha, name):
 ghost((60, 120, 105), (150, 255, 210), (30, 70, 65), (210, 255, 235), 140, "soul_shade")
 ghost((60, 14, 22), (200, 40, 40), (15, 5, 8), (255, 60, 40), 215, "heart_demon")
 
-recipe("soul_banner", ["minecraft:black_wool", "minecraft:stick", "minecraft:soul_sand", f"{ID}:beast_core"], "soul_banner")
+recipe("soul_banner", ["minecraft:black_wool", "minecraft:stick", "minecraft:soul_sand", f"{ID}:beast_core",
+                       f"{ID}:innocent_soul"], "soul_banner")
+png(A / "textures/item/innocent_soul.png",
+    sprite(["................", ".......g........", "......gg........", ".....gwg........", ".....gwwg.......",
+            "....gwwwwg......", "...gwwwwwwg.....", "...gwkwwkwg.....", "...gwwwwwwg.....", "...gwwkkwwg.....",
+            "....gwwwwg......", ".....gggg.......", "................", "................", "................",
+            "................"], {"w": (232, 248, 255), "g": (130, 210, 235), "k": (60, 90, 130)}).crop((0, 0, 16, 16)))
+put(A / "models/item/innocent_soul.json",
+    {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/innocent_soul"}})
+# whose death leaves that soul
+put(D / "tags/entity_type/innocents.json", {"values": ["minecraft:villager", "minecraft:wandering_trader"] + [
+    f"{ID}:{school}_disciple" for school in ("sect", "frost", "iron", "lantern", "thunder", "loom", "ghost")]})
 
 lang.update({
     "item.immortalpath.soul_banner": "Soul Banner",
+    "item.immortalpath.innocent_soul": "Soul of the Innocent",
     "entity.immortalpath.soul_shade": "Soul Shade",
     "entity.immortalpath.heart_demon": "Heart Demon",
     "hud.immortalpath.souls": "Souls %s/20  Heart demon %s/100",
@@ -566,8 +578,7 @@ png(A / "textures/item/manual_void_eclipse.png",
     book((30, 16, 52), [(5, 6), (6, 5), (7, 6), (7, 8), (6, 9), (5, 8), (6, 7)]))
 put(A / "models/item/manual_void_eclipse.json",
     {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/manual_void_eclipse"}})
-recipe("manual_void_eclipse", ["minecraft:book", f"{ID}:beast_core", "minecraft:ender_pearl", "minecraft:nether_star"],
-       "manual_void_eclipse")
+# no recipe: only Suruhtra leaves it
 
 icon = Image.new("RGBA", (18, 18))
 pen = ImageDraw.Draw(icon)

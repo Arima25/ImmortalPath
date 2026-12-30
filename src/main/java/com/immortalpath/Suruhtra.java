@@ -843,6 +843,8 @@ public class Suruhtra extends Monster {
         drop(level, new ItemStack(STELE.get()));
         drop(level, new ItemStack(MAGMA_CORE.get()));
         if (random.nextFloat() < 0.005f) drop(level, new ItemStack(Arsenal.MOLTEN_GREATSWORD.get()));
+        // the only way to the Void-Severing Eclipse
+        if (random.nextFloat() < 0.1f) drop(level, new ItemStack(SectContent.manual(Skills.Skill.VOID_ECLIPSE)));
     }
 
     private void drop(ServerLevel level, ItemStack stack) {

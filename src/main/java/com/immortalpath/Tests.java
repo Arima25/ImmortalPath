@@ -1711,6 +1711,38 @@ public class Tests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void onlyAGrownInnocentLeavesASoul(GameTestHelper helper) {
+        Player p = player(helper);
+        var grown = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        var child = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.VILLAGER, new BlockPos(4, 2, 4));
+        child.setBaby(true);
+        var husk = husk(helper, 6);
+        for (var victim : java.util.List.of(grown, child, husk)) {
+            victim.hurt(victim.damageSources().playerAttack(p), 1000);
+        }
+        var souls = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(4, 2, 4))).inflate(5),
+                e -> e.getItem().is(SoulBanner.SOUL.get()));
+        helper.assertTrue(souls.size() == 1, "one soul, from the grown villager, found " + souls.size());
+        helper.assertTrue(souls.get(0).distanceTo(grown) < 2, "where the villager fell");
+        souls.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    /** The Eclipse is won from Suruhtra, never made. */
+    @GameTest(template = "empty")
+    public static void theEclipseCannotBeCrafted(GameTestHelper helper) {
+        var manual = SectContent.manual(Skills.Skill.VOID_ECLIPSE);
+        helper.assertTrue(manual != Items.AIR, "the manual exists");
+        for (var holder : helper.getLevel().getRecipeManager().getAllRecipesFor(
+                net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            helper.assertFalse(holder.value().getResultItem(helper.getLevel().registryAccess()).is(manual),
+                    holder.id() + " makes it");
+        }
+        helper.succeed();
+    }
+
     /** So that another mod's ingot or stick works as well as the vanilla one. */
     @GameTest(template = "empty")
     public static void recipesUseSharedTags(GameTestHelper helper) {
