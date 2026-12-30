@@ -5,6 +5,19 @@ Read this with `CLAUDE.md` (the rules) before working. This file records what ex
 
 ## Where things stand (2026-12-30)
 
+**The mortal story arc and environmental lore are built** (2026-12-30), 119 game tests passing. See "Story and lore".
+
+**The mortal loop, the tribulation, and the four path systems are built** (2026-12-30). The mod builds and all 112 game
+tests pass. Looked at in a real client with a temporary harness (since deleted): herbs, the furnace, spirit stone ore,
+talisman and disk icons, array beams and the illusion mist, the sense pulse and its outlines, intent lines, the own
+swing ribbon (faint), the tribulation sky, warning circles and lightning, the mirror, the Dao screen, and the Character
+and Standing screens. Nothing has been played by hand. See the two sections under "Systems".
+
+**Sects, wanderers and karma are built** (2026-12-30). The mod built and all 98 game tests passed then. Seen in a real
+client with a temporary harness (since deleted): the four wanderers, the rogue's trade window, the new items, primer
+pages 19-21, the heart demon mirror standing and rising, and the Standing and character screens at 320x240. Nothing
+here has been played by hand; see "Known issues and unchecked".
+
 **Suruhtra, the gate's guard, is built.** The mod builds, all 77 game tests pass, and his model, bars, attack
 effects, ash sky, stagger, death, greatsword art and items were looked at in a real client with a temporary harness
 (since deleted). The harness held the camera off as a spectator, so the fight has not been played by hand.
@@ -46,6 +59,14 @@ corners in `SectCourt.layout` must match the scripts'. Design: `docs/superpowers
 - **Not checked:** natural generation in mountain terrain (rarity, how the stairs meet slopes), sounds by ear, a
   hand-played fight in either arena, multiplayer, Epic Fight. Disciples chase uninvited players into the arena and
   join the fight.
+
+**Natural generation** (checked in a normal world on 2026-12-30): the three great courts are structures
+(`/locate structure immortalpath:thunder_court`, `loom_court`, `ghost_court`). Thunder Court was 3000-5800 blocks out,
+because only mountain peaks allowed it; it now also takes snowy and badlands country at spacing 32, about 1400-2200
+blocks out. Its `/locate` can take 15 seconds. Every other sect has a small walled court as a biome feature
+(`<sect>_compound`, rarity in `gen_foes.py`): Cerulean Loom, Gilded Thunder, Hollow Lantern, Ghost Valley, and now
+Cinder Gate (plains and savanna), Frost Lotus (snowy) and Iron Mountain (hills and badlands). Features cannot be
+located with a command. Only newly explored chunks get any of these.
 
 **Beginner's guide** (`Guide`, pages in `gen_guide.py`): the Wanderer's Primer is given once to each player on first
 join (existing worlds too, on their next login) and can be rebound from a book and a wooden rod. It opens with its own
@@ -94,7 +115,7 @@ Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server
 | File | What it does |
 | --- | --- |
 | `Skills`, `Loadout`, `CharacterScreen` | The arts, what is equipped on which key, and the sheet (I key). |
-| `Guard` (+Client) | Roll (X) and parry (tap right-click with a weapon). Unparryable blows go through `Guard.unblockable`. |
+| `Guard` (+Client) | Roll (X) and parry (the mod's own key, right mouse by default; tap with a weapon). Unparryable blows go through `Guard.unblockable`. |
 | `VoidStep` (+Client) | Qinggong dash with charges, predicted on the client. |
 | `VoidEclipse` (+Client) | The signature art. Destroys terrain on purpose, with protections. |
 | `Arsenal` | Weapons (with the dual-form `SpiritPipa`), afflictions, throwing weapons. |
@@ -130,6 +151,100 @@ Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server
 tags through its `SHARED` table; a recipe written with `put()` directly must name the tag itself. The game test
 `recipesUseSharedTags` catches exact items. Not yet tried with another mod's materials installed.
 
+### Sects, wanderers and karma (2026-12-30)
+Design: `docs/superpowers/specs/2026-12-30-sects-wanderers-karma-design.md`.
+| File | What it does |
+| --- | --- |
+| `Social` | The saved state (`Cultivation.social`): karma, sect, reputation, rumors, errand, bounty, pending realm. |
+| `SectReputation` | Pledging with a Sect Token, ranks, rivals, betrayal, compound households, rest and rank perks. |
+| `Folk` | Compound elders and the three wanderers; trade in spirit stones through the vanilla trade window. |
+| `Wanderers` | Encounters, errands, rumors, the court search, Wayfinder Talisman, bandage and pills. |
+| `Karma` | What moves karma, what each path changes, righteous hunts and their drops. |
+| `HeartDemon` | The mirror that holds a breakthrough, and the Clear-Heart Pill. Moves: `heart_mirror` in `Moves`. |
+| `StandingScreen` | The page off the character screen. No new HUD. |
+| `FactionTests`, `gen_factions.py` | Game tests; items, recipes, skins, spirit stone drops and English text. |
+
+- **Spirit stones** are the money for herbs and cultivation goods (owner's decision).
+- **Your own sect's master can still be challenged** (owner's decision). Gate challengers are tagged `ip_duel` and cost
+  no reputation or karma.
+- Compound courts stood empty, so a household (an elder and three disciples) is now called out when a player is near.
+- Joining takes a Sect Token, bought from an elder with spirit stones or herbs. The spec's 15-second survival trial
+  was not built.
+- Ranks: Enemy below -200, Outer from 100, Inner 350, Core 700. Betrayal sets -300 and a 6000-tick bounty.
+- Karma is -1000 to 1000; 250 either way is a path. It is lost on regression, as are pledge and reputation.
+- The heart demon rises at 50 on the banner's meter (70 if righteous) on any mortal breakthrough; never in peaceful.
+- Rumors try one court placement candidate a tick, so a search never freezes the server.
+
+### Mortal loop, tribulation and heart demon mirror (2026-12-30)
+
+| File | What it does |
+| --- | --- |
+| `MortalWares` | Four herbs, their pills and buffs, beast marrow, spirit ink, whetstone and oil, two plain talismans. |
+| `PillFurnace` | Brazier that refines any alchemy recipe in 160 ticks: a quarter more alchemy XP, chance of a pure grade. |
+| `ElementalRite` | Crouch still by the elements for 5 s; three of five are needed before the Five Energies seal works. |
+| `RematchTokens` | Thunder and Bone challenge tokens call a slain court master back (the Loom's already existed). |
+| `Tribulation` (+Client) | Four waves in a Bagua ring between Ultimate Pinnacle and Qi Condensation. |
+| `HeartDemon`, `HeartDemonEntity` (+Client) | The mirror: copies of the player's gear, moves from their learned arts. |
+| `TrialTests`, `gen_trials.py` | Tests; assets, recipes, herb patches and text. |
+
+- **Qi Condensation now comes only through the tribulation.** Meditation at the Pinnacle bottleneck and the Ascension
+  Gate both start it; neither grants the realm directly. It needs open sky. Failing costs nothing but the attempt
+  (a stele is spent only on success).
+- Leaving the ring stops the count and draws extra bolts. Wave 3 is the mirror. Meeting the last bolt with a roll,
+  step or parry gives Dao Heart Tempered. Heaven's damage ignores armour; a Lightning Ward talisman takes 25% off.
+- **The mirror breaks blocks and starts fire** (owner's request), at most 80 blocks, with the Eclipse's protections.
+  Gamerule `immortalpathMirrorGriefing`, on by default. Its copied gear never drops.
+- Herbs grow in wild patches. Beast marrow also drops from cinder boars, mire widows and crag apes.
+
+### Intent, foundation, sense, Dao path, talismans and arrays (2026-12-30)
+
+| File | What it does |
+| --- | --- |
+| `Intent` (+Client) | From Three Flowers: lines showing where a blow is going (white thin = parry, red thick = dodge), blue trail on your own swings. Toggle on the Standing screen. |
+| `Foundation` | Low/Mid/High/Peak (+0/10/22/35% qi, regen, Eclipse reach and damage), locked on entering Qi Condensation. |
+| `SpiritualSense` (+Client) | Key Y. 24 blocks at Five Energies, 48 at Qi Condensation; 6 qi, 8 s cooldown. Also registers spirit stone ore. |
+| `DaoPath`, `DaoPathScreen` | Heaven, Earth or Heart, one per life, chosen on three cards. |
+| `Talismans` | Five talismans in three grades, paper and brush; strength grows with Inscription level. |
+| `Formations` (+Client) | 3-5 flags within 18 blocks and a disk: Spirit-Gathering, Suppressing, Killing or Illusion. Fed with spirit stones. |
+| `PathTests`, `gen_path.py` | Tests; assets, recipes, ore worldgen, text and primer pages 25-27. |
+
+- Foundation points: one per weapon class at mastery 5, two each for alchemy 5 and all five rites, one per court
+  master defeated, one for a tribulation passed with no earlier failure, one for a tempered Dao Heart. Grades at 3/6/9.
+  The saved state is `Social.way`.
+- Heaven: arrays and talismans 30% stronger, wider sense, -10% melee. Earth: knockback resistance, +4 health, stronger
+  Eclipse shockwave, Void-Step recharges 10% slower. Heart: +15% weapon art damage, faster tempo, wider parry, more
+  heart demon tension. The spec's Earth posture bonus became knockback resistance only, since players have no posture.
+- Concealment is full invisibility (not semi-transparent); bosses see through it. The substitute's decoy is particles.
+- Spirit stone ore is a second source of the currency (two veins of 3 per chunk, Y -48 to 24, iron pickaxe); the
+  owner chose to keep it.
+- **Hunting Star** (`HuntingStar` / `HuntingStarClient`, owner's request): the art waits 30 s for the next shot from a
+  bow, which does 3x damage with knockback, with a star burst at release, a light trail and a burst where it lands.
+  It used to look like nothing happened (5 s window, a few sparks).
+- Arrays: two per player, counted among loaded chunks only. Offensive ones are refused in a court arena while its
+  master is at peace. Breaking any flag shatters the array. The older three-plate `Seals` are kept as cheap arrays.
+- `META-INF/accesstransformer.cfg` opens `Entity.setSharedFlag` for the sense outlines.
+
+### Story and lore (2026-12-30)
+Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-design.md`.
+
+| File | What it does |
+| --- | --- |
+| `StoryArc` | Chapters 0-5 (checked once a second), the Chronicle entries, reading, covenant fragment drops. |
+| `LoreSites` (+ `LoreClient`) | Lore stele, five small places, court tablets, the parchment screen and the Chronicle screen. |
+| `PastLifeEcho` | The stele left beside each grave, and great foes' deja-vu lines. |
+| `StoryTests`, `gen_story.py` | Tests; assets, worldgen, chest loot and English text (Chinese in `gen_zh.py`). |
+
+- State is `Cultivation.story`. Chapter and foes met in this life reset on regression; read entries, foes remembered
+  and foes that have killed the soul are kept. `StoryArc.Entry` is saved as bits: append only, 32 at most (19 used).
+- **Chapter 5 is passing through the Ascension Gate as a Qi Condensation cultivator.** The isle itself is reached
+  earlier, at Pinnacle, by talisman.
+- A tablet teaches (15 training, 1 insight at a bottleneck) once per entry for good, so regression cannot farm it.
+- Court tablets are placed when a court first posts its guards, and in newly generated small Loom, Thunder and Ghost
+  courts. Sites appear only in newly explored chunks.
+- Choices not in the owner's spec: Kang's echo line, a wanderer's camp site (for "wanderer campfires"), and the text
+  combining the Heaven-Severing War with something left below the mortal world, which is never named.
+- Not built: lore lines in wanderers' own dialogue.
+
 ## Decisions
 
 ### Direction
@@ -159,6 +274,8 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
 - A new Ghost Valley Gate sect; no existing master is replaced. Three bars, the third hidden behind a fake death.
 - **Summons:** any hostile mob from any installed mod, with its own weapon, never herself. Ten per wave, at least
   one elite (max health 80 or more, or a boss tag). Summons drop nothing, to stop farming.
+- **She calls them once per fight** (owner's decision, 2026-12-30), in the first life. The third life does not call
+  again unless the first never did. A reload keeps this; a reset fight allows it again.
 - **Blacklist:** `config/immortalpath/ghost_valley_summon_blacklist.json`. Defaults: Ender Dragon, oversized,
   flying or aquatic mobs, and this mod's other sect masters. Block breaking by summons is allowed (Wither included).
 - **Ambush:** takes 25% of max health but never kills, then takes the main-hand item.
@@ -167,6 +284,9 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
 - The camera is held for a moment during the ambush (asked for in the spec, an exception to the usual rule).
 - **Drops:** Ghost Valley Pipa / Crimson Spirit Sword 0.5%; White Bone Comprehension Seal 25% (no rate was given).
 - The pipa-sword changes form with **sneak + right-click**, because plain right-click is the parry.
+- **Parry is the mod's own (2026-12-30):** `GuardClient` reads the raw mouse/key press and sends `Guard.Parry`, so it
+  does not depend on the use action or on Epic Fight's guard. A press flashes sparks in front of the player. Seen
+  blocking a hit in a real client with Epic Fight's combat stance on, iron sword. Window is 10 ticks, half a second (owner, 2026-12-30), and a new press is taken every 16.
 - From her second life she cannot be set alight.
 - Arena fire is visual only; no fire blocks. Boss lines go to chat, since long action-bar lines were cut off.
 
@@ -186,7 +306,61 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
 - The magma wall is a virtual barrier; no blocks are placed or broken. Heat haze is rising embers, not screen
   distortion. His lines go to chat. He has his own model, so no Epic Fight setup.
 
+### Growth (owner's request, 2026-12-30)
+
+- Weapon mastery: +5% damage with that weapon per level, up to +50%. Shown in the level-up line and on the character
+  screen.
+- Each realm (`RealmTier`), Mortal to Qi Condensation: added health 0/4/10/16/24, attack 0/1/2.5/4/6, share of each
+  blow turned aside 0/8/16/24/32%. **The block answers creatures only, is whole against an enemy of the same realm or
+  lower, and halves for each realm the enemy stands above** (`Progression.guard`; mobs outside `Threat` count as
+  mortal). It skips damage that bypasses resistance and the Tiger's finger. Fights have not been rebalanced for this.
+- **Mastery milestones** (`Mastery`): 3, attack speed +10% (arrows 10% faster); 7, every third hit within 3 s of the
+  last does +50%; 10, coloured motes by the weapon.
+- **Talents** (`Talents` / `TalentScreen`, button on the character screen): one of three for each realm past Mortal,
+  two bits a row in `Cultivation.talents`; kept through ordinary death by the attachment, lost on regression. Entries
+  are saved by their place in the row, so add new rows at the end and do not reorder. Second Wind's cooldown is not
+  saved.
+- Effects (`ProgressionClient`): a rising wisp and chime each tenth of the comprehension gauge (each 100 training past
+  the mortal realms); a seal in the art's colour for weapon or alchemy level-ups; a 4.5 s breakthrough scene with a
+  sign per realm, a short levitation then slow fall, sky tint (off with "hide lightning flashes") and camera roll
+  (scaled by screen effects). A breakthrough also heals to full.
+- Seen in a real client in first and third person. Not seen: multiplayer, the alchemy seal, a breakthrough indoors.
+
+### Soul Banner and Eclipse (owner's request, 2026-12-30)
+
+- The Soul Banner's recipe needs a Soul of the Innocent. A player's kill of a grown entity in the
+  `immortalpath:innocents` tag (villagers, wandering traders, the seven sect disciples) always drops one.
+- The Void-Severing Eclipse manual has no recipe. Suruhtra drops it one kill in ten, and that is the only source.
+  The drop chance has no game test.
+
+### Achievements (owner's request, 2026-12-30)
+
+- Progress is shown in the vanilla advancement screen, not in the Primer (the owner had a longer guide reverted).
+- 18 advancements written by `gen_assets.py`, each with an `impossible` criterion; `Achievements` grants them from the
+  `Cultivation` state once a second. A new one needs a line in the script, its Chinese strings and a check in
+  `Achievements.update`.
+- They are never revoked.
+- Tab seen in an English client. Not seen: Chinese, the toasts, multiplayer.
+
 ## Known issues and unchecked
+
+- Story and lore, unchecked: natural generation in a normal world (rarity, fit on slopes), tablets in a real great
+  court, a boss speaking its echo in a fight, arrival at the gate, multiplayer. Seen in a client on a flat world:
+  the five places, parchment screens, Chronicle (English and Chinese) and the character screen at 320x240.
+
+- **A class with `@SubscribeEvent` must be registered in `ImmortalPath`.** `Tribulation` and `MortalWares` were not,
+  so in game the tribulation never struck and weapon oils and bone refining did nothing, while tests that called the
+  methods directly passed. Fixed; test new handlers through the event bus.
+- In game tests an incoming-damage event on the mock player arrived already canceled, apparently from outside this mod
+  (Epic Fight suspected, not confirmed). Use a mob as the target.
+- Heart's +15% does not reach arts that land later, unless the art adds it itself as `HuntingStar` does.
+- Hunting Star, seen in a client with a vanilla bow and Epic Fight loaded; not tried with a crossbow, modded bows or
+  in multiplayer. A missed shot spends it.
+- Mortal loop and path systems, unchecked: multiplayer, Epic Fight, hands-on combat and balance, ore and herb worldgen
+  in a normal world, the Chinese text in a client.
+- Anything that answers a blow by striking back must not answer its own answer: Kang's guard and the Inner Thunder
+  Palace once looped until the server crashed. He now drops the guard before countering, and a Palace spark is never
+  answered with a spark. A test player left in the world makes other tests' mobs despawn.
 - Suruhtra: not checked by hand-played fight, multiplayer, Epic Fight, sound by ear, third person, or how a body
   this wide paths round the avenue pillars and up the stair.
 
@@ -208,6 +382,11 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
 - On 2026-12-29 another session was adding a Thunder Court (`ThunderCourt`, `ThunderCourtClient`,
   `gen_thunder_court.py`) in this same folder at the same time. It is not described here yet. Two sessions writing
   one folder can overwrite each other: run one at a time, or give each its own copy.
+- Sects, wanderers and karma, not seen in a client: a compound's household in a real court, natural wanderer
+  encounters, the court search and Wayfinder flight in a world with structures, elder trades, errands, righteous hunts,
+  a whole heart demon fight, the Chinese text. No game test covers errands, compound households, hunts, pledging by
+  token at a gate or elder, or the search itself. Multiplayer, Epic Fight combat and balance (prices, karma amounts,
+  hunt timing) are untried.
 - Never checked with real players: multiplayer, Epic Fight combat with the newer bosses, third person, sound, and
   hand-played balance.
 - The Azure Tiger's push strength was lowered from 2.4 to 1.6 and not measured again.
