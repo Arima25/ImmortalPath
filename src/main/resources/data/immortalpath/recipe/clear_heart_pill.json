@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:dew_grass"
+    },
+    {
+      "item": "immortalpath:dew_grass"
+    },
+    {
+      "item": "immortalpath:venom_lily"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:clear_heart_pill",
+    "count": 1
+  }
+}

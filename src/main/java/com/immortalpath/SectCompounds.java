@@ -117,6 +117,14 @@ public class SectCompounds {
         }
     }
 
+    /** Whether this gate stands in a court, and was not merely set down by a player. */
+    static boolean isCompound(net.minecraft.world.level.Level level, BlockPos gate) {
+        for (int[] at : new int[][]{{-3, 4, REACH}, {3, 4, REACH}, {-REACH, 4, REACH}, {REACH, 4, -REACH}}) {
+            if (level.getBlockState(gate.offset(at[0], at[1], at[2])).isAir()) return false;
+        }
+        return true;
+    }
+
     /** Raises a sect's court with its gate at the given spot. False if there is no such sect. */
     public static boolean build(WorldGenLevel level, BlockPos at, String sect) {
         for (var court : FEATURES.getEntries()) {

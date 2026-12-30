@@ -159,8 +159,9 @@ public class Progression {
     /** Meditation alone only opens Three Flowers; the higher mortal realms need a gatekeeper's writing. */
     public static boolean meditate(Player player) {
         Cultivation c = Cultivation.of(player);
-        if (c.realm() != RealmTier.MORTAL || !ready(c)) return false;
+        if (c.realm() != RealmTier.MORTAL || !ready(c) || HeartDemon.intercept(player, RealmTier.THREE_FLOWERS)) return false;
         breakthrough(player, RealmTier.THREE_FLOWERS);
+        Karma.shift(player, 25);
         return true;
     }
 
@@ -232,6 +233,8 @@ public class Progression {
 
         public boolean apply(Player player) {
             Cultivation c = Cultivation.of(player);
+            // a breakthrough already held by the heart demon: raise it again, keep the seal
+            if (c.social.pendingRealm != 0 && HeartDemon.intercept(player, RealmTier.of(c.social.pendingRealm))) return false;
             RealmTier next = RealmTier.of(c.realm().ordinal() + 1);
             String problem = c.awakened || next.ordinal() > highest.ordinal() ? "seal_too_weak"
                     : !bottlenecked(c) ? "seal_no_bottleneck" : !ready(c) ? "seal_no_insight" : null;
@@ -243,7 +246,9 @@ public class Progression {
                 refuseUnworthy(player, c);
                 return false;
             }
+            if (HeartDemon.intercept(player, next)) return true; // spent: the shadow must fall first
             breakthrough(player, next);
+            Karma.shift(player, 25);
             return true;
         }
 

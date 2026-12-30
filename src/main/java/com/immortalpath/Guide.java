@@ -28,7 +28,7 @@ import java.util.List;
  */
 public class Guide {
     /** How many pages gen_guide.py writes. */
-    public static final int PAGES = 18;
+    public static final int PAGES = 21;
     private static final String GIVEN = "immortalpath_guide";
 
     public static final DeferredItem<BookItem> BOOK = SectContent.ITEMS.register("beginner_guide", BookItem::new);

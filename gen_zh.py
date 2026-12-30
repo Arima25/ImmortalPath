@@ -293,7 +293,44 @@ ZH.update({f"guide.{M}.page_{i}": page for i, page in enumerate([
     "§l浮岛之上§r\n\n此地巨兽横行。\n\n登仙符随时可带你返回。\n\n天门前守着火焰巨人苏鲁特拉。他与你交战时，门不会开。",
     "§l登仙门§r\n\n须身在绝顶境、感悟与战悟皆满，再触碰天门。\n\n从苏鲁特拉处夺得的石碑，可补感悟或战悟之缺。",
     "§l门后§r\n\n过门即是练气期，武道至此而终，仙道由此而始。\n\n一路珍重。",
+    "§l宗门归属§r\n\n手持宗门令牌触碰山门或宗门长老，即可拜入。\n\n潜行触碰长老可领差事。\n\n长老以灵石交易。",
+    "§l传闻§r\n\n野外有游人往来。以回春丹或解毒丹救治伤者。\n\n他们与传闻卷轴会透露大宗门所在。",
+    "§l业力§r\n\n所作所为，定你正邪。\n\n心境不宁者破境时，心魔化影拦路。斩之，或服清心丹。",
 ], start=1)})
+
+# sects, wanderers and karma
+ZH.update({f"item.{M}.{k}": v for k, v in {
+    "spirit_stone": "灵石", "sect_token": "宗门令牌", "bandage": "绷带", "stamina_pill": "养力丹",
+    "blood_frenzy_pill": "燃血丹", "clear_heart_pill": "清心丹", "rumor_scroll": "传闻卷轴",
+    "wayfinder_talisman": "寻宗符"}.items()})
+ZH.update(keys("entity", {
+    "folk": "游人", "folk_elder": "%s长老", "folk_injured": "负伤的%s弟子", "folk_rogue": "行脚散修",
+    "folk_scout": "魔道探子", "heart_mirror": "心魔镜影", "enforcement_elder": "执法长老"}))
+ZH.update(keys("sect", {"cinder": "烬门", "frost": "霜莲", "iron": "铁岳", "loom": "青霄织阁", "thunder": "金雷宫",
+                        "lantern": "幽灯", "ghost": "鬼谷"}))
+ZH.update(keys("sect_rank", {"enemy": "仇敌", "outsider": "外人", "outer": "外门弟子", "inner": "内门弟子",
+                             "core": "核心弟子"}))
+ZH.update(keys("rumor", {"thunder": "有金殿立于峰巅引雷，在%1$s，%2$s。", "loom": "高地古林中垂着青色丝幔，在%1$s，%2$s。",
+                         "ghost": "幽暗之地裂开一处白骨深谷，在%1$s，%2$s。"}))
+ZH.update(keys("bearing", {"north": "北方", "northeast": "东北方", "east": "东方", "southeast": "东南方",
+                           "south": "南方", "southwest": "西南方", "west": "西方", "northwest": "西北方"}))
+ZH.update(keys("band", {"near": "近在左近", "some_way": "有些路程", "far": "路途遥远", "very_far": "远在天边"}))
+ZH.update(keys("errand", {"herbs": "差事：采凝露灵草（%s/%s）", "bandits": "差事：剿除匪徒（%s/%s）",
+                          "beast": "差事：猎杀灵兽（%s/%s）"}))
+ZH.update(keys("msg", {
+    "path_righteous": "正道", "path_demonic": "魔道", "path_unaligned": "中立",
+    "standing": "%s如今视你为：%s", "already_pledged": "你已是%s弟子。", "pledged_elsewhere": "须先脱离本门，方可拜入%s。",
+    "sect_refuses": "%s不肯收你。", "pledged": "你拜入%s门下。", "betrayed": "你叛出%s。其弟子将追杀你一段时日。",
+    "renounce_warning": "再问一次即叛出%s，此事将记为背叛。", "rested": "门中清静，让你恢复元气。",
+    "hunted": "正道弟子寻上门来。", "needs_medicine": "需要回春丹或解毒丹。", "tended": "气息渐稳。此恩必记。",
+    "errand_done": "差事完成。", "errand_ready": "差事已办妥，回报长老。", "no_rumor": "一时想不起什么新消息。",
+    "reading": "你细细研读卷轴……", "no_way": "符纸微动，但你尚未听闻任何宗门所在。", "elder_refuses": "长老背过身去。",
+    "scout_refuses": "探子啐了一口：“正道走狗。”", "clear_heart": "心如止水。",
+    "mirror_rises": "你的影子拦住去路。斩之方可破境。", "mirror_slain": "影子碎散，再无阻碍。"}))
+ZH.update(keys("screen", {
+    "standing": "声望", "standing_title": "你的声望", "karma": "道途：%s（%s）", "rogue": "散修，未投任何宗门",
+    "pledged": "师承%s：%s", "rep": "%s（%s）", "no_errand": "暂无差事。潜行触碰长老可领取。", "rumors": "传闻",
+    "no_rumors": "尚无传闻。救治伤者或购买传闻卷轴。"}))
 
 PAGE_WIDTH, PAGE_LINES = 114, 14
 

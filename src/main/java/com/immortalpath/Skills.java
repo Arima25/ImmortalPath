@@ -479,6 +479,8 @@ public class Skills {
                 && player.walkDist - player.walkDistO < 0.01f;
         int regen = c.realm().regen;
         if (Talents.has(c, Talents.Talent.DEEP_BREATH)) regen = regen * 3 / 2;
+        regen += SectReputation.regenBonus(player, c);
+        SectReputation.rest(player, meditating);
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));
         // stillness at a full bottleneck is one way through it
         if (meditating && c.realm() == RealmTier.MORTAL && Progression.ready(c)) {
@@ -505,7 +507,8 @@ public class Skills {
         }
         if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide) return;
         Cultivation.addTraining(player, Math.max(1, (int) event.getEntity().getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) / 4));
-        if (event.getEntity() instanceof SectContent.SectFighter fighter && fighter.isMaster()) {
+        if (event.getEntity() instanceof SectContent.SectFighter fighter && fighter.isMaster()
+                && !fighter.getTags().contains(Karma.HUNTER)) {
             Cultivation.of(player).sectWins++;
             player.displayClientMessage(Component.translatable("msg.immortalpath.sect_defeated_" + fighter.sect()), false);
         }

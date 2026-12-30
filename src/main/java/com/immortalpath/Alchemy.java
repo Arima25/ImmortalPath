@@ -20,6 +20,7 @@ public class Alchemy {
         if (made.is(Wild.VENOM_PASTE.get())) return 4;
         if (made.is(Wild.ANTIDOTE_PILL.get())) return 7;
         if (made.is(Wild.MARROW_PILL.get())) return 12;
+        if (made.is(HeartDemon.CLEAR_HEART_PILL.get())) return 8;
         return 0;
     }
 

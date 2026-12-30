@@ -34,6 +34,8 @@ public class Threat {
 
     static {
         common(RealmTier.MORTAL, "cutthroat", "bandit_archer", "cinder_boar", "mire_widow", "gale_wolf");
+        // the shadow is measured from its owner when it rises, so no realm stands between them
+        TABLE.put("heart_mirror", new Entry(RealmTier.MORTAL, Rank.MINI_BOSS, 1, 1));
         common(RealmTier.THREE_FLOWERS, "bandit_brute", "sect_disciple", "stone_tortoise", "venom_adept", "corpse_puppet");
         common(RealmTier.FIVE_ENERGIES, "frost_disciple", "iron_disciple", "thunder_hawk", "blood_cultivator", "crag_ape");
         TABLE.put("bandit_chieftain", new Entry(RealmTier.THREE_FLOWERS, Rank.MINI_BOSS, 2, 1.5));

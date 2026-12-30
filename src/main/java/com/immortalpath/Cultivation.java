@@ -58,6 +58,8 @@ public class Cultivation {
     public java.util.Optional<net.minecraft.core.GlobalPos> returnPos = java.util.Optional.empty();
     /** Gathered souls and the heart demon they feed. Lost on regression. */
     public Banner banner = new Banner();
+    /** Karma, sect, rumors and errand. Lost on regression. */
+    public Social social = new Social();
 
     public static class Banner {
         public int souls;
@@ -148,8 +150,10 @@ public class Cultivation {
             Codec.INT.optionalFieldOf("alchemy_xp", 0).forGetter(c -> c.alchemyXp),
             Codec.INT.optionalFieldOf("weapon_trials", 0).forGetter(c -> c.trials),
             Codec.INT.optionalFieldOf("masters", 0).forGetter(c -> c.masters),
-            Codec.INT.optionalFieldOf("talents", 0).forGetter(c -> c.talents)
-    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents) -> {
+            Codec.INT.optionalFieldOf("talents", 0).forGetter(c -> c.talents),
+            Social.CODEC.optionalFieldOf("social").forGetter(c -> java.util.Optional.of(c.social))
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social) -> {
+        social.ifPresent(s -> c.social = s);
         c.talents = talents;
         c.alchemyXp = alchemy;
         c.trials = trials;

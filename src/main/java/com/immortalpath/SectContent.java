@@ -124,7 +124,8 @@ public class SectContent {
             if (isMaster() && source.getEntity() instanceof SoulBanner.Shade) return false;
             if (isMaster() && source.getEntity() instanceof Player player && !level().isClientSide
                     && !level().getEntitiesOfClass(SectFighter.class, getBoundingBox().inflate(24),
-                            f -> f.isAlive() && !f.isMaster() && !f.getTags().contains(GhostHorde.TAG)).isEmpty()) {
+                            f -> f.isAlive() && !f.isMaster() && !f.getTags().contains(GhostHorde.TAG)
+                                    && !SectReputation.resident(f) && !f.getTags().contains(Karma.HUNTER)).isEmpty()) {
                 player.displayClientMessage(Component.translatable("msg.immortalpath.disciples_first"), true);
                 return false;
             }
@@ -156,6 +157,25 @@ public class SectContent {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
+        public String sect() {
+            return sect;
+        }
+
+        EntityType<SectFighter> disciple() {
+            return disciple.get();
+        }
+
+        @Override
+        protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+                BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            // a Sect Token at the gate pledges; anything else falls through to the challenge
+            if (!stack.is(SectReputation.SECT_TOKEN.get())) {
+                return super.useItemOn(stack, state, level, pos, player, hand, hit);
+            }
+            if (!level.isClientSide && SectReputation.pledge(player, sect)) stack.consume(1, player);
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         /** Challenges the Cinder Gate with its full line-up. */
         public static boolean challenge(ServerLevel level, BlockPos pos, Player player) {
             return SECT_GATE.get().open(level, pos, player, 3);
@@ -171,7 +191,8 @@ public class SectContent {
         public boolean open(ServerLevel level, BlockPos pos, Player player, int disciples) {
             boolean court = sect.equals("thunder") || sect.equals("loom") || sect.equals("ghost");
             if (court) disciples = Math.max(disciples, 2);
-            if (!level.getEntitiesOfClass(SectFighter.class, new net.minecraft.world.phys.AABB(pos).inflate(32), f -> f.isAlive()).isEmpty()) {
+            if (!level.getEntitiesOfClass(SectFighter.class, new net.minecraft.world.phys.AABB(pos).inflate(32),
+                    f -> f.isAlive() && !SectReputation.resident(f) && !f.getTags().contains(Karma.HUNTER)).isEmpty()) {
                 player.displayClientMessage(Component.translatable("msg.immortalpath.challenge_active"), true);
                 return false;
             }
@@ -196,6 +217,7 @@ public class SectContent {
             SectFighter fighter = type.spawn(level, pos, MobSpawnType.MOB_SUMMONED);
             if (fighter == null) return null;
             fighter.setPersistenceRequired();
+            fighter.addTag(SectReputation.DUEL); // sanctioned: costs no standing, even against your own sect
             if (fighter instanceof MortalSectNpc npc) npc.setGateRank(rank);
             if (fighter.isMaster()) {
                 fighter.setCustomName(Component.translatable("entity.immortalpath.master_name_" + sect));

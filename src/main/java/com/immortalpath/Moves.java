@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -108,6 +109,46 @@ public class Moves {
         return new Move(name, recover, from, to, List.of(beats));
     }
 
+    /**
+     * The heart mirror's moves for one cultivator: its own strings, then an echo of each art they know and of the
+     * weapon they hold, with the Void-Severing Eclipse as its ultimate if they have it.
+     */
+    static Set mirrorSet(int learned, ItemStack held) {
+        Set base = SETS.get("heart_mirror");
+        List<Move> moves = new ArrayList<>(base.moves);
+        if (knows(learned, Skills.Skill.REED_STEP)) moves.add(move("echo_reed", 22, 3, 9, thrust(14, 7, 0.9f)));
+        if (knows(learned, Skills.Skill.QUARRY_PALM)) {
+            moves.add(move("echo_quarry", 24, 0, 4, cut(14, 4, 0.5, 1.2f).then(After.PUSH)));
+        }
+        if (knows(learned, Skills.Skill.QI_EDGE) || knows(learned, Skills.Skill.SEVERING_ARC)) {
+            moves.add(move("echo_arc", 26, 0, 8, cut(16, 9, 0.6, 1.1f)));
+        }
+        if (knows(learned, Skills.Skill.GALE_THRUST)) moves.add(move("echo_thrust", 26, 2, 10, thrust(14, 10, 1.2f)));
+        if (knows(learned, Skills.Skill.GALE_FAN) || knows(learned, Skills.Skill.TURNING_CANOPY)) {
+            moves.add(move("echo_fan", 26, 0, 5, sweep(16, 5, 1f).then(After.PUSH)));
+        }
+        if (knows(learned, Skills.Skill.HUNTING_STAR)) moves.add(move("echo_star", 30, 5, 14, line(18, 14, 1, 1.1f)));
+        if (knows(learned, Skills.Skill.THUNDER_PALM)) {
+            moves.add(move("echo_thunder", 30, 3, 12, line(20, 12, 1.5, 1.2f).then(After.BOLT)));
+        }
+        if (knows(learned, Skills.Skill.SEVEN_THUNDERS)) {
+            moves.add(move("echo_seven", 36, 0, 16, spot(20, 2, 5, 0.9f).then(After.BOLT)));
+        }
+        if (held.is(Arsenal.MOLTEN_GREATSWORD.get()) || held.is(Arsenal.THUNDER_GREATSWORD.get())) {
+            moves.add(move("echo_flame", 34, 0, 8, cut(18, 8, 0.5, 1.2f).then(After.BURN)));
+        }
+        if (held.is(Arsenal.SPIRIT_PIPA.get())) {
+            moves.add(move("echo_pipa", 26, 0, 9, cut(16, 9, 0.75, 0.9f).then(After.CHILL)));
+        }
+        Move ultimate = knows(learned, Skills.Skill.VOID_ECLIPSE)
+                ? move("echo_eclipse", 50, 0, 9, burst(50, 6, 1.8f)) : base.ultimate;
+        return new Set(List.copyOf(moves), base.unique, ultimate, base.poise);
+    }
+
+    private static boolean knows(int learned, Skills.Skill skill) {
+        return (learned & 1 << skill.ordinal()) != 0;
+    }
+
     /** What a fighter has to do to draw out a master's hidden move. */
     public enum Trigger { BEHIND, FAR, CLOSE, PARRIED, ROLLED, LOW }
 
@@ -147,6 +188,14 @@ public class Moves {
                     move("furnace_heaven", 50, 0, 20, burst(30, 4, 1.4f).then(After.BURN),
                             ring(16, 4, 8, 1.4f).then(After.BURN), ring(16, 8, 13, 1.4f).then(After.BURN),
                             burst(20, 5, 1.6f).then(After.THROW)), 3),
+            // the heart demon's shadow: your own cuts, and a step that lands behind you
+            "heart_mirror", new Set(List.of(
+                    move("mirror_cross", 22, 0, 4.5, cut(16, 4, 0.3, 0.8f), cut(9, 4, 0.3, 0.9f)),
+                    move("mirror_lunge", 28, 3, 10, thrust(18, 8, 1.1f)),
+                    move("shadow_step", 26, 4, 16, cut(16, 3.5, 0.3, 1f).blinks())),
+                    move("shadow_twin", 30, 0, 16, cut(16, 3.5, 0.3, 0.8f).blinks(), cut(10, 3.5, 0.3, 0.8f).blinks()),
+                    move("self_against_self", 50, 0, 20, cut(20, 4, 0.3, 0.8f).blinks(), cut(10, 4, 0.3, 0.8f).blinks(),
+                            burst(24, 4.5, 1.3f)), 2),
             // Matron Bai: distance, cold, and suddenly at your back
             "frost_elder", new Set(List.of(
                     move("fan_waves", 22, 0, 9, cut(16, 8, 0.75, 0.7f).then(After.CHILL), cut(10, 8, 0.75, 0.7f).then(After.CHILL),
@@ -261,7 +310,7 @@ public class Moves {
 
         private void prepare(LivingEntity foe) {
             Beat next = move.beats.get(beat);
-            time = next.windup;
+            time = quicken(next.windup);
             if (next.blink) {
                 Vec3 behind = foe.position().subtract(Vec3.directionFromRotation(0, foe.getYRot()).scale(2.2));
                 particles(ParticleTypes.LARGE_SMOKE, mob.position().add(0, 1, 0), 20, 0.4);
@@ -278,7 +327,12 @@ public class Moves {
                 }
             }
             sound(next.parry ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.BEACON_ACTIVATE, next.parry ? 0.6f : 1.6f);
-            cue(Choreo.GATHER, next, next.windup);
+            cue(Choreo.GATHER, next, time);
+        }
+
+        /** The heart mirror keeps a faster tempo than anything else. */
+        private int quicken(int ticks) {
+            return mob instanceof HeartDemonEntity ? Math.round(ticks * HeartDemonEntity.TEMPO) : ticks;
         }
 
         private void cue(byte phase, Beat now, int ticks) {
@@ -339,7 +393,8 @@ public class Moves {
             LivingEntity foe = mob.getTarget();
             List<LivingEntity> caught = new ArrayList<>(mob.level().getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(32), e -> e != mob && e.isAlive()
-                            && (e == foe || e instanceof Player p && !p.isCreative() && !p.isSpectator())));
+                            && (e == foe || !(mob instanceof HeartDemonEntity) && e instanceof Player p
+                            && !p.isCreative() && !p.isSpectator())));
             caught.removeIf(e -> !threatens(e) || now.jumpable && !e.onGround());
             float damage = (float) mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
                     * now.power;
@@ -349,6 +404,7 @@ public class Moves {
             if (mob.getType() == SectContent.MASTER.get() && now.after == After.BURN && now.shape == Shape.LINE) {
                 scorch(mob.position(), aim, Shape.LINE, now.size, 0.9, 120);
             }
+            if (mob instanceof HeartDemonEntity mirror) mirror.ruin(move.name, aim, now.size, spots);
             // a marked beat is over: the champion no longer counts as winding up, so its blow is let through
             time = -1;
             for (LivingEntity other : caught) {
@@ -374,7 +430,14 @@ public class Moves {
                     prepare(foe);
                     return;
                 }
-                rest = move.recover;
+                // a wounded shadow does not stop at your cuts: it steps straight behind you
+                if (foe != null && move.name.equals("mirror_cross") && wounded()) {
+                    move = set.moves.get(2);
+                    beat = 0;
+                    prepare(foe);
+                    return;
+                }
+                rest = quicken(move.recover);
                 move = null;
             } else if (foe != null) {
                 prepare(foe);
@@ -632,7 +695,8 @@ public class Moves {
     private static final Map<Mob, Champion> CHAMPIONS = new IdentityHashMap<>();
 
     static void adopt(Mob mob, Threat.Rank rank) {
-        Set set = SETS.get(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath());
+        Set set = mob instanceof HeartDemonEntity mirror && mirror.moveSet() != null ? mirror.moveSet()
+                : SETS.get(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath());
         if (set != null) CHAMPIONS.put(mob, new Champion(mob, set, rank == Threat.Rank.BOSS));
     }
 

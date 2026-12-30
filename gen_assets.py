@@ -963,6 +963,8 @@ import gen_foes
 gen_foes.build(A, D, ID, RES, put, png, recipe, lang, skin, noisy, fill, spawn)
 import gen_suruhtra
 gen_suruhtra.build(A, ID, put, png, recipe, lang)
+import gen_factions
+gen_factions.build(A, D, put, png, recipe, lang, skin, sprite)
 
 put(A / "lang/en_us.json", lang)
 print("assets written")

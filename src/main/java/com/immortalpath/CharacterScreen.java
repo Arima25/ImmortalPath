@@ -70,6 +70,9 @@ class CharacterScreen extends Screen {
         Component talents = Component.translatable("screen.immortalpath.talents");
         addRenderableWidget(Button.builder(Talents.waiting(data()) ? Component.literal("! ").append(talents) : talents,
                 button -> minecraft.setScreen(new TalentScreen(this))).bounds(left, top + HEIGHT - 16, column / 2 - 6, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.immortalpath.standing"),
+                button -> minecraft.setScreen(new StandingScreen(this)))
+                .bounds(left + column / 2 - 4, top + HEIGHT - 16, column / 2 - 4, 16).build());
         scrolled = Math.max(0, Math.min(scrolled, known - ROWS));
         for (Skills.Skill skill : shown(skills)) {
             if (!skill.passive()) {

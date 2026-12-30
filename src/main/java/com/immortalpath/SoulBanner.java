@@ -97,6 +97,7 @@ public class SoulBanner {
         if (c.banner.souls >= MAX_SOULS) return;
         c.banner.souls = Math.min(MAX_SOULS, c.banner.souls + 1 + (int) dead.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) / 40);
         feed(player, 2);
+        Karma.shift(player, -4);
         if (player.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SCULK_SOUL, dead.getX(), dead.getY() + 1, dead.getZ(), 8, 0.2, 0.3, 0.2, 0.03);
         }
@@ -106,6 +107,7 @@ public class SoulBanner {
     static void feed(Player player, int amount) {
         Cultivation c = Cultivation.of(player);
         int before = c.banner.demon;
+        if (Karma.demonic(c)) amount = amount * 3 / 2; // a dark heart feeds it faster
         c.banner.demon = Math.min(DEMON_LIMIT, before + amount);
         if (c.banner.demon >= DEMON_LIMIT) {
             manifest(player);
@@ -240,7 +242,10 @@ public class SoulBanner {
                 if (foe != null && foe.isAlive() && isFoe(master, foe) && foe.distanceToSqr(master) < 20 * 20) return foe;
             }
             return level().getEntitiesOfClass(LivingEntity.class, new AABB(master.blockPosition()).inflate(10),
-                            e -> e instanceof Enemy && e.isAlive() && isFoe(master, e)).stream()
+                            e -> e instanceof Enemy && e.isAlive() && isFoe(master, e)
+                                    // a court's household is no prey unless it is already an enemy
+                                    && !(e instanceof SectContent.SectFighter f && SectReputation.resident(f)
+                                            && !SectReputation.hostile(master, f.sect()))).stream()
                     .min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         }
 

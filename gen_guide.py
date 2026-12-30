@@ -26,6 +26,9 @@ LANG = {
     "guide.immortalpath.page_16": '§lOn the isle§r\n\nIt is a land of great beasts.\n\nThe talisman takes you home again at any time.\n\nBefore the gate waits Suruhtra, a giant of fire. The gate stays shut while he fights you.',
     "guide.immortalpath.page_17": "§lThe Ascension Gate§r\n\nTo pass, be at Pinnacle with a full gauge and full insight, then touch the gate.\n\nSuruhtra's stele, taken from him, forgives a missing gauge or insight.",
     "guide.immortalpath.page_18": '§lBeyond§r\n\nThrough the gate is Qi Condensation, where the wuxia road ends and the immortal one begins.\n\nTravel well.',
+    "guide.immortalpath.page_19": "§lSects§r\n\nUse a Sect Token on a mountain gate, or on a sect elder, to pledge.\n\nSneak and use an elder for an errand.\n\nElders trade for spirit stones.",
+    "guide.immortalpath.page_20": "§lRumors§r\n\nWanderers walk the wilds. Heal the injured with a Mending or Antidote Pill.\n\nThey, and Rumor Scrolls, tell where great courts lie.",
+    "guide.immortalpath.page_21": "§lKarma§r\n\nYour deeds mark you righteous or demonic.\n\nA troubled heart raises your own shadow at a breakthrough. Slay it, or take a Clear-Heart Pill.",
 }
 
 

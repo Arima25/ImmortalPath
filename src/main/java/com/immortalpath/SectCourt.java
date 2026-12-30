@@ -547,7 +547,10 @@ public class SectCourt {
             if (!here.isEmpty()) rumble(level, players);
             if (near == null || level.getDifficulty() == Difficulty.PEACEFUL) return;
             post(level, near);
-            if (within != null) seat(level, within);
+            if (within != null) {
+                seat(level, within);
+                Wanderers.visit(within, kind());
+            }
         }
 
         private void post(ServerLevel level, Player player) {

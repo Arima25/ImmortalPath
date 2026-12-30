@@ -84,6 +84,8 @@ public class Client {
             event.registerEntityRenderer(Foes.GHOST_DISCIPLE.get(), ctx -> new FighterRenderer<>(ctx, "ghost_disciple", 1f));
             event.registerEntityRenderer(Foes.GHOST_ELDER.get(), GhostDevilModel::new);
             event.registerEntityRenderer(Suruhtra.TYPE.get(), SuruhtraModel::new);
+            event.registerEntityRenderer(Wanderers.FOLK.get(), FolkRenderer::new);
+            event.registerEntityRenderer(HeartDemon.MIRROR.get(), HeartDemonClient.Renderer::new);
             event.registerEntityRenderer(Demons.POISONER.get(), ctx -> new FighterRenderer<>(ctx, "venom_adept", 1f));
             event.registerEntityRenderer(Demons.BLOOD.get(), ctx -> new FighterRenderer<>(ctx, "blood_cultivator", 1.05f));
             event.registerEntityRenderer(Demons.PUPPET.get(), ctx -> new FighterRenderer<>(ctx, "corpse_puppet", 1.1f));
@@ -245,6 +247,25 @@ public class Client {
     }
 
     /** Human enemies: a skin, a size, and whatever weapon is in hand. */
+    /** Wanderers and elders: one face a calling, and the injured stay down. */
+    private static class FolkRenderer extends FighterRenderer<Folk> {
+        FolkRenderer(EntityRendererProvider.Context context) {
+            super(context, "folk_elder", 1f);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Folk folk) {
+            return ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID,
+                    "textures/entity/folk_" + folk.role().name().toLowerCase(java.util.Locale.ROOT) + ".png");
+        }
+
+        @Override
+        protected void scale(Folk folk, PoseStack pose, float partialTick) {
+            super.scale(folk, pose, partialTick);
+            model.crouching = folk.role() == Folk.Role.INJURED;
+        }
+    }
+
     private static class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, HumanoidModel<T>> {
         private final ResourceLocation texture;
         private final float scale;

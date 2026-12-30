@@ -424,6 +424,7 @@ class ChoreoClient {
     private static int[] palette(int entity) {
         return switch (kind(entity)) {
             case "sect_master" -> new int[]{0xff6a14, 0xffd45a};
+            case "heart_mirror" -> new int[]{0x1a0c28, 0xb01838};
             case "frost_elder" -> new int[]{0x6fc8ff, 0xd8f4ff};
             case "iron_elder" -> new int[]{0xa8824e, 0xf0dcac};
             case "bandit_chieftain" -> new int[]{0x8a8f98, 0xc03030};
