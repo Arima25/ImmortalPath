@@ -74,6 +74,11 @@ public class ImmortalPath {
         Wanderers.register(modBus);
         NeoForge.EVENT_BUS.register(Wanderers.class);
         HeartDemon.register(modBus);
+        MortalWares.register(modBus);
+        NeoForge.EVENT_BUS.register(MortalWares.class);
+        NeoForge.EVENT_BUS.register(Tribulation.class);
+        PillFurnace.register(modBus);
+        RematchTokens.register();
         if (FMLEnvironment.dist.isClient()) Client.init(modBus);
     }
 }

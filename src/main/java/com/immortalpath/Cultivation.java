@@ -196,7 +196,8 @@ public class Cultivation {
 
     /** The qi pool; a mortal's is only stamina. */
     public float maxEnergy() {
-        return realm().maxQi;
+        // a Dao Heart tempered by the tribulation holds a little more
+        return realm().maxQi + social.temper * 20;
     }
 
     public boolean knows(Skills.Skill skill) {

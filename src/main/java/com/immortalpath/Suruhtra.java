@@ -242,9 +242,14 @@ public class Suruhtra extends Monster {
 
     /** A clean parry tells on him; three in a row put him on a knee. */
     public void parried() {
+        strain(34);
+    }
+
+    /** Posture damage, from a parry or a honed blade. */
+    public void strain(float amount) {
         if (attack == Attack.STAGGER || attack == Attack.TRANSITION) return;
         lastStrain = level().getGameTime();
-        posture += 34;
+        posture += amount;
         if (posture >= 100) {
             posture = 0;
             cancel();
@@ -263,6 +268,10 @@ public class Suruhtra extends Monster {
         }
         if (level() instanceof ServerLevel server) {
             say("defeat_final");
+            // whoever saw him fall may call the tribulation down by stillness alone, for the rest of this life
+            for (Player witness : server.players()) {
+                if (witness.distanceToSqr(this) < 64 * 64) Cultivation.of(witness).social.suruhtra = 1;
+            }
             cancel();
             bar.removeAllPlayers();
             if (post != null && server.dimension() == SkyIsle.LEVEL) {

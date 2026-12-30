@@ -123,6 +123,7 @@ public class Tests {
         c.insight = 0;
         helper.assertFalse(Progression.SCROLL.get().apply(p), "without insight the words mean nothing");
         c = atTheDoor(p, RealmTier.THREE_FLOWERS);
+        c.social.rites = 0b111;
         helper.assertFalse(Progression.meditate(p), "meditation no longer suffices");
         helper.assertTrue(Progression.SCROLL.get().apply(p), "the scroll opens the way");
         helper.assertTrue(c.realm() == RealmTier.FIVE_ENERGIES, "Five Energies");
@@ -162,7 +163,9 @@ public class Tests {
 
     @GameTest(template = "empty")
     public static void theSkyGateOpensOnlyAtThePinnacle(GameTestHelper helper) {
-        Player p = player(helper);
+        var p = serverPlayer(helper, false);
+        BlockPos at = helper.absolutePos(new BlockPos(4, 2, 4));
+        p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         atTheDoor(p, RealmTier.FIVE_ENERGIES);
         helper.assertFalse(Ascension.ascend(p), "not before the Pinnacle");
         Cultivation c = atTheDoor(p, RealmTier.PINNACLE);
@@ -170,9 +173,12 @@ public class Tests {
         helper.assertFalse(Ascension.ascend(p), "nor without insight");
         atTheDoor(p, RealmTier.PINNACLE);
         helper.assertTrue(Ascension.ascend(p), "the gate opens");
+        helper.assertFalse(c.awakened, "but heaven must be answered first");
+        TrialTests.weather(helper, p);
         helper.assertTrue(c.awakened && c.realm() == RealmTier.QI_CONDENSATION && c.root > 0, "Qi Condensation");
         helper.assertTrue(c.knows(Skills.Skill.QI_EDGE), "with Qi Edge");
 
+        p.getServer().getPlayerList().remove(p);
         helper.succeed();
     }
 

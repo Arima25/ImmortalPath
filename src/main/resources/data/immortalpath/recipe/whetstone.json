@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:flint"
+    },
+    {
+      "item": "minecraft:stone"
+    },
+    {
+      "item": "immortalpath:iron_root"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:whetstone",
+    "count": 2
+  }
+}

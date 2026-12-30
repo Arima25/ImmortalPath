@@ -168,7 +168,8 @@ public class HeartDemonEntity extends Monster {
         if (level().isClientSide) return;
         Player owner = owner().map(level()::getPlayerByUUID).orElse(null);
         if (owner == null || !owner.isAlive() || source.getEntity() != owner) return;
-        HeartDemon.overcome(owner);
+        if (Tribulation.undergoing(owner)) Tribulation.mirrorSlain(owner);
+        else HeartDemon.overcome(owner);
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:iron_root"
+    },
+    {
+      "item": "immortalpath:iron_root"
+    },
+    {
+      "item": "immortalpath:beast_marrow"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:bone_refining_pill",
+    "count": 1
+  }
+}

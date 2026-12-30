@@ -965,6 +965,8 @@ import gen_suruhtra
 gen_suruhtra.build(A, ID, put, png, recipe, lang)
 import gen_factions
 gen_factions.build(A, D, put, png, recipe, lang, skin, sprite)
+import gen_trials
+gen_trials.build(A, D, put, png, recipe, lang, sprite, patch)
 
 put(A / "lang/en_us.json", lang)
 print("assets written")

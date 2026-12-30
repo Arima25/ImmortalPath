@@ -3,13 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "immortalpath:dew_grass"
+      "item": "immortalpath:moon_lotus"
     },
     {
-      "item": "immortalpath:dew_grass"
-    },
-    {
-      "item": "immortalpath:venom_lily"
+      "item": "immortalpath:antidote_pill"
     }
   ],
   "result": {

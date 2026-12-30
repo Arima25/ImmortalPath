@@ -107,14 +107,8 @@ public class Ascension {
             Progression.tell(player, problem);
             return false;
         }
-        if (!Cultivation.awaken(player)) return false;
-        // spent only if it was needed
-        if (stele && unready) {
-            player.getInventory().clearOrCountMatchingItems(s -> s.is(Suruhtra.STELE.get()), 1,
-                    player.inventoryMenu.getCraftSlots());
-        }
-        Progression.celebrate(player, RealmTier.QI_CONDENSATION);
-        return true;
+        // heaven answers first; the realm is given only to one who stands through it. The stele is spent only if needed
+        return Tribulation.start(player, stele && unready);
     }
 
     public static class GateBlock extends Block {

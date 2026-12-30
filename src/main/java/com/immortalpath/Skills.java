@@ -480,15 +480,25 @@ public class Skills {
         int regen = c.realm().regen;
         if (Talents.has(c, Talents.Talent.DEEP_BREATH)) regen = regen * 3 / 2;
         regen += SectReputation.regenBonus(player, c);
+        if (player.hasEffect(MortalWares.SWIFT_BREATH)) regen += regen / 2 + 1;
         SectReputation.rest(player, meditating);
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));
         // stillness at a full bottleneck is one way through it
-        if (meditating && c.realm() == RealmTier.MORTAL && Progression.ready(c)) {
-            if (++c.meditation >= Progression.MEDITATION) Progression.meditate(player);
-            else Progression.tell(player, "breaking_through");
+        // and at the pinnacle, one who has put down the gate's guard may call heaven down without the gate
+        boolean mortal = c.realm() == RealmTier.MORTAL;
+        boolean heaven = c.realm() == RealmTier.PINNACLE && c.social.suruhtra > 0 && !c.edge
+                && Progression.bottlenecked(c) && !Tribulation.undergoing(player);
+        if (meditating && (mortal || heaven) && Progression.ready(c)) {
+            if (++c.meditation < Progression.MEDITATION) Progression.tell(player, "breaking_through");
+            else if (mortal) Progression.meditate(player);
+            else {
+                c.meditation = 0;
+                Tribulation.start(player, false);
+            }
         } else {
             c.meditation = 0;
         }
+        ElementalRite.tick(player, meditating);
         // pill toxicity fades a point a second, four times as fast in meditation
         c.toxicity = Math.max(0, c.toxicity - (meditating ? 4 : 1));
         SoulBanner.calm(player, meditating);

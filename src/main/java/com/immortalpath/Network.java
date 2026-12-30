@@ -66,6 +66,7 @@ public class Network {
         Suruhtra.payloads(registrar);
         GhostDevil.payloads(registrar);
         Choreo.payloads(registrar);
+        Tribulation.payloads(registrar);
     }
 
     public static void sync(Player player) {

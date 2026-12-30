@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:gale_mint"
+    },
+    {
+      "item": "immortalpath:gale_mint"
+    },
+    {
+      "item": "immortalpath:qi_gathering_pill"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:swift_breath_pill",
+    "count": 1
+  }
+}

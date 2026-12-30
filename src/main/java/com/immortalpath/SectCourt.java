@@ -442,7 +442,7 @@ public class SectCourt {
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                 InteractionHand hand, BlockHitResult hit) {
-            if (kind == Kind.LOOM && stack.is(CHALLENGE.get()) && level.getBlockEntity(pos) instanceof Heart heart
+            if (stack.is(RematchTokens.forKind(kind)) && level.getBlockEntity(pos) instanceof Heart heart
                     && heart.bossDead) {
                 if (!level.isClientSide) {
                     heart.callBack();

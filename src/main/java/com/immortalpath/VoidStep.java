@@ -61,6 +61,8 @@ public class VoidStep {
     public static class Charges {
         private int held = MAX_CHARGES, max = MAX_CHARGES;
         private long nextAt;
+        /** Ticks a spent step takes to come back. */
+        private int period = RECHARGE;
 
         /** How many this realm can store. */
         void limit(int max) {
@@ -71,14 +73,14 @@ public class VoidStep {
         public int held(long now) {
             while (held < max && now >= nextAt) {
                 held++;
-                nextAt += RECHARGE;
+                nextAt += period;
             }
             return held;
         }
 
         boolean take(long now) {
             if (held(now) <= 0) return false;
-            if (held == max) nextAt = now + RECHARGE;
+            if (held == max) nextAt = now + period;
             held--;
             return true;
         }
@@ -111,6 +113,7 @@ public class VoidStep {
         long now = player.level().getGameTime();
         state.charges.limit(Cultivation.of(player).realm().dashCharges);
         if (state.charges.held(now) <= 0 || !Skills.spend(player, Skills.Skill.VOID_STEP)) return false;
+        state.charges.period = player.hasEffect(MortalWares.SWIFT_BREATH) ? RECHARGE * 3 / 4 : RECHARGE;
         state.charges.take(now);
         state.started = now;
         state.feather = true;
@@ -147,6 +150,12 @@ public class VoidStep {
     static boolean inComboWindow(Player player) {
         State state = STATES.get(player.getUUID());
         return state != null && player.level().getGameTime() - state.started <= DASH + COMBO;
+    }
+
+    /** Inside a step's instant of safety. */
+    static boolean dashing(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state != null && player.level().getGameTime() - state.started < IFRAMES;
     }
 
     public static int charges(Player player) {

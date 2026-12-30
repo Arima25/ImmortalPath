@@ -65,6 +65,16 @@ public class Guard {
         return state != null && player.level().getGameTime() - state.rolled < ticks;
     }
 
+    /** Inside the roll's instant of safety. */
+    static boolean evading(Player player) {
+        return rolledWithin(player, IFRAMES);
+    }
+
+    static boolean parriedWithin(Player player, int ticks) {
+        State state = STATES.get(player.getUUID());
+        return state != null && player.level().getGameTime() - state.parried < ticks;
+    }
+
     public static boolean roll(Player player) {
         State state = state(player);
         long now = player.level().getGameTime();
@@ -125,7 +135,8 @@ public class Guard {
             state.learned = true;
             return;
         }
-        if (unparryable || now - state.parried >= PARRY || !(direct instanceof LivingEntity || direct instanceof Projectile)) return;
+        int window = (player.hasEffect(MortalWares.STEADY_HAND) ? PARRY + 3 : PARRY);
+        if (unparryable || now - state.parried >= window ||!(direct instanceof LivingEntity || direct instanceof Projectile)) return;
         // the blade has to be between the blow and the body
         Vec3 to = direct.position().subtract(player.position()).multiply(1, 0, 1).normalize();
         if (to.dot(Vec3.directionFromRotation(0, player.getYRot())) < 0.2) return;

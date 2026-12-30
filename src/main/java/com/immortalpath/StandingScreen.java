@@ -53,6 +53,19 @@ class StandingScreen extends Screen {
         }
         y += 4;
 
+        // the rite of the Five Energies, only while it is the thing to do
+        if (c.realm() == RealmTier.THREE_FLOWERS) {
+            Component head = Component.translatable("screen.immortalpath.rites", ElementalRite.count(c));
+            g.drawString(font, head, left, y, 0xFFE9B0);
+            int x = left + font.width(head) + 6;
+            for (ElementalRite.Element element : ElementalRite.Element.values()) {
+                Component name = Component.translatable("element.immortalpath." + element.name().toLowerCase(java.util.Locale.ROOT));
+                g.drawString(font, name, x, y, ElementalRite.lit(c, element) ? 0x80FFC0 : 0x606060);
+                x += font.width(name) + 6;
+            }
+            y += LINE;
+        }
+
         g.drawString(font, social.errand.isEmpty() ? Component.translatable("screen.immortalpath.no_errand")
                 : Component.translatable("errand.immortalpath." + social.errand, social.errandCount,
                         Wanderers.wanted(social.errand)), left, y, 0xD8D8A0);

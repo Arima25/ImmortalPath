@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:ember_ginseng"
+    },
+    {
+      "item": "immortalpath:ember_ginseng"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:ember_vein_pill",
+    "count": 1
+  }
+}

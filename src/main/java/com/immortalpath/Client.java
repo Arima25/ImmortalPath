@@ -59,6 +59,7 @@ public class Client {
         GhostDevilClient.register(modBus);
         SuruhtraClient.register(modBus);
         SkyIsleClient.register(modBus);
+        TribulationClient.register();
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(WEAPON_ART);
             event.register(SANCTUM);

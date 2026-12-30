@@ -237,7 +237,9 @@ public class Progression {
             if (c.social.pendingRealm != 0 && HeartDemon.intercept(player, RealmTier.of(c.social.pendingRealm))) return false;
             RealmTier next = RealmTier.of(c.realm().ordinal() + 1);
             String problem = c.awakened || next.ordinal() > highest.ordinal() ? "seal_too_weak"
-                    : !bottlenecked(c) ? "seal_no_bottleneck" : !ready(c) ? "seal_no_insight" : null;
+                    : !bottlenecked(c) ? "seal_no_bottleneck" : !ready(c) ? "seal_no_insight"
+                    : next == RealmTier.FIVE_ENERGIES && ElementalRite.count(c) < ElementalRite.NEEDED
+                    ? "rite_incomplete" : null;
             if (problem != null) {
                 tell(player, problem);
                 return false;

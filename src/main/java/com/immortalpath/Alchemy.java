@@ -21,6 +21,9 @@ public class Alchemy {
         if (made.is(Wild.ANTIDOTE_PILL.get())) return 7;
         if (made.is(Wild.MARROW_PILL.get())) return 12;
         if (made.is(HeartDemon.CLEAR_HEART_PILL.get())) return 8;
+        if (made.is(MortalWares.BONE_PILL.get())) return 10;
+        if (made.is(MortalWares.SWIFT_PILL.get()) || made.is(MortalWares.EMBER_PILL.get())) return 9;
+        if (made.is(MortalWares.LOTUS_DEW.get())) return 4;
         return 0;
     }
 

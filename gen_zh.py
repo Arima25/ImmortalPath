@@ -332,6 +332,32 @@ ZH.update(keys("screen", {
     "pledged": "师承%s：%s", "rep": "%s（%s）", "no_errand": "暂无差事。潜行触碰长老可领取。", "rumors": "传闻",
     "no_rumors": "尚无传闻。救治伤者或购买传闻卷轴。"}))
 
+# mortal wares, the furnace, rites, rematch tokens and the tribulation
+ZH.update(keys("block", {"iron_root": "铁根草", "moon_lotus": "月华莲", "gale_mint": "疾风薄荷",
+                         "ember_ginseng": "赤焰参", "pill_furnace": "丹炉"}))
+ZH.update(keys("item", {
+    "pure": "纯品%s", "beast_marrow": "兽髓", "spirit_ink": "灵墨", "bone_refining_pill": "锻骨丹",
+    "swift_breath_pill": "疾息丹", "ember_vein_pill": "赤脉丹", "lotus_dew": "莲露", "whetstone": "磨刀石",
+    "sharpening_oil": "淬锋油", "steady_hand_talisman": "定腕符", "lightning_ward_talisman": "避雷符",
+    "thunder_challenge": "雷霆战帖", "bone_challenge": "白骨战帖"}))
+ZH.update(keys("effect", {"bone_refined": "锻骨", "ember_vein": "赤脉", "swift_breath": "疾息", "steady_hand": "定腕",
+                          "lightning_ward": "避雷"}))
+ZH.update(keys("element", {"metal": "金", "wood": "木", "water": "水", "fire": "火", "earth": "土"}))
+ZH.update(keys("screen", {"rites": "五行（%s/3）："}))
+ZH["gamerule.immortalpathMirrorGriefing"] = "心魔招式可毁方块并引火"
+ZH.update(keys("msg", {
+    "rite_lit": "%s气应你。五行已得%s。", "rite_incomplete": "须先在五行中的三处潜行静坐。",
+    "hone_no_blade": "另一只手需持近战兵器。", "honed": "锋刃已淬。", "furnace_busy": "丹炉正在炼丹。",
+    "furnace_no_recipe": "这些药材炼不出丹。", "pure_grade": "炼成纯品丹药。", "seek_sky": "天道寻不到你。去见天之处。",
+    "tribulation_1": "天道回应。第一道雷将至。", "tribulation_2": "双雷齐落。跃过雷波。", "tribulation_3": "心魔成形。",
+    "tribulation_4": "最后一道天柱正在凝聚。", "tribulation_flee": "天劫无处可逃。回到阵中。",
+    "tribulation_failed": "渡劫失败。", "dao_heart": "道心淬炼。气海更广。",
+    "star_primed": "逐星蓄势。下一箭承星之力。"}))
+ZH.update(keys("guide", {
+    "page_22": "§l丹炉§r\n\n右键投入药材，再投煤炭。\n\n比工作台慢，但丹术增长更多，还可能出纯品。",
+    "page_23": "§l五行仪§r\n\n三花境时，在金、木、水、火、土旁潜行静止。\n\n得其三方可入五气境。",
+    "page_24": "§l天劫§r\n\n绝顶破境须受天劫。立于露天阵中。\n\n翻滚、踏虚或招架以应雷霆。第三波是你的心魔。"}))
+
 PAGE_WIDTH, PAGE_LINES = 114, 14
 
 

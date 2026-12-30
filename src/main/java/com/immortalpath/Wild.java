@@ -197,7 +197,7 @@ public class Wild {
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (!level.isClientSide) {
-                swallow(player);
+                swallow(player, PillFurnace.pure(stack));
                 stack.consume(1, player);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -205,6 +205,11 @@ public class Wild {
 
         /** Returns false if the dose backfired. */
         public boolean swallow(Player player) {
+            return swallow(player, false);
+        }
+
+        /** A pure grade does its work twice over and its lasting gifts last half again, for one dose of toxin. */
+        boolean swallow(Player player, boolean pure) {
             Cultivation c = Cultivation.of(player);
             boolean backfired = toxicity > 0 && c.toxicity + toxicity >= TOXICITY_LIMIT;
             c.toxicity = Math.max(0, Math.min(TOXICITY_LIMIT, c.toxicity + toxicity));
@@ -212,6 +217,17 @@ public class Wild {
                 player.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 1));
                 player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200));
                 player.displayClientMessage(Component.translatable("msg.immortalpath.toxic"), false);
+            } else if (pure) {
+                var before = new java.util.HashMap<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, Integer>();
+                player.getActiveEffects().forEach(e -> before.put(e.getEffect(), e.getDuration()));
+                effect.accept(player);
+                effect.accept(player);
+                for (MobEffectInstance e : java.util.List.copyOf(player.getActiveEffects())) {
+                    if (e.getDuration() > before.getOrDefault(e.getEffect(), 0)) {
+                        player.addEffect(new MobEffectInstance(e.getEffect(), e.getDuration() * 3 / 2, e.getAmplifier(),
+                                e.isAmbient(), e.isVisible(), e.showIcon()));
+                    }
+                }
             } else {
                 effect.accept(player);
             }

@@ -98,7 +98,11 @@ public class SuruhtraTests {
         helper.assertTrue(c.realm() == RealmTier.PINNACLE && !Progression.ready(c), "at the pinnacle but not ready");
         helper.assertFalse(Ascension.ascend(player), "the gate refuses without the stele");
         player.getInventory().add(Suruhtra.STELE.toStack());
-        helper.assertTrue(Ascension.ascend(player) && c.awakened, "and opens to it");
+        var at = helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4));
+        player.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        helper.assertTrue(Ascension.ascend(player) && !c.awakened, "and opens to it, with heaven still to face");
+        TrialTests.weather(helper, player);
+        helper.assertTrue(c.awakened, "Qi Condensation");
         helper.assertTrue(player.getInventory().countItem(Suruhtra.STELE.get()) == 0, "which is spent");
         player.getServer().getPlayerList().remove(player);
         helper.succeed();

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:beast_core"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:beast_marrow",
+    "count": 2
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:venom_sac"
+    },
+    {
+      "item": "immortalpath:ember_ginseng"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:sharpening_oil",
+    "count": 2
+  }
+}
