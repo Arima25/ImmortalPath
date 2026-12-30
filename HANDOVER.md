@@ -190,6 +190,12 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
 - Suruhtra: not checked by hand-played fight, multiplayer, Epic Fight, sound by ear, third person, or how a body
   this wide paths round the avenue pillars and up the stair.
 
+- **Epic Fight is required (owner's decision, 2026-12-30):** for the weapon styles and the sect disciple. It is a
+  required dependency in `neoforge.mods.toml` and a `runtimeOnly` Modrinth dependency in `build.gradle`. It sends
+  data to every player who joins and throws for a connection without its channel, so game tests use
+  `Tests.serverPlayer`. Unchecked since the change: a real client with it (boss models, HUD, controls) and bot or
+  fake players from other mods. The `ModList.isLoaded("epicfight")` branches are now always taken in game, so the
+  half-fade during Void Step no longer shows.
 - **Epic Fight on mobs (decided 2026-12-29):** Epic Fight support is for `sect_disciple` only; do not add mob setups
   for other mobs. Its setup is `epic_fight_disciple` in `gen_foes.py`. Seen with Epic Fight 21.18.0 using a jian: jointed rig, sword animations, own skin. Unchecked:
   daggers, spear, staff, damage, parry and roll against it, what it loses of its own AI, multiplayer, and the other

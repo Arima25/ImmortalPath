@@ -14,3 +14,10 @@ type="required"
 versionRange="[21.1,)"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.immortalpath]]
+modId="epicfight"
+type="required"
+versionRange="[21.18.0,)"
+ordering="AFTER"
+side="BOTH"

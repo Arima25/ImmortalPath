@@ -9,6 +9,19 @@ base.archivesName = 'immortalpath'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    // Epic Fight is required in game. No code compiles against it, so it is only needed at run time.
+    runtimeOnly 'maven.modrinth:epic-fight:21.18.0-mc1.21.1-neoforge'
+}
+
 neoForge {
     version = '21.1.269'
     runs {

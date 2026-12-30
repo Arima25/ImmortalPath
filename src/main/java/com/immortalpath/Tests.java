@@ -27,6 +27,34 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(ImmortalPath.MODID)
 @PrefixGameTestTemplate(false)
 public class Tests {
+    /**
+     * A server player in the level. Epic Fight sends its data to everyone who joins and throws for a connection
+     * that never agreed to it, so this is the vanilla mock player with mod payloads switched on.
+     */
+    @SuppressWarnings("removal")
+    static net.minecraft.server.level.ServerPlayer serverPlayer(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player"), false);
+        var player = new net.minecraft.server.level.ServerPlayer(server, helper.getLevel(), cookie.gameProfile(),
+                cookie.clientInformation()) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        return player;
+    }
+
     private static Player player(GameTestHelper helper) {
         return helper.makeMockPlayer(GameType.SURVIVAL);
     }
@@ -554,7 +582,7 @@ public class Tests {
     @GameTest(template = "empty")
     public static void deathLeavesAGraveForItsOwner(GameTestHelper helper) {
         // only a real server player collects its drops and respawns, so the whole death is exercised
-        var p = helper.makeMockServerPlayerInLevel();
+        var p = serverPlayer(helper);
         BlockPos at = helper.absolutePos(new BlockPos(4, 2, 4));
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         p.getInventory().add(new ItemStack(Items.DIAMOND, 3));
@@ -587,7 +615,7 @@ public class Tests {
 
     @GameTest(template = "empty")
     public static void pendantOpensASanctumThatOutlivesDeath(GameTestHelper helper) {
-        var p = helper.makeMockServerPlayerInLevel();
+        var p = serverPlayer(helper);
         var players = helper.getLevel().getServer().getPlayerList();
         BlockPos at = helper.absolutePos(new BlockPos(4, 2, 4));
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -684,7 +712,7 @@ public class Tests {
         for (int x = 2; x <= 6; x++) {
             for (int z = 2; z <= 6; z++) helper.setBlock(new BlockPos(x, 40, z), Blocks.STONE);
         }
-        var p = helper.makeMockServerPlayerInLevel();
+        var p = serverPlayer(helper);
         BlockPos at = helper.absolutePos(new BlockPos(3, 41, 3));
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         Cultivation.of(p).banner.souls = 1;
@@ -1478,7 +1506,7 @@ public class Tests {
                 "exactly as it was");
         devil.discard();
 
-        var real = helper.makeMockServerPlayerInLevel();
+        var real = serverPlayer(helper);
         var players = helper.getLevel().getServer().getPlayerList();
         GhostDevil other = devil(helper);
         real.moveTo(other.getX(), other.getY(), other.getZ() + 2);

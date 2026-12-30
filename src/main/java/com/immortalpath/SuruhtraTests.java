@@ -92,7 +92,7 @@ public class SuruhtraTests {
 
     @GameTest(template = "empty")
     public static void theSteleOpensTheGateForAnUnreadyPinnacle(GameTestHelper helper) {
-        var player = helper.makeMockServerPlayerInLevel();
+        var player = Tests.serverPlayer(helper);
         Cultivation c = Cultivation.of(player);
         c.realm = RealmTier.PINNACLE.ordinal();
         helper.assertTrue(c.realm() == RealmTier.PINNACLE && !Progression.ready(c), "at the pinnacle but not ready");

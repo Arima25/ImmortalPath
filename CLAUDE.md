@@ -118,7 +118,9 @@ python gen_assets.py
 - Add game tests in `Tests.java` for new rules. The empty template's floor is at relative y=1.
 - For anything visual or input-driven, check it in a real client and look at it. Use a temporary harness
   and a throwaway world, then delete both. Never touch the `New World` save.
-- Epic Fight is optional. To test it, put its jar in `run/mods`, and remove it afterwards.
+- Epic Fight is required in game (`neoforge.mods.toml`), and Gradle loads it into every run from Modrinth; don't
+  put a second copy in `run/mods`. Nothing compiles against it. A test that needs a server player uses
+  `Tests.serverPlayer`, because Epic Fight throws for the vanilla mock player.
 - Report what was not tested, especially multiplayer and Epic Fight.
 
 ## Done means
