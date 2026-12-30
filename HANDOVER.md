@@ -14,7 +14,7 @@ theft and return, and both pipa forms were looked at in a real client with a tem
 
 The harness ran with a resistance effect, so her balance has not been felt by a player.
 
-**Two great sects have floating compounds** (`SectCourt` / `SectCourtClient`, one code path, `SectCourt.Kind`).
+**Three great sects have compounds** (`SectCourt` / `SectCourtClient`, one code path, `SectCourt.Kind`).
 Pieces come from `gen_thunder_court.py` and `gen_loom_court.py` (the latter imports the former's `Piece`); the piece
 corners in `SectCourt.layout` must match the scripts'. Design: `docs/superpowers/specs/2026-12-29-gilded-thunder-court-design.md`.
 - A custom structure type (not Jigsaw) reads the ground and adds stair flights until they meet it (at most 12).
@@ -22,17 +22,56 @@ corners in `SectCourt.layout` must match the scripts'. Design: `docs/superpowers
   arena from breaking and explosions while he lives.
 - Uninvited, the master opens the bout when you step onto the floor; invited, only when struck. A blow on him or a
   disciple ends the welcome, even the harmless first one. Invitation: 10% drop from that sect's disciples.
-- The small sect compounds of these two sects now call out disciples only.
+- The small sect compounds of these three sects now call out disciples only.
+- **Ghost Valley** (`/immortalpath buildsect ghostcourt`, `gen_ghost_valley.py`, `GhostValley` for the horror blocks):
+  not floating. It digs its own chasm and raises its own cliffs in dark forest, swamp, mangrove or taiga lowland
+  (floor Y 64-95). The generator lays out the whole valley and cuts it into non-overlapping pieces; `CUTS` must match
+  `SectCourt.layout`. A stair climbs to the gate in the south cliff, then descends to the bridge.
+  - The heart block is `revival_altar_anchor`. The Ghost Devil waits on it and saves it in her NBT under the same
+    name; she is leashed to it, returns to waiting on reset, her fake-death mist rises from it (much taller there), and
+    her summons rise at `SectCourt.summonPoint` (ten, along the ribs).
+  - Floor, altar and ribs are protected from breaking, explosions and block-eating mobs while she lives.
+  - Bone Invitation: 10% from Ghost Valley disciples. No rematch item (none was asked for).
+  - Client only: closing fog, chasm mist, altar rune rings, black flame (seen only from outside the ribs), red eyes
+    on the cliffs, soul lights, and a pale figure that fades when approached.
+  - Seen in a real client: flat world, a normal world (dark forest by a swamp), the summon wave and the revival. Not
+    checked: a hand-played fight, sounds by ear, lag when the 115x115 valley generates, other terrain.
 - Thunder (`/immortalpath buildsect thundercourt`, Y 150-230): Thunder Lord Kang waits on his throne; four spires.
   No respawn item.
 - Loom (`/immortalpath buildsect loomcourt`, Y 100-150): winding stair with landings, gatehouse, waterfall bridge,
   Bagua platform with five element pillars, training yard, master's hall. Lan Zhen waits at the centre. An Azure
   Challenge Token (Azure Invitation, gold block, diamond) used on the heart block calls him back once slain. Water
   is stained glass, sea lanterns and a client-drawn fall; mist by day, starlight by night.
-- Tests are in `ThunderCourtTests` (both courts). Both looked at in a real client on a flat world.
+- Tests are in `ThunderCourtTests` (all three courts).
 - **Not checked:** natural generation in mountain terrain (rarity, how the stairs meet slopes), sounds by ear, a
   hand-played fight in either arena, multiplayer, Epic Fight. Disciples chase uninvited players into the arena and
   join the fight.
+
+**Beginner's guide** (`Guide`, pages in `gen_guide.py`): the Wanderer's Primer is given once to each player on first
+join (existing worlds too, on their next login) and can be rebound from a book and a wooden rod. It opens with its own
+packet because vanilla's `openItemGui` only answers to the vanilla written book. **It describes progression in words:
+update its pages whenever realms, breakthroughs, seals, recipes or the way to the isle change.** `Guide.PAGES` must
+match the script; a page holds 14 lines.
+
+## The road to Ultimate Pinnacle
+
+Beyond the gauge, insight and an elder's seal, any seal that would open Pinnacle also asks (`Progression.SealItem`):
+
+- one weapon art at mastery 5 (any of sword, spear, bow, fan/umbrella);
+- alchemy level 5;
+- the master of the Thunder Court, Loom Pavilion or Ghost Valley defeated in this life. Everyone who drew blood gets
+  the credit. It resets on regression; mastery, trials and alchemy do not.
+
+Mastery and alchemy share one curve (`Mastery.XP`: 25, 65, 130, 235, 405 ... 4655), each step about 1.6 times the
+last. Alchemy XP comes only from crafting (qi 5, mending 4, venom paste 4, antidote 7, marrow 12).
+
+**Weapon trial** (`WeaponTrial`): a weapon's XP stops at 405 and its level at 4 until the trial. It opens with that
+weapon's first blow on an unhurt elite: a mod mini boss or elder, or the `immortalpath:trial_elite` tag (ravager,
+evoker, piglin brute, elder guardian, wither, warden). It breaks on changing either hand, using the off hand,
+casting any art but the weapon's own or the Void-Step, anything else wounding the foe, death, or going 48 blocks
+off. The weapon's bleeding, burning and venom still count.
+
+Saves from before the steeper curve keep their XP but show lower levels, stopping at 4 until the trial.
 
 ## Systems
 
@@ -47,7 +86,9 @@ Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server
 | `Regression` | Death returns the player to the start with arts kept, and buries their items in a grave. |
 | `Artifact` | Stillwater Pendant: soul-bound relic with its own small training world. |
 | `HollowEdge` | Great killing force for a mortal at the price of never awakening. Lost on regression. |
-| `Mastery` | Sword, spear and bow grow with use. |
+| `Mastery` | Weapon arts grow with use on a steep curve; level 5 is behind the weapon trial. |
+| `WeaponTrial` | Fell an elite with one weapon and nothing else to open mastery 5. |
+| `Alchemy` | Alchemy level, taught by refining pills and venom paste. |
 
 ### Arts, combat and input
 | File | What it does |
@@ -69,7 +110,7 @@ Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server
 | `Beasts`, `IsleBeasts`, `BeastModels`, `Demons`, `Wild` | Spirit beasts, the isle's great beasts, the demonic path, the wilds (herbs, pills, poison). |
 | `ThunderLord` (+Client) | Thunder Lord Kang: own class, two bars, not a `Moves` set. |
 | `AzureTiger` (+Client) | Lan Zhen, the Azure Tiger: own class, two bars and posture. |
-| `GhostDevil` (+Client) | White Bone Ghost Devil: three lives (pipa, fire sword, bone devil), theft and posture. |
+| `GhostDevil` (+Client, `GhostDevilModel`) | White Bone Ghost Devil: three lives (pipa, fire sword, bone devil), theft and posture. |
 | `GhostHorde` | Her summons: registry pools, blacklist, team, no loot, no friendly fire. |
 | `Suruhtra` (+Client, `SuruhtraModel`) | The fire giant before the Ascension Gate: own class, two bars, posture, sculpted model. Also the greatsword's art. |
 
@@ -96,7 +137,7 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
   inspiration only.
 - Art style (changed 2026-12-29): no longer restricted to blocky Minecraft models; some boss models on the standard
   humanoid body looked poor. New boss models are to be designed together with Epic Fight NPC support.
-- Mortal (wuxia) first, then xianxia. Regression keeps arts and mastery and leaves a past-life grave.
+- Mortal (wuxia) first, then xianxia. Regression keeps arts, mastery and alchemy and leaves a past-life grave.
 - Basic arts spend stamina; qi is for immortals. The flat "3000 training" requirement was removed.
 - Fights are souls-like: dodge and parry. Only bosses get health bars.
 - The sky realm is its own dimension, reached through the Ascension Gate only.
@@ -110,6 +151,11 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
 - The Azure Tiger's severing finger takes a fixed 10 health past armour, shields, resistance and realm scaling.
 
 ### White Bone Ghost Devil
+- **Model (2026-12-30):** `GhostDevilModel` sculpts her, one look per life from the owner's three pictures: jade silk
+  and pipa; black and crimson with the sword held overhead; hood and blood blade across her body. It replaces the
+  box figure and dress layer. It reads the same `ChoreoClient.Pose` as other champions, plus its own resting stances;
+  in a move the blade follows her right hand. Weapons are part of the model; the player's dropped items are unchanged.
+  Seen in a real client, posed with AI off; not watched through a live fight, in third person at range, or with shaders.
 - A new Ghost Valley Gate sect; no existing master is replaced. Three bars, the third hidden behind a fake death.
 - **Summons:** any hostile mob from any installed mod, with its own weapon, never herself. Ten per wave, at least
   one elite (max health 80 or more, or a boss tag). Summons drop nothing, to stop farming.
@@ -160,7 +206,7 @@ tags through its `SHARED` table; a recipe written with `put()` directly must nam
   the screen) were both seen in one wave. Add their ids to the blacklist if that is too much.
 - Summoned fire-casters can leave fire blocks in the arena.
 - Not seen on screen: drone dash, mirrored weapon strike, soul-anchor orbs, the camera hold, the pipa's soundwave
-  from a player's hand, the Ghost Valley gate, court and disciples.
+  from a player's hand.
 - Texture and model limit: item model parts must stay between -16 and 32, or the model does not load.
 - The `GateGuard` hook stops the first write of each file and destructive commands until facts are stated.
 

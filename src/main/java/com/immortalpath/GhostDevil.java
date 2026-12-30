@@ -70,7 +70,7 @@ import java.util.UUID;
  * dead; her second burns, with a sword and circling notes; when she seems to die, the third comes from behind, takes
  * the weapon out of her challenger's hand, and keeps it until it is beaten out of her.
  */
-public class GhostDevil extends Foes.Ghost {
+public class GhostDevil extends Foes.Ghost implements CourtMaster {
     public enum Attack { NONE, MELODY, SUMMON, SNARE, GALE, LOTUS, BARRAGE, DRONE_DASH, MIRROR, GRASP, HORDE, GUILLOTINE }
 
     public static final int TRANSITION = 56, FADE = 70, ARRIVE = 40, STRIKE = 56, STAGGER = 60;
@@ -109,6 +109,62 @@ public class GhostDevil extends Foes.Ghost {
     private Player quarry;
     /** A copy of what was taken, kept here as well as on its owner. Only the owner's copy is ever handed back. */
     private CompoundTag seized = new CompoundTag();
+
+    // ---- the Ghost Valley's altar ----
+
+    /** The revival altar she belongs to, if she was set in her valley, and whether she still waits on it. */
+    @Nullable
+    private BlockPos court;
+    private boolean waiting;
+
+    public boolean waiting() {
+        return waiting;
+    }
+
+    @Nullable
+    public BlockPos altar() {
+        return court;
+    }
+
+    @Override
+    public void enthrone(BlockPos heart) {
+        court = heart.immutable();
+        home = Vec3.atBottomCenterOf(court.above(2));
+        waiting = true;
+        await();
+    }
+
+    private void await() {
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        setPos(home.x, home.y, home.z);
+        setYRot(0);
+        setYBodyRot(0);
+        setYHeadRot(0);
+        setTarget(null);
+    }
+
+    /** An uninvited player on the altar ground. */
+    public boolean challengedBy(Player player) {
+        if (court == null || !player.isAlive() || player.isCreative() || player.isSpectator()) return false;
+        double x = player.getX() - court.getX() - 0.5, y = player.getY() - court.getY(), z = player.getZ() - court.getZ() - 0.5;
+        return x * x + z * z <= 18 * 18 && y > -1 && y < 7
+                && !SectCourt.welcomed(player, court.asLong(), SectCourt.Kind.GHOST);
+    }
+
+    private void rise(Player player) {
+        waiting = false;
+        setTarget(player);
+    }
+
+    /** She does not leave her altar ground for long, and cannot be lost down the chasm. */
+    private void keepToAltar() {
+        double x = getX() - court.getX() - 0.5, z = getZ() - court.getZ() - 0.5;
+        if (x * x + z * z > 30 * 30 || getY() < court.getY() - 3) {
+            teleportTo(home.x, home.y, home.z);
+            setDeltaMovement(Vec3.ZERO);
+        }
+    }
 
     public GhostDevil(EntityType<SectContent.SectFighter> type, Level level) {
         super(type, level);
@@ -204,6 +260,14 @@ public class GhostDevil extends Foes.Ghost {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        // on her altar the first blow only opens the bout
+        if (waiting) {
+            if (source.getEntity() instanceof Player player && !player.isCreative()) {
+                SectCourt.offend(this, player);
+                rise(player);
+            }
+            return false;
+        }
         if (transition > 0 || fade > 0) return false;
         // the circling notes swat half of what is shot at her
         if (dronesUp() && source.getDirectEntity() instanceof Projectile && random.nextBoolean()) {
@@ -331,6 +395,19 @@ public class GhostDevil extends Foes.Ghost {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (home == null) home = position();
+        if (waiting) {
+            await();
+            if (tickCount % 5 == 0) {
+                for (Player player : level().players()) {
+                    if (challengedBy(player)) {
+                        rise(player);
+                        break;
+                    }
+                }
+            }
+            return;
+        }
+        if (court != null && fade == 0 && transition == 0) keepToAltar();
         updateBar();
         if (tickCount % 5 == 0) broadcastState(true);
         tickHorde();
@@ -583,7 +660,9 @@ public class GhostDevil extends Foes.Ghost {
         if (!queue.isEmpty() && target != null && tickCount % 4 == 0) {
             boolean elite = queue.poll();
             double angle = (WAVE - queue.size()) * Math.PI * 2 / WAVE;
-            BlockPos near = BlockPos.containing(position().add(Math.cos(angle) * 8, 0, Math.sin(angle) * 8));
+            // in her valley they rise along the ribs, on sure ground
+            BlockPos near = court != null ? SectCourt.summonPoint(court, WAVE - queue.size() - 1)
+                    : BlockPos.containing(position().add(Math.cos(angle) * 8, 0, Math.sin(angle) * 8));
             call(server, target, elite, near);
         }
         // a summon that has lost its way is turned back to the challenger
@@ -591,7 +670,9 @@ public class GhostDevil extends Foes.Ghost {
             for (Mob mob : horde) {
                 LivingEntity prey = mob.getTarget();
                 if (prey == null || !prey.isAlive() || prey == this || GhostHorde.summoned(prey)) GhostHorde.hunt(mob, target);
-                if (mob.distanceToSqr(this) > 48 * 48) mob.teleportTo(getX(), getY(), getZ());
+                if (mob.distanceToSqr(this) > 48 * 48 || court != null && mob.getY() < court.getY() - 4) {
+                    mob.teleportTo(getX(), getY(), getZ());
+                }
             }
         }
     }
@@ -978,7 +1059,8 @@ public class GhostDevil extends Foes.Ghost {
         setDeltaMovement(Vec3.ZERO);
         LivingEntity victim = quarry != null && quarry.isAlive() ? quarry : getTarget();
         if (t == 36) {
-            fx(Fx.ALTAR, home == null ? position() : home, aim, 2, 30, 0);
+            // in the valley the mist stands up out of the altar, taller than the ribs
+            fx(Fx.ALTAR, home == null ? position() : home, aim, court != null ? 6 : 2, court != null ? 56 : 30, 0);
             sound(SoundEvents.WITHER_SPAWN, 1, 1.6f);
         }
         if (t == ARRIVE) {
@@ -1181,6 +1263,10 @@ public class GhostDevil extends Foes.Ghost {
         bar.removeAllPlayers();
         fx(Fx.CLEAR, position(), aim, 0, 1, 0);
         broadcastState(false);
+        if (court != null) {
+            waiting = true;
+            await();
+        }
     }
 
     // ---- telling the players ----
@@ -1254,6 +1340,8 @@ public class GhostDevil extends Foes.Ghost {
         tag.putInt("ghost_phase", phase());
         tag.putBoolean("ghost_faded", fade > 0);
         tag.put("ghost_seized", seized.copy());
+        if (court != null) tag.putLong("revival_altar_anchor", court.asLong());
+        tag.putBoolean("court_waiting", waiting);
         if (home != null) {
             tag.putDouble("home_x", home.x);
             tag.putDouble("home_y", home.y);
@@ -1273,6 +1361,8 @@ public class GhostDevil extends Foes.Ghost {
         }
         entityData.set(FORM, form);
         if (tag.contains("home_x")) home = new Vec3(tag.getDouble("home_x"), tag.getDouble("home_y"), tag.getDouble("home_z"));
+        court = tag.contains("revival_altar_anchor") ? BlockPos.of(tag.getLong("revival_altar_anchor")) : null;
+        waiting = court != null && tag.getBoolean("court_waiting");
         // her mirror of a theft is not trusted after a reload: the owner's own record settles it
         seized = new CompoundTag();
         bar.setName(title(form));

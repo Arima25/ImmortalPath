@@ -42,6 +42,12 @@ public class Cultivation {
     public int bowXp;
     /** Mastery shared by fans and umbrellas. */
     public int exoticXp;
+    /** Refining knowledge; see {@link Alchemy}. */
+    public int alchemyXp;
+    /** Weapon trials passed, one bit per {@link Mastery.Weapon}. */
+    public int trials;
+    /** Great sect masters defeated in this life, one bit per {@link SectCourt.Kind}. */
+    public int masters;
     /** How many times this soul has died and woken again. */
     public int regressions;
     /** Which inner sanctum is bound to this soul; 0 until the Stillwater Pendant is absorbed. */
@@ -136,8 +142,14 @@ public class Cultivation {
             Codec.INT.optionalFieldOf("realm").forGetter(c -> java.util.Optional.of(c.realm)),
             Codec.INT.optionalFieldOf("insight", 0).forGetter(c -> c.insight),
             Codec.INT.optionalFieldOf("stele_day", 0).forGetter(c -> c.steleDay),
-            CompoundTag.CODEC.optionalFieldOf("seized", new CompoundTag()).forGetter(c -> c.seized)
-    ).apply(i, (c, edge, realm, insight, steleDay, seized) -> {
+            CompoundTag.CODEC.optionalFieldOf("seized", new CompoundTag()).forGetter(c -> c.seized),
+            Codec.INT.optionalFieldOf("alchemy_xp", 0).forGetter(c -> c.alchemyXp),
+            Codec.INT.optionalFieldOf("weapon_trials", 0).forGetter(c -> c.trials),
+            Codec.INT.optionalFieldOf("masters", 0).forGetter(c -> c.masters)
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters) -> {
+        c.alchemyXp = alchemy;
+        c.trials = trials;
+        c.masters = masters;
         c.seized = seized;
         c.edge = edge;
         c.insight = insight;
@@ -184,7 +196,7 @@ public class Cultivation {
     }
 
     /**
-     * The next life: arts and weapon mastery are remembered; body, rank, sect wins and spirit root are not.
+     * The next life: arts, weapon mastery and alchemy are remembered; body, rank, sect wins, masters slain and spirit root are not.
      */
     public Cultivation regressed() {
         Cultivation next = new Cultivation();
@@ -193,6 +205,8 @@ public class Cultivation {
         next.spearXp = spearXp;
         next.bowXp = bowXp;
         next.exoticXp = exoticXp;
+        next.alchemyXp = alchemyXp;
+        next.trials = trials;
         next.regressions = regressions + 1;
         next.sanctum = sanctum; // the relic is bound to the soul, not the body
         next.grave = grave;

@@ -1,0 +1,13 @@
+{
+  "type": "immortalpath:ghost_court",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:taiga",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:windswept_forest"
+  ]
+}

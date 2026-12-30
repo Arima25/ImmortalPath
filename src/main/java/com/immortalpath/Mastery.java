@@ -15,12 +15,15 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Sword, spear and bow arts grow with use: each mastery level adds damage with that weapon. */
+/** Weapon arts grow with use, each level costing more: every one adds damage with that weapon. */
 public class Mastery {
     public enum Weapon { SWORD, SPEAR, BOW, FAN, UMBRELLA, NONE }
 
     public static final int MAX_MASTERY = 10;
-    public static final int XP_PER_MASTERY = 40;
+    /** The level that must be earned in a {@link WeaponTrial}. */
+    public static final int TRIAL_LEVEL = 5;
+    /** Total experience each level asks for; every step costs about 1.6 times the one before. */
+    private static final int[] XP = {0, 25, 65, 130, 235, 405, 675, 1105, 1795, 2895, 4655};
     public static final float BONUS_PER_LEVEL = 0.05f;
 
     public static Weapon weapon(ItemStack stack) {
@@ -41,15 +44,51 @@ public class Mastery {
         };
     }
 
+    public static int xpFor(int level) {
+        return XP[level];
+    }
+
+    /** The level that much experience is worth, before any trial. */
+    public static int levelFor(int xp) {
+        int level = 0;
+        while (level < MAX_MASTERY && xp >= XP[level + 1]) level++;
+        return level;
+    }
+
+    public static boolean passedTrial(Cultivation c, Weapon weapon) {
+        return (c.trials & (1 << weapon.ordinal())) != 0 || weapon == Weapon.UMBRELLA && passedTrial(c, Weapon.FAN);
+    }
+
+    /** The art has learned all it can without being proven. */
+    public static boolean awaitsTrial(Cultivation c, Weapon weapon) {
+        return weapon != Weapon.NONE && !passedTrial(c, weapon) && xp(c, weapon) >= XP[TRIAL_LEVEL];
+    }
+
     public static int level(Cultivation c, Weapon weapon) {
-        return Math.min(MAX_MASTERY, xp(c, weapon) / XP_PER_MASTERY);
+        int level = levelFor(xp(c, weapon));
+        return passedTrial(c, weapon) ? level : Math.min(level, TRIAL_LEVEL - 1);
+    }
+
+    static void passTrial(Player player, Weapon weapon) {
+        // fans and umbrellas are one art
+        Weapon art = weapon == Weapon.UMBRELLA ? Weapon.FAN : weapon;
+        Cultivation c = Cultivation.of(player);
+        c.trials |= 1 << art.ordinal();
+        player.displayClientMessage(Component.translatable("msg.immortalpath.trial_passed",
+                name(art), level(c, art)), false);
+        if (player instanceof ServerPlayer) Network.sync(player);
+    }
+
+    private static Component name(Weapon weapon) {
+        return Component.translatable("weapon.immortalpath." + weapon.name().toLowerCase(java.util.Locale.ROOT));
     }
 
     public static void addXp(Player player, Weapon weapon, int amount) {
         if (weapon == Weapon.NONE) return;
         Cultivation c = Cultivation.of(player);
         int before = level(c, weapon);
-        int cap = MAX_MASTERY * XP_PER_MASTERY;
+        boolean waiting = awaitsTrial(c, weapon);
+        int cap = XP[passedTrial(c, weapon) ? MAX_MASTERY : TRIAL_LEVEL];
         switch (weapon) {
             case SWORD -> c.swordXp = Math.min(cap, c.swordXp + amount);
             case SPEAR -> c.spearXp = Math.min(cap, c.spearXp + amount);
@@ -59,14 +98,16 @@ public class Mastery {
         }
         int after = level(c, weapon);
         if (after > before) {
-            player.displayClientMessage(Component.translatable("msg.immortalpath.mastery",
-                    Component.translatable("weapon.immortalpath." + weapon.name().toLowerCase(java.util.Locale.ROOT)), after), false);
+            player.displayClientMessage(Component.translatable("msg.immortalpath.mastery", name(weapon), after), false);
+        }
+        if (!waiting && awaitsTrial(c, weapon)) {
+            player.displayClientMessage(Component.translatable("msg.immortalpath.trial_ready", name(weapon)), false);
         }
         if (player instanceof ServerPlayer) Network.sync(player);
     }
 
     /** The weapon behind a hit: an arrow counts as the bow, a direct blow as whatever is in hand. */
-    private static Weapon used(Player player, net.minecraft.world.damagesource.DamageSource source) {
+    static Weapon used(Player player, net.minecraft.world.damagesource.DamageSource source) {
         if (source.getDirectEntity() instanceof AbstractArrow) return Weapon.BOW;
         if (source.getDirectEntity() != player) return Weapon.NONE;
         Weapon held = weapon(player.getMainHandItem());

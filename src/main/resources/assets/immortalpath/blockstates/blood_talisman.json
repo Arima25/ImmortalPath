@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "immortalpath:block/blood_talisman",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "immortalpath:block/blood_talisman",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "immortalpath:block/blood_talisman",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "immortalpath:block/blood_talisman",
+      "y": 270
+    }
+  }
+}

@@ -76,60 +76,10 @@ def build(A, D, ID, RES, put, png, recipe, lang, skin, noisy, fill, spawn):
     face(skin((40, 44, 58), (80, 200, 170), (20, 20, 26)), "lantern_disciple", mask=(34, 36, 48))
     face(skin((24, 26, 36), (120, 240, 200), (228, 232, 232)), "lantern_elder", band=(120, 240, 200))
 
-    # the Ghost Valley: grey-green disciples, and a master with three faces
+    # the Ghost Valley's grey-green disciples
     face(skin((70, 92, 88), (190, 220, 200), (24, 30, 34)), "ghost_disciple", mask=(36, 52, 52))
-    fairy = skin((120, 196, 170), (232, 200, 110), (34, 30, 40))
-    fill(fairy, (242, 232, 208), 20, 20, 8, 5)            # ivory collar and bodice
-    fill(fairy, (232, 200, 110), 20, 25, 8, 1)
-    face(fairy, "ghost_elder_1", band=(232, 200, 110))
-    sword = skin((26, 14, 18), (200, 30, 46), (20, 12, 16))
-    for x in (9, 13):
-        fill(sword, (255, 70, 40), x, 12, 2, 1)
-    fill(sword, (200, 30, 46), 22, 20, 4, 12)
-    face(sword, "ghost_elder_2")
-    devil = skin((14, 10, 16), (110, 14, 30), (10, 8, 12))
-    noisy(devil, (8, 8, 8, 8), (226, 220, 208), 6, 311)   # a face like old bone
-    for x in (9, 13):
-        fill(devil, (255, 150, 150), x, 12, 2, 1)
-    fill(devil, (120, 20, 36), 11, 14, 2, 1)
-    for x, y in ((8, 9), (9, 10), (9, 11), (15, 10), (14, 11), (14, 13), (10, 14), (22, 22), (23, 23), (23, 24), (25, 26)):
-        fill(devil, (160, 20, 40), x, y, 1, 1)            # crimson veins
-    for u, v in ((40, 16), (32, 48)):
-        noisy(devil, (u, v + 12, 16, 4), (226, 220, 208), 6, 312 + u)
-        fill(devil, (170, 14, 30), u, v + 15, 16, 1)      # blood-tipped fingers
-    png(A / "textures/entity/ghost_elder_3.png", devil)
-    eyes = Image.new("RGBA", (64, 64))
-    for x in (9, 13):
-        fill(eyes, (255, 90, 80), x, 12, 2, 1)
-    png(A / "textures/entity/ghost_eyes.png", eyes)
-
-    # what hangs from her: one sheet for each life, laid out as GhostDevilClient.dress() reads it
-    for n, (silk, trim, hair, ribbon) in enumerate((((140, 214, 186), (232, 200, 110), (30, 26, 36), (242, 232, 208)),
-                                                    ((30, 14, 20), (206, 30, 46), (22, 12, 18), (230, 60, 40)),
-                                                    ((16, 12, 18), (120, 16, 32), (16, 12, 18), (150, 20, 34))), 1):
-        gear = Image.new("RGBA", (128, 64))
-        noisy(gear, (0, 0, 40, 14), hair, 6, 320 + n)
-        noisy(gear, (40, 0, 20, 14), hair, 6, 321 + n)
-        noisy(gear, (60, 0, 24, 8), trim, 8, 322 + n)           # crown
-        for x in range(62, 82, 4):
-            fill(gear, (70, 200, 160) if n == 1 else (255, 90, 60), x, 2, 2, 2)
-        noisy(gear, (84, 0, 8, 8), trim, 8, 323 + n)            # pins
-        noisy(gear, (0, 16, 20, 13), silk, 7, 324 + n)          # sleeves
-        fill(gear, trim, 0, 27, 20, 2)
-        noisy(gear, (24, 16, 32, 18), silk, 7, 325 + n)         # skirt
-        fill(gear, trim, 24, 32, 32, 2)
-        for x in range(27, 56, 5):
-            fill(gear, trim, x, 22, 1, 10)
-        noisy(gear, (60, 16, 40, 20), silk, 6, 326 + n)         # hood
-        noisy(gear, (100, 16, 20, 18), silk, 6, 327 + n)
-        noisy(gear, (60, 32, 22, 11), silk, 6, 328 + n)
-        noisy(gear, (0, 32, 4, 4), (226, 220, 208), 6, 329 + n)  # claws
-        fill(gear, (170, 14, 30), 0, 35, 4, 1)
-        noisy(gear, (8, 32, 6, 15), ribbon, 8, 330 + n)         # ribbons
-        noisy(gear, (0, 48, 22, 16), silk, 7, 331 + n)          # cloak
-        for x in range(1, 22, 4):
-            fill(gear, trim, x, 60, 2, 4)
-        png(A / f"textures/entity/ghost_gear_{n}.png", gear)
+    # the master herself is sculpted in GhostDevilModel and coloured there; it only needs a white sheet
+    png(A / "textures/entity/white.png", Image.new("RGBA", (16, 16), (255, 255, 255, 255)))
 
     for gate, stone, glow, sect in (("ghost_gate", (58, 66, 62), (150, 240, 200), "ghost"),
                                     ("loom_gate", (170, 190, 180), (90, 200, 210), "loom"),

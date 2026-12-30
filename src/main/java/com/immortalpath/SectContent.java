@@ -169,7 +169,8 @@ public class SectContent {
 
         /** Returns false if a challenge is already under way nearby. */
         public boolean open(ServerLevel level, BlockPos pos, Player player, int disciples) {
-            if (sect.equals("thunder") || sect.equals("loom")) disciples = Math.max(disciples, 2);
+            boolean court = sect.equals("thunder") || sect.equals("loom") || sect.equals("ghost");
+            if (court) disciples = Math.max(disciples, 2);
             if (!level.getEntitiesOfClass(SectFighter.class, new net.minecraft.world.phys.AABB(pos).inflate(32), f -> f.isAlive()).isEmpty()) {
                 player.displayClientMessage(Component.translatable("msg.immortalpath.challenge_active"), true);
                 return false;
@@ -186,7 +187,7 @@ public class SectContent {
                 }
             }
             // a great sect with a court of its own keeps its master there
-            if (!sect.equals("thunder") && !sect.equals("loom")) spawn(level, master.get(), pos.offset(0, 1, -4), rank);
+            if (!court) spawn(level, master.get(), pos.offset(0, 1, -4), rank);
             player.displayClientMessage(Component.translatable("msg.immortalpath.challenge_begin_" + sect), false);
             return true;
         }

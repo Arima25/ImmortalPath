@@ -94,6 +94,11 @@ public class Tests {
         helper.assertTrue(c.realm() == RealmTier.FIVE_ENERGIES, "Five Energies");
         c = atTheDoor(p, RealmTier.FIVE_ENERGIES);
         helper.assertFalse(Progression.SCROLL.get().apply(p), "a scroll is too weak for the Pinnacle");
+        // what else Pinnacle asks is PinnacleTests' business
+        Mastery.passTrial(p, Mastery.Weapon.SWORD);
+        c.swordXp = Mastery.xpFor(Mastery.TRIAL_LEVEL);
+        c.alchemyXp = Mastery.xpFor(Progression.PINNACLE_ALCHEMY);
+        c.masters = 1;
         helper.assertTrue(Progression.SEAL.get().apply(p), "a seal is not");
         helper.assertTrue(c.realm() == RealmTier.PINNACLE, "Ultimate Pinnacle");
         helper.assertTrue(p.getInventory().countItem(Ascension.TALISMAN.get()) == 1, "the sky gate sends its talisman");
@@ -502,7 +507,8 @@ public class Tests {
         Player p = player(helper);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         var boar = helper.spawnWithNoFreeWill(Wild.CINDER_BOAR.get(), new BlockPos(4, 1, 4));
-        Mastery.addXp(p, Mastery.Weapon.SWORD, Mastery.XP_PER_MASTERY * Mastery.MAX_MASTERY);
+        Cultivation.of(p).trials = 1 << Mastery.Weapon.SWORD.ordinal();
+        Mastery.addXp(p, Mastery.Weapon.SWORD, Mastery.xpFor(Mastery.MAX_MASTERY));
         Cultivation.of(p).venom = 1;
         boar.hurt(p.damageSources().playerAttack(p), 10);
         helper.assertTrue(Math.abs(boar.getMaxHealth() - boar.getHealth() - 15) < 0.01f,

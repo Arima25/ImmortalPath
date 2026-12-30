@@ -127,7 +127,11 @@ public class Skills {
 
     /** The weapon art that goes with what is held, or null. */
     private static Skill artFor(Player player) {
-        return switch (Mastery.weapon(player.getMainHandItem())) {
+        return artOf(Mastery.weapon(player.getMainHandItem()));
+    }
+
+    static Skill artOf(Mastery.Weapon weapon) {
+        return switch (weapon) {
             case SWORD -> Skill.SEVERING_ARC;
             case SPEAR -> Skill.GALE_THRUST;
             case BOW -> Skill.HUNTING_STAR;
@@ -277,6 +281,7 @@ public class Skills {
         }
         c.energy -= cost(c, skill);
         c.readyAt[skill.ordinal()] = now + skill.cooldown;
+        WeaponTrial.cast(player, skill);
         return true;
     }
 
@@ -440,7 +445,8 @@ public class Skills {
         c.comboUntil = now + 40;
         if (c.combo < 3) return;
         c.combo = 0;
-        if (!spend(player, Skill.THIRD_RIPPLE)) return;
+        // a passive palm would break a weapon trial unasked
+        if (WeaponTrial.active(player) || !spend(player, Skill.THIRD_RIPPLE)) return;
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(3.5),
                 e -> e != player && e != struck && e.isAlive())) {
             target.hurt(player.damageSources().playerAttack(player), 5 + c.rank() * 2);

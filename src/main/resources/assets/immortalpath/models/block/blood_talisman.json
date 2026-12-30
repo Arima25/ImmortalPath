@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "slip": "immortalpath:block/blood_talisman",
+    "particle": "immortalpath:block/blood_talisman"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.8
+      ],
+      "to": [
+        16,
+        16,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#slip"
+        },
+        "south": {
+          "texture": "#slip"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

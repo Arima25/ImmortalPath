@@ -229,6 +229,11 @@ class CharacterScreen extends Screen {
                 };
                 lines.add(line(way).copy().withColor(0xE06070));
             }
+            if (c.realm() == RealmTier.FIVE_ENERGIES) {
+                lines.add(need("need_weapon", Progression.weaponProven(c)));
+                lines.add(need("need_alchemy", Progression.alchemist(c)));
+                lines.add(need("need_master", Progression.slewMaster(c)));
+            }
         }
         if (c.awakened) {
             lines.add(line("root", Component.translatable("root.immortalpath." + Cultivation.ROOTS[c.root])));
@@ -239,8 +244,10 @@ class CharacterScreen extends Screen {
                 Mastery.Weapon.BOW, Mastery.Weapon.FAN}) {
             // fans and umbrellas share one mastery
             String name = weapon == Mastery.Weapon.FAN ? "exotic" : weapon.name().toLowerCase(Locale.ROOT);
-            lines.add(line("mastery_" + name, Mastery.level(c, weapon)));
+            lines.add(Mastery.awaitsTrial(c, weapon) ? line("trial_" + name).copy().withColor(0xFFC848)
+                    : line("mastery_" + name, Mastery.level(c, weapon)));
         }
+        lines.add(line("alchemy", Alchemy.level(c)));
         lines.add(line("toxicity", c.toxicity));
         if (c.venom > 0) lines.add(line("venom", c.venom));
         lines.add(line("souls", c.banner.souls));
@@ -263,6 +270,11 @@ class CharacterScreen extends Screen {
         if (font.width(text) <= room) return text.getVisualOrderText();
         FormattedText cut = font.substrByWidth(text, room - font.width("..."));
         return Language.getInstance().getVisualOrder(FormattedText.composite(cut, FormattedText.of("...", text.getStyle())));
+    }
+
+    /** One of Pinnacle's demands, green once met. */
+    private static Component need(String key, boolean met) {
+        return line(key).copy().withColor(met ? 0x90D890 : 0xA0A0A0);
     }
 
     private static Component line(String key, Object... values) {

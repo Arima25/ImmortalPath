@@ -2,6 +2,7 @@ package com.immortalpath;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -192,6 +194,74 @@ public class ThunderCourtTests {
         court.step(level, List.of(caller));
         helper.assertTrue(level.getEntitiesOfClass(AzureTiger.class, AROUND.move(heart), Entity::isAlive).size() == 1,
                 "called back for a rematch");
+        clear(level, heart);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theGhostValleyKeepsItsAltar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(level.registryAccess().registryOrThrow(Registries.STRUCTURE).containsKey(
+                ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "ghost_court")), "it generates");
+        BlockPos heart = helper.absolutePos(new BlockPos(0, 1, 0)).offset(1700, 90, 0);
+        SectCourt.build(level, SectCourt.Kind.GHOST, heart, (x, z) -> heart.getY());
+        var court = (SectCourt.Heart) level.getBlockEntity(heart);
+        helper.assertTrue(court != null && court.kind() == SectCourt.Kind.GHOST, "the revival altar is its heart");
+        helper.assertTrue(level.getBlockState(heart.above(1)).is(GhostValley.RUNE.get()), "runes on the dais");
+        // the fighting ground: floored, and clear from the dais to the rim
+        for (int x = -12; x <= 12; x += 4) {
+            for (int z = -12; z <= 12; z += 4) {
+                if (x * x + z * z < 36) continue;
+                helper.assertFalse(level.getBlockState(heart.offset(x, 0, z)).isAir(), "a floor at " + x + " " + z);
+                helper.assertTrue(level.getBlockState(heart.offset(x, 1, z)).isAir()
+                        && level.getBlockState(heart.offset(x, 2, z)).isAir(), "clear at " + x + " " + z);
+            }
+        }
+        for (int i = 0; i < 10; i++) {
+            BlockPos at = SectCourt.summonPoint(heart, i);
+            helper.assertTrue(!level.getBlockState(at.below()).isAir() && level.getBlockState(at).getCollisionShape(level, at).isEmpty()
+                    && level.getBlockState(at.above()).isAir(), "solid ground for summon " + i);
+        }
+        // the way in: bridge, stair up to the gate, and out through the cliff
+        for (int z = 21; z <= 57; z++) {
+            int y = z <= 40 ? 0 : Math.min(8, z - 40);
+            helper.assertFalse(level.getBlockState(heart.offset(0, y, z)).isAir(), "underfoot at " + z);
+            helper.assertTrue(level.getBlockState(heart.offset(0, y + 2, z)).isAir(), "headroom at " + z);
+        }
+        helper.assertTrue(level.getBlockState(heart.offset(30, -8, 30)).isAir(), "a chasm");
+        helper.assertFalse(level.getBlockState(heart.offset(52, 10, 0)).isAir(), "walled by cliffs");
+
+        Player caller = helper.makeMockPlayer(GameType.SURVIVAL);
+        caller.moveTo(heart.getX() + 0.5, heart.getY() + 9, heart.getZ() + 55);
+        court.step(level, List.of(caller));
+        court.step(level, List.of(caller));
+        var guards = level.getEntitiesOfClass(SectContent.SectFighter.class, AROUND.move(heart));
+        helper.assertTrue(guards.size() >= 8 && guards.stream().noneMatch(f -> f instanceof GhostDevil),
+                "disciples posted, found " + guards.size());
+        caller.moveTo(heart.getX() + 0.5, heart.getY() + 1, heart.getZ() + 22.5);
+        court.step(level, List.of(caller));
+        var devils = level.getEntitiesOfClass(GhostDevil.class, AROUND.move(heart));
+        helper.assertTrue(devils.size() == 1 && court.bossSpawned(), "one devil");
+        GhostDevil devil = devils.get(0);
+        helper.assertTrue(devil.waiting() && heart.equals(devil.altar()) && devil.blockPosition().equals(heart.above(2)),
+                "waiting on the altar");
+        helper.assertFalse(devil.challengedBy(caller), "not from the gateway");
+        CompoundTag saved = new CompoundTag();
+        devil.addAdditionalSaveData(saved);
+        helper.assertTrue(saved.getLong("revival_altar_anchor") == heart.asLong(), "the anchor goes with her");
+
+        caller.moveTo(heart.getX() + 0.5, heart.getY() + 1, heart.getZ() + 10.5);
+        helper.assertTrue(devil.challengedBy(caller), "uninvited on the floor");
+        helper.assertFalse(devil.hurt(level.damageSources().playerAttack(caller), 5), "the first blow opens the bout");
+        helper.assertTrue(!devil.waiting() && devil.getTarget() == caller, "and she turns to it");
+
+        helper.assertTrue(SectCourt.protects(level, heart.offset(8, 0, 8)) && SectCourt.protects(level, heart.offset(3, 3, 3))
+                && SectCourt.protects(level, heart.offset(20, 3, 0)), "floor, altar and ribs are kept");
+        helper.assertFalse(SectCourt.protects(level, heart.offset(8, 3, 8)), "the open air is not");
+        var gnaw = new LivingDestroyBlockEvent(devil, heart.offset(8, 0, 8), level.getBlockState(heart.offset(8, 0, 8)));
+        helper.assertTrue(NeoForge.EVENT_BUS.post(gnaw).isCanceled(), "nothing eats it");
+        devil.discard();
+        helper.assertFalse(court.bossSpawned(), "put away unslain, she may return");
         clear(level, heart);
         helper.succeed();
     }

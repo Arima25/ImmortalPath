@@ -82,7 +82,7 @@ public class Client {
             event.registerEntityRenderer(Foes.LOOM_DISCIPLE.get(), ctx -> new FighterRenderer<>(ctx, "loom_disciple", 1f));
             event.registerEntityRenderer(Foes.LOOM_ELDER.get(), ctx -> new FighterRenderer<>(ctx, "loom_elder", 1f));
             event.registerEntityRenderer(Foes.GHOST_DISCIPLE.get(), ctx -> new FighterRenderer<>(ctx, "ghost_disciple", 1f));
-            event.registerEntityRenderer(Foes.GHOST_ELDER.get(), ctx -> new FighterRenderer<>(ctx, "ghost_elder", 1.05f));
+            event.registerEntityRenderer(Foes.GHOST_ELDER.get(), GhostDevilModel::new);
             event.registerEntityRenderer(Suruhtra.TYPE.get(), SuruhtraModel::new);
             event.registerEntityRenderer(Demons.POISONER.get(), ctx -> new FighterRenderer<>(ctx, "venom_adept", 1f));
             event.registerEntityRenderer(Demons.BLOOD.get(), ctx -> new FighterRenderer<>(ctx, "blood_cultivator", 1.05f));
@@ -255,7 +255,6 @@ public class Client {
             texture = ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "textures/entity/" + name + ".png");
             if (name.equals("thunder_elder")) addLayer(new ThunderLordClient.Robes<>(this, context.getModelSet()));
             if (name.equals("loom_elder")) addLayer(new AzureTigerClient.Body<>(this, context.getModelSet()));
-            if (name.equals("ghost_elder")) addLayer(new GhostDevilClient.Dress<>(this, context.getModelSet()));
         }
 
         @Override
@@ -265,10 +264,6 @@ public class Client {
 
         @Override
         public ResourceLocation getTextureLocation(T entity) {
-            // the Ghost Devil wears a different face in each life
-            if (entity instanceof GhostDevil devil) {
-                return ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "textures/entity/ghost_elder_" + devil.phase() + ".png");
-            }
             return texture;
         }
 

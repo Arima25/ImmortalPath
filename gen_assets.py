@@ -769,6 +769,28 @@ lang.update({
     "screen.immortalpath.way_scroll": "Needs an elder's scroll",
     "screen.immortalpath.way_seal": "Needs an elder's seal",
     "screen.immortalpath.way_gate": "The sky gate awaits",
+    "screen.immortalpath.need_weapon": "- A weapon art at 5",
+    "screen.immortalpath.need_alchemy": "- Alchemy at 5",
+    "screen.immortalpath.need_master": "- A great master felled",
+    "screen.immortalpath.alchemy": "Alchemy: %s / 10",
+    "screen.immortalpath.trial_sword": "Sword: trial awaits",
+    "screen.immortalpath.trial_spear": "Spear: trial awaits",
+    "screen.immortalpath.trial_bow": "Bow: trial awaits",
+    "screen.immortalpath.trial_exotic": "Fan: trial awaits",
+    "msg.immortalpath.alchemy": "Your alchemy deepens: level %s",
+    "msg.immortalpath.trial_ready": "Your %s art can go no further untried. Fell an elite with that weapon and nothing else.",
+    "msg.immortalpath.trial_begun": "Trial begun against %s. Do not change what you hold.",
+    "msg.immortalpath.trial_passed": "Trial passed! %s mastery is now %s",
+    "msg.immortalpath.trial_broken": "Your trial is broken: %s",
+    "msg.immortalpath.trial_switched": "you took up something else.",
+    "msg.immortalpath.trial_art": "you called on another art.",
+    "msg.immortalpath.trial_outside": "another force wounded your foe.",
+    "msg.immortalpath.trial_fled": "you left the fight.",
+    "msg.immortalpath.unworthy": "The writing stays closed. Ultimate Pinnacle still asks of you:",
+    "msg.immortalpath.need_weapon": "- a weapon art at level %s (win its trial)",
+    "msg.immortalpath.need_alchemy": "- alchemy at level %s (refine pills)",
+    "msg.immortalpath.need_master": "- victory over the master of the Thunder Court, Loom Pavilion or Ghost Valley",
+    "msg.immortalpath.master_slain": "A great master has fallen to you.",
 })
 
 # ---- the sky realm: the peak, the sealed doors, the biomes and the great beasts ----
@@ -802,6 +824,9 @@ put(A / "blockstates/sky_stairs.json", {"variants": variants})
 put(A / "models/item/sky_stairs.json", {"parent": f"{ID}:block/sky_stairs"})
 # trees take root in spirit turf
 put(RES / "data/minecraft/tags/block/dirt.json", {"values": [f"{ID}:spirit_turf"]})
+# foes from outside the mod that a weapon trial accepts; add more here
+put(D / "tags/entity_type/trial_elite.json", {"values": [f"minecraft:{n}" for n in (
+    "ravager", "evoker", "piglin_brute", "elder_guardian", "wither", "warden")]})
 
 put(D / "dimension_type/sky_isle.json", {
     "ultrawarm": False, "natural": False, "coordinate_scale": 1.0, "has_skylight": True, "has_ceiling": False,
@@ -884,6 +909,10 @@ import gen_thunder_court
 gen_thunder_court.build(A, D, put, png, lang)
 import gen_loom_court
 gen_loom_court.build(A, D, put, png, lang)
+import gen_ghost_valley
+gen_ghost_valley.build(A, D, put, png, lang)
+import gen_guide
+gen_guide.build(A, D, put, png, lang)
 import gen_foes
 gen_foes.build(A, D, ID, RES, put, png, recipe, lang, skin, noisy, fill, spawn)
 import gen_suruhtra

@@ -4,44 +4,24 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -633,8 +613,10 @@ class GhostDevilClient {
             }
             case ALTAR -> {
                 float alpha = Mth.clamp(Math.min(t / 6, (life - t) / 6), 0, 1);
-                beam(solid, m, at, at.add(0, 9 * Math.min(1, t / 8), 0), 2.2, argb(PITCH, alpha), argb(BLOOD, 0));
-                beam(glow, m, at, at.add(0, 6, 0), 0.4, argb(RED, alpha), argb(BLOOD, 0));
+                // size 2 is the common pillar; her valley's altar raises a far greater one
+                double great = size / 2;
+                beam(solid, m, at, at.add(0, 9 * great * Math.min(1, t / 8), 0), 2.2 * great, argb(PITCH, alpha), argb(BLOOD, 0));
+                beam(glow, m, at, at.add(0, 6 * great, 0), 0.4 * great, argb(RED, alpha), argb(BLOOD, 0));
                 for (int i = 0; i < 3; i++) {
                     double r = size * (1 - ((t * 0.05 + i / 3.0) % 1));
                     ring(glow, m, at, r, r + 0.14, 0.1 + i * 0.1, argb(BLOOD, alpha), argb(RED, alpha));
@@ -849,8 +831,6 @@ class GhostDevilClient {
     }
 
     static void register(IEventBus modBus) {
-        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
-                event.registerLayerDefinition(DRESS, GhostDevilClient::dress));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "ghost_flash"), (graphics, delta) -> overlay(graphics)));
         NeoForge.EVENT_BUS.addListener(GhostDevilClient::tick);
@@ -880,104 +860,5 @@ class GhostDevilClient {
                 event.setBlue(Mth.lerp(grey, event.getBlue(), 0.28f));
             }
         });
-    }
-
-    // ---- her three dresses ----
-
-    private static final ModelLayerLocation DRESS = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "ghost_dress"), "main");
-
-    private static LayerDefinition dress() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        // hair and what is worn in it
-        part(root, "hair", 0, 0, -4.5f, -9, -4.5f, 9, 4, 9, 0, 0);
-        part(root, "fall", 40, 0, -4, -5, 3.6f, 8, 13, 1, 0, 0);
-        part(root, "crown", 60, 0, -5, -10.5f, -1.5f, 10, 3, 1, 0, 0);
-        part(root, "right_pin", 84, 0, -5.8f, -9, -1, 1, 6, 1, 0, 0);
-        part(root, "left_pin", 84, 0, 4.8f, -9, -1, 1, 6, 1, 0, 0);
-        // the shroud's hood, open at the face
-        part(root, "hood_top", 60, 16, -5, -10, -4.8f, 10, 2, 10, 0, 0);
-        part(root, "hood_right", 100, 16, -5.4f, -8.5f, -4.6f, 1, 9, 9, 0, 0);
-        part(root, "hood_left", 100, 16, 4.4f, -8.5f, -4.6f, 1, 9, 9, 0, 0);
-        part(root, "hood_back", 60, 32, -5, -8.5f, 4.2f, 10, 10, 1, 0, 0);
-        // robes
-        part(root, "right_sleeve", 0, 16, -3.5f, 3, -2.5f, 5, 8, 5, 0, 0);
-        part(root, "left_sleeve", 0, 16, -1.5f, 3, -2.5f, 5, 8, 5, 0, 0);
-        part(root, "skirt", 24, 16, -5, 10, -3, 10, 12, 6, 0, 0);
-        part(root, "cape", 0, 48, -5, 0, 2.6f, 10, 15, 1, 0.12f, 0);
-        part(root, "right_ribbon", 8, 32, -5.5f, 1, 2, 2, 14, 1, 0.3f, 0.3f);
-        part(root, "left_ribbon", 8, 32, 3.5f, 1, 2, 2, 14, 1, 0.3f, -0.3f);
-        for (int i = 0; i < 3; i++) {
-            part(root, "right_claw" + i, 0, 32, -2.8f + i * 1.4f, 10, -2, 1, 3, 1, 0, 0);
-            part(root, "left_claw" + i, 0, 32, -0.8f + i * 1.4f, 10, -2, 1, 3, 1, 0, 0);
-        }
-        return LayerDefinition.create(mesh, 128, 64);
-    }
-
-    private static void part(PartDefinition root, String name, int u, int v, float x, float y, float z, float w, float h,
-                             float d, float tiltX, float tiltZ) {
-        root.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x, y, z, w, h, d),
-                PartPose.rotation(tiltX, 0, tiltZ));
-    }
-
-    /** Silk, war dress or shroud over the plain figure, and behind her whatever she has taken. */
-    static class Dress<T extends LivingEntity> extends RenderLayer<T, HumanoidModel<T>> {
-        private static final ResourceLocation[] GEAR = {texture("ghost_gear_1"), texture("ghost_gear_2"), texture("ghost_gear_3")};
-        private static final ResourceLocation EYES = texture("ghost_eyes");
-        private final ModelPart root;
-
-        Dress(RenderLayerParent<T, HumanoidModel<T>> parent, EntityModelSet models) {
-            super(parent);
-            root = models.bakeLayer(DRESS);
-        }
-
-        private static ResourceLocation texture(String name) {
-            return ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "textures/entity/" + name + ".png");
-        }
-
-        @Override
-        public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float swing, float amount,
-                           float partial, float age, float yaw, float pitch) {
-            if (entity.isInvisible() || !(entity instanceof GhostDevil devil)) return;
-            HumanoidModel<T> model = getParentModel();
-            int phase = Mth.clamp(devil.phase(), 1, 3);
-            VertexConsumer gear = buffers.getBuffer(RenderType.entityCutoutNoCull(GEAR[phase - 1]));
-            if (phase == 3) {
-                hang(pose, gear, light, model.head, "hood_top", "hood_right", "hood_left", "hood_back");
-                hang(pose, gear, light, model.body, "skirt", "cape", "right_ribbon", "left_ribbon");
-                hang(pose, gear, light, model.rightArm, "right_sleeve", "right_claw0", "right_claw1", "right_claw2");
-                hang(pose, gear, light, model.leftArm, "left_sleeve", "left_claw0", "left_claw1", "left_claw2");
-            } else {
-                hang(pose, gear, light, model.head, "hair", "fall", "right_pin");
-                if (phase == 1) hang(pose, gear, light, model.head, "crown", "left_pin");
-                hang(pose, gear, light, model.body, "skirt", "right_ribbon", "left_ribbon");
-                hang(pose, gear, light, model.rightArm, "right_sleeve");
-                hang(pose, gear, light, model.leftArm, "left_sleeve");
-            }
-            if (phase > 1) {
-                // her eyes show through the dark
-                model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(EYES)), 0xF000F0, OverlayTexture.NO_OVERLAY);
-            }
-            ItemStack taken = devil.stolen();
-            if (phase == 3 && !taken.isEmpty()) {
-                pose.pushPose();
-                model.body.translateAndRotate(pose);
-                pose.translate(-0.75, -0.35 + Math.sin(age * 0.1) * 0.08, 0.45);
-                pose.mulPose(Axis.ZP.rotationDegrees(180));
-                pose.mulPose(Axis.YP.rotationDegrees(Mth.sin(age * 0.05f) * 30));
-                pose.scale(0.9f, 0.9f, 0.9f);
-                Minecraft.getInstance().getItemRenderer().renderStatic(taken, ItemDisplayContext.FIXED, 0xF000F0,
-                        OverlayTexture.NO_OVERLAY, pose, buffers, entity.level(), entity.getId());
-                pose.popPose();
-            }
-        }
-
-        private void hang(PoseStack pose, VertexConsumer buffer, int light, ModelPart on, String... names) {
-            pose.pushPose();
-            on.translateAndRotate(pose);
-            for (String name : names) root.getChild(name).render(pose, buffer, light, OverlayTexture.NO_OVERLAY);
-            pose.popPose();
-        }
     }
 }

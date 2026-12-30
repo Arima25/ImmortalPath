@@ -63,6 +63,69 @@ public class Progression {
 
     static void register() {} // loading the class registers the items
 
+    // ---- what Ultimate Pinnacle asks beyond the gauge ----
+
+    /** Weapon mastery and alchemy a soul needs before the last mortal realm. */
+    public static final int PINNACLE_WEAPON = Mastery.TRIAL_LEVEL, PINNACLE_ALCHEMY = 5;
+
+    public static boolean weaponProven(Cultivation c) {
+        for (Mastery.Weapon weapon : Mastery.Weapon.values()) {
+            if (Mastery.level(c, weapon) >= PINNACLE_WEAPON) return true;
+        }
+        return false;
+    }
+
+    public static boolean alchemist(Cultivation c) {
+        return Alchemy.level(c) >= PINNACLE_ALCHEMY;
+    }
+
+    public static boolean slewMaster(Cultivation c) {
+        return c.masters != 0;
+    }
+
+    public static boolean worthyOfPinnacle(Cultivation c) {
+        return weaponProven(c) && alchemist(c) && slewMaster(c);
+    }
+
+    private static void refuseUnworthy(Player player, Cultivation c) {
+        player.displayClientMessage(Component.translatable("msg.immortalpath.unworthy"), false);
+        if (!weaponProven(c)) player.displayClientMessage(Component.translatable("msg.immortalpath.need_weapon", PINNACLE_WEAPON), false);
+        if (!alchemist(c)) player.displayClientMessage(Component.translatable("msg.immortalpath.need_alchemy", PINNACLE_ALCHEMY), false);
+        if (!slewMaster(c)) player.displayClientMessage(Component.translatable("msg.immortalpath.need_master"), false);
+    }
+
+    /** Who has drawn blood from each great master still standing. Not saved. */
+    private static final Map<UUID, java.util.Set<UUID>> CHALLENGERS = new HashMap<>();
+
+    private static int masterBit(LivingEntity entity) {
+        return entity instanceof ThunderLord ? 1 << SectCourt.Kind.THUNDER.ordinal()
+                : entity instanceof AzureTiger ? 1 << SectCourt.Kind.LOOM.ordinal()
+                : entity instanceof GhostDevil ? 1 << SectCourt.Kind.GHOST.ordinal() : 0;
+    }
+
+    /** A master's fall counts for everyone who fought him. */
+    @SubscribeEvent
+    public static void onMasterDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        int bit = dead.level().isClientSide ? 0 : masterBit(dead);
+        if (bit == 0) return;
+        java.util.Set<UUID> fighters = CHALLENGERS.remove(dead.getUUID());
+        if (fighters == null) fighters = new java.util.HashSet<>();
+        if (event.getSource().getEntity() instanceof Player killer) slay(killer, bit);
+        for (UUID id : fighters) {
+            Player player = dead.level().getPlayerByUUID(id);
+            if (player != null) slay(player, bit);
+        }
+    }
+
+    private static void slay(Player player, int bit) {
+        Cultivation c = Cultivation.of(player);
+        if ((c.masters & bit) != 0) return;
+        c.masters |= bit;
+        player.displayClientMessage(Component.translatable("msg.immortalpath.master_slain"), false);
+        Network.sync(player);
+    }
+
     // ---- the gauge ----
 
     public static boolean bottlenecked(Cultivation c) {
@@ -145,6 +208,10 @@ public class Progression {
                 tell(player, problem);
                 return false;
             }
+            if (next == RealmTier.PINNACLE && !worthyOfPinnacle(c)) {
+                refuseUnworthy(player, c);
+                return false;
+            }
             breakthrough(player, next);
             return true;
         }
@@ -203,6 +270,9 @@ public class Progression {
     @SubscribeEvent
     public static void onHit(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
+        if (!target.level().isClientSide && masterBit(target) != 0 && event.getSource().getEntity() instanceof Player fighter) {
+            CHALLENGERS.computeIfAbsent(target.getUUID(), id -> new java.util.HashSet<>()).add(fighter.getUUID());
+        }
         // a direct blow from the hand, not an arrow or an art
         if (!(event.getSource().getDirectEntity() instanceof Player player) || player.level().isClientSide
                 || !(target instanceof Enemy)) return;

@@ -7,6 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.material.FogType;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -16,9 +20,11 @@ import org.joml.Matrix4f;
 import java.util.Random;
 
 /**
- * What moves about the two courts, all of it for show and drawn from the heart block, so it goes when the heart does.
+ * What moves about the courts, all of it for show and drawn from the heart block, so it goes when the heart does.
  * Over the thunder court: golden rune rings turning against one another above the hall, and arcs of lightning. At the
  * Loom: the azure waterfall and its spray, mist under the platform by day, starlight off the five pillars by night.
+ * In the Ghost Valley: fog that closes in, the altar's black flame and rune rings, eyes on the cliffs, wandering souls
+ * and a pale figure that is gone when you look for it up close.
  */
 class SectCourtClient {
     private static final int GOLD = 0xf6c04a, PALE = 0xfff1b0, WHITE = 0xfffbe8;
@@ -30,6 +36,8 @@ class SectCourtClient {
     static void register(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerBlockEntityRenderer(SectCourt.HEART.get(), context -> new Sky()));
+        NeoForge.EVENT_BUS.addListener(SectCourtClient::fogRange);
+        NeoForge.EVENT_BUS.addListener(SectCourtClient::fogColour);
     }
 
     private static class Sky implements BlockEntityRenderer<SectCourt.Heart> {
@@ -38,6 +46,12 @@ class SectCourtClient {
                 int overlay) {
             if (heart.getLevel() == null) return;
             float time = (heart.getLevel().getGameTime() % 240000) + partial;
+            if (heart.kind() == SectCourt.Kind.GHOST) {
+                valley = heart.getBlockPos();
+                seen = heart.getLevel().getGameTime();
+                ghost(buffers.getBuffer(RenderType.debugQuads()), pose, heart.getBlockPos(), time);
+                return;
+            }
             if (heart.kind() == SectCourt.Kind.LOOM) {
                 long day = heart.getLevel().getDayTime() % 24000;
                 loom(buffers.getBuffer(RenderType.debugQuads()), pose, time, day < 13000 || day > 23000);
@@ -68,6 +82,177 @@ class SectCourtClient {
         public AABB getRenderBoundingBox(SectCourt.Heart heart) {
             return AABB.INFINITE;
         }
+    }
+
+    // ---- the Ghost Valley ----
+
+    /** The altar last drawn, and when: the fog gathers about it. */
+    private static BlockPos valley;
+    private static long seen;
+
+    private static final int FOG = 0x6f8a8c, SOOT = 0x0a0408, GORE = 0xc0101c, SOUL = 0x9ff5d8, PALLOR = 0xdfe6e2;
+
+    /** How deep in the valley the camera is: 0 outside, 1 well within the walls. */
+    private static float depth() {
+        Minecraft mc = Minecraft.getInstance();
+        if (valley == null || mc.level == null || mc.level.getGameTime() - seen > 40) return 0;
+        Vec3 at = mc.gameRenderer.getMainCamera().getPosition();
+        double x = at.x - valley.getX(), y = at.y - valley.getY(), z = at.z - valley.getZ();
+        if (y < -30 || y > 60) return 0;
+        return (float) Mth.clamp((72 - Math.max(Math.abs(x), Math.abs(z))) / 20, 0, 1);
+    }
+
+    private static void fogRange(ViewportEvent.RenderFog event) {
+        float depth = depth();
+        if (depth <= 0 || event.getType() != FogType.NONE) return;
+        event.setNearPlaneDistance(Mth.lerp(depth, event.getNearPlaneDistance(), 4));
+        event.setFarPlaneDistance(Mth.lerp(depth, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), 92)));
+        event.setCanceled(true);
+    }
+
+    private static void fogColour(ViewportEvent.ComputeFogColor event) {
+        float depth = depth();
+        if (depth <= 0) return;
+        event.setRed(Mth.lerp(depth, event.getRed(), 0.07f));
+        event.setGreen(Mth.lerp(depth, event.getGreen(), 0.11f));
+        event.setBlue(Mth.lerp(depth, event.getBlue(), 0.12f));
+    }
+
+    private static void ghost(VertexConsumer b, PoseStack pose, BlockPos heart, float time) {
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
+                .subtract(heart.getX() + 0.5, heart.getY(), heart.getZ() + 0.5);
+        pose.pushPose();
+        pose.translate(0.5, 0, 0.5);
+        Matrix4f m = pose.last().pose();
+        chasmFog(b, m, time);
+        altar(b, m, eye, time);
+        eyes(b, m, eye, time);
+        souls(b, m, eye, time);
+        apparition(b, m, eye, time);
+        pose.popPose();
+    }
+
+    /** Teal-grey banks lying in the chasm, below the bridges and about the ribcage. */
+    private static void chasmFog(VertexConsumer b, Matrix4f m, float time) {
+        for (int ribbon = 0; ribbon < 7; ribbon++) {
+            double radius = 22.5 + ribbon * 2.9, height = -2.5 - (ribbon * 5 % 11);
+            double turn = time * 0.0014 * (ribbon % 2 == 0 ? 1 : -1);
+            for (int i = 0; i < 64; i++) {
+                double a = turn + ribbon * 2.3 + i * 0.075, c = a + 0.075;
+                Vec3 p1 = drift(a, radius, height, time), p2 = drift(c, radius, height, time);
+                float a1 = thick(i, ribbon), a2 = thick(i + 1, ribbon);
+                fade(b, m, p1, p2, -2.5, FOG, a1, a2);
+                fade(b, m, p1, p2, 3.2, FOG, a1, a2);
+            }
+        }
+    }
+
+    private static float thick(int i, int ribbon) {
+        return (float) (0.34 * Math.sin(Math.PI * i / 64) * (0.6 + 0.4 * Math.sin(i * 0.7 + ribbon * 1.9)));
+    }
+
+    /**
+     * Rune rings beating out from the altar and ash rising off it. While nobody stands near, a black and crimson flame
+     * writhes above it. It is gone inside the ribs, so it never stands between a fighter and what they must read.
+     */
+    private static void altar(VertexConsumer b, Matrix4f m, Vec3 eye, float time) {
+        double beat = (time % 90) / 90;
+        for (int k = 0; k < 2; k++) {
+            double life = (beat + k * 0.12) % 1, radius = 4 + 13 * life;
+            Vec3 centre = new Vec3(0, 1.07 + k * 0.01, 0);
+            int ink = ThunderLordClient.argb(GORE, (float) (0.75 * (1 - life)));
+            band(b, m, centre, radius - 0.16, radius, ink);
+            band(b, m, centre, radius - 1.1, radius - 1.0, ink);
+            // strokes of script between the two lines, turning slowly
+            for (int g = 0; g < 28; g++) {
+                double angle = time * 0.004 * (k == 0 ? 1 : -1) + g * Math.PI / 14;
+                beam(b, m, polar(centre, angle, radius - 0.9), polar(centre, angle + (g % 3 - 1) * 0.06, radius - 0.3), 0.14, ink);
+            }
+        }
+        Random random = new Random(17);
+        for (int i = 0; i < 46; i++) {
+            double life = (random.nextDouble() + time * 0.0045) % 1, a = random.nextDouble() * 6.28 + life * 3;
+            double r = 0.5 + random.nextDouble() * 4;
+            Vec3 at = new Vec3(Math.cos(a) * r, 1.2 + life * 9, Math.sin(a) * r);
+            beam(b, m, at, at.add(0, 0.13, 0), 0.13,
+                    ThunderLordClient.argb(i % 4 == 0 ? GORE : SOOT, (float) Math.sin(Math.PI * life)));
+        }
+        float wake = (float) Mth.clamp((Math.sqrt(eye.x * eye.x + eye.z * eye.z) - 21) / 8, 0, 1);
+        if (wake <= 0) return;
+        for (int strand = 0; strand < 6; strand++) {
+            Vec3 last = new Vec3(0, 2, 0);
+            for (int i = 1; i <= 16; i++) {
+                double up = i / 16.0, a = time * 0.07 + strand * 1.05 + up * 5;
+                double r = Math.sin(Math.PI * up) * (1.3 + 0.5 * Math.sin(time * 0.05 + strand)) + 0.1;
+                Vec3 next = new Vec3(Math.cos(a) * r, 2 + up * 13, Math.sin(a) * r);
+                beam(b, m, last, next, 0.95 * (1 - up) + 0.1,
+                        ThunderLordClient.argb(strand % 3 == 0 ? GORE : SOOT, wake * (float) (1 - up * 0.6)));
+                last = next;
+            }
+        }
+        beam(b, m, new Vec3(0, 3, 0), new Vec3(0, 4.6, 0), 0.7, ThunderLordClient.argb(0xff3038, wake * 0.9f));
+    }
+
+    /** Pairs of red eyes on the cliffs that blink, and close for good when you come near. */
+    private static void eyes(VertexConsumer b, Matrix4f m, Vec3 eye, float time) {
+        Random random = new Random(23);
+        for (int i = 0; i < 14; i++) {
+            double a = random.nextDouble() * 6.28, height = 2 + random.nextDouble() * 20, radius = 39.5;
+            double cycle = (time + random.nextInt(600)) % (260 + i * 23);
+            Vec3 at = new Vec3(Math.cos(a) * radius, height, Math.sin(a) * radius);
+            if (cycle > 90 || cycle > 40 && cycle < 46 || eye.distanceTo(at) < 16) continue;
+            Vec3 across = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(0.28);
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 one = at.add(across.scale(s));
+                beam(b, m, one, one.add(0, 0.14, 0), 0.2, ThunderLordClient.argb(0xff2018, 0.95f));
+            }
+        }
+    }
+
+    /** Small lost lights wandering over the chasm. */
+    private static void souls(VertexConsumer b, Matrix4f m, Vec3 eye, float time) {
+        for (int i = 0; i < 16; i++) {
+            double a = i * 2.4 + time * 0.0025 * (i % 3 - 1), radius = 24 + i % 7 * 2.6;
+            double y = -6 + i % 5 * 3 + Math.sin(time * 0.03 + i) * 1.4;
+            Vec3 at = polar(new Vec3(0, y, 0), a, radius);
+            float alpha = 0.55f + 0.35f * (float) Math.sin(time * 0.09 + i * 1.7);
+            beam(b, m, at, at.add(0, 0.34, 0), 0.26, ThunderLordClient.argb(SOUL, alpha));
+            beam(b, m, at.add(0, -0.6, 0), at, 0.09, ThunderLordClient.argb(SOUL, alpha * 0.4f));
+        }
+    }
+
+    /** Where she has been seen standing: on the bridges, the ledges, the fortress terrace. */
+    private static final double[][] HAUNTS = {{0, 1, 34}, {-30, 1, 0}, {31, 1, 1}, {-14, 11, -31.5}, {13, 11, -31.5},
+            {-38, 1, 8}, {0, 9, 52}, {38, 1, -9}};
+
+    /** A pale figure, black hair over its face, that stands quite still and is gone when you draw near. */
+    private static void apparition(VertexConsumer b, Matrix4f m, Vec3 eye, float time) {
+        int turn = (int) (time / 340);
+        float t = time % 340;
+        double[] spot = HAUNTS[Math.floorMod(turn * 5 + 3, HAUNTS.length)];
+        Vec3 feet = new Vec3(spot[0], spot[1], spot[2]);
+        float alpha = (float) Math.min(Mth.clamp(Math.min(t / 30, (220 - t) / 12), 0, 1),
+                Mth.clamp((eye.distanceTo(feet) - 11) / 6, 0, 1)) * 0.85f;
+        if (alpha <= 0) return;
+        // always turned to whoever looks
+        Vec3 front = new Vec3(eye.x - feet.x, 0, eye.z - feet.z).normalize(), side = new Vec3(-front.z, 0, front.x);
+        double sway = Math.sin(time * 0.02) * 0.06;
+        sheet(b, m, feet, side, 0.55, 0.3, 0.25, 1.55, PALLOR, alpha);
+        sheet(b, m, feet.add(side.scale(0.38)), side, 0.1, 0.09, 0.7, 1.5, PALLOR, alpha);
+        sheet(b, m, feet.add(side.scale(-0.38)), side, 0.1, 0.09, 0.7, 1.5, PALLOR, alpha);
+        Vec3 head = feet.add(side.scale(sway));
+        sheet(b, m, head.add(front.scale(0.01)), side, 0.2, 0.18, 1.55, 2.0, PALLOR, alpha);
+        sheet(b, m, head.add(front.scale(0.03)), side, 0.27, 0.22, 1.2, 2.08, 0x050307, alpha);
+        sheet(b, m, head.add(front.scale(0.05)), side, 0.07, 0.07, 1.5, 1.95, PALLOR, alpha);
+        sheet(b, m, head.add(front.scale(0.07)).add(side.scale(0.03)), side, 0.025, 0.025, 1.78, 1.83, 0xff2018, alpha);
+    }
+
+    /** A flat upright shape facing along the front, its width given at foot and top. */
+    private static void sheet(VertexConsumer b, Matrix4f m, Vec3 at, Vec3 side, double low, double high, double from,
+            double to, int color, float alpha) {
+        int argb = ThunderLordClient.argb(color, alpha);
+        quad(b, m, at.add(side.scale(low)).add(0, from, 0), at.add(side.scale(-low)).add(0, from, 0),
+                at.add(side.scale(-high)).add(0, to, 0), at.add(side.scale(high)).add(0, to, 0), argb);
     }
 
     // ---- the Loom ----

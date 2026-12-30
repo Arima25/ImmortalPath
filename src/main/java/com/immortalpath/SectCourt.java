@@ -53,6 +53,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -74,8 +75,9 @@ import java.util.UUID;
 import java.util.function.IntBinaryOperator;
 
 /**
- * The great sects' seats above the mountains: a stair up from the land, disciples on the way, an arena where the
- * master waits, a hall behind. The pieces are written by gen_thunder_court.py and gen_loom_court.py.
+ * The great sects' seats: a stair up from the land, disciples on the way, an arena where the master waits, a hall
+ * behind. Two float above the mountains; the Ghost Valley lies in a chasm it cuts for itself. The pieces are written by
+ * gen_thunder_court.py, gen_loom_court.py and gen_ghost_valley.py.
  *
  * <p>The heart block in the arena floor runs a court: it posts the disciples, sets the master in his place once, and
  * guards the arena while he lives. A sect's invitation makes its disciples let the bearer pass until one is struck.
@@ -93,53 +95,90 @@ public class SectCourt {
 
     public enum Kind {
         /** The Gilded Thunder Court and Thunder Lord Kang. */
-        THUNDER("thunder", 56, new int[][]{{-4, 1, 53}, {4, 1, 53}, {-7, 1, 46}, {7, 1, 46}, {-3, 1, 28}, {3, 1, 28},
+        THUNDER("thunder", 56, 0, new int[][]{{-4, 1, 53}, {4, 1, 53}, {-7, 1, 46}, {7, 1, 46}, {-3, 1, 28}, {3, 1, 28},
                 {-42, 1, 6}, {-38, 1, 2}, {42, 1, 6}, {38, 1, 2}}),
         /** The Cerulean Loom Pavilion and Lan Zhen, the Azure Tiger. */
-        LOOM("loom", 41, new int[][]{{-3, 1, 37}, {3, 1, 37}, {-3, 1, 24}, {3, 1, 24}, {33, 1, -4}, {39, 1, 4},
+        LOOM("loom", 41, 0, new int[][]{{-3, 1, 37}, {3, 1, 37}, {-3, 1, 24}, {3, 1, 24}, {33, 1, -4}, {39, 1, 4},
                 {45, 1, -2}, {-3, 1, -30}, {3, 21, -50},
                 // patrols on the landings of the winding stair, wherever it is long enough to have them
-                {4, -15, 59}, {4, -31, 82}, {4, -47, 105}});
+                {4, -15, 59}, {4, -31, 82}, {4, -47, 105}}),
+        /** The Ghost Valley and the White Bone Ghost Devil. Its disciples stand well back from the altar. */
+        GHOST("ghost", 58, 8, new int[][]{{-2, 9, 53}, {2, 9, 53}, {-2, 1, 37}, {2, 1, 37}, {36, 1, 2}, {37, 1, -2},
+                {-36, 1, 2}, {-37, 1, -2}, {-10, 11, -31}, {10, 11, -31}});
 
         public final String sect;
-        final int stairZ;
+        /** Where the stair outside begins: how far south, and how high above the heart. */
+        final int stairZ, stairY;
         final int[][] posts;
 
-        Kind(String sect, int stairZ, int[][] posts) {
+        Kind(String sect, int stairZ, int stairY, int[][] posts) {
             this.sect = sect;
             this.stairZ = stairZ;
+            this.stairY = stairY;
             this.posts = posts;
         }
 
         public HeartBlock heart() {
-            return (this == THUNDER ? HEART_BLOCK : AZURE_HEART_BLOCK).get();
+            return (switch (this) {
+                case THUNDER -> HEART_BLOCK;
+                case LOOM -> AZURE_HEART_BLOCK;
+                case GHOST -> GHOST_HEART_BLOCK;
+            }).get();
         }
 
         public Item invitation() {
-            return (this == THUNDER ? INVITATION : AZURE_INVITATION).get();
+            return (switch (this) {
+                case THUNDER -> INVITATION;
+                case LOOM -> AZURE_INVITATION;
+                case GHOST -> GHOST_INVITATION;
+            }).get();
         }
 
         EntityType<SectContent.SectFighter> disciple() {
-            return (this == THUNDER ? Foes.THUNDER_DISCIPLE : Foes.LOOM_DISCIPLE).get();
+            return (switch (this) {
+                case THUNDER -> Foes.THUNDER_DISCIPLE;
+                case LOOM -> Foes.LOOM_DISCIPLE;
+                case GHOST -> Foes.GHOST_DISCIPLE;
+            }).get();
         }
 
         EntityType<SectContent.SectFighter> master() {
-            return (this == THUNDER ? Foes.THUNDER_ELDER : Foes.LOOM_ELDER).get();
+            return (switch (this) {
+                case THUNDER -> Foes.THUNDER_ELDER;
+                case LOOM -> Foes.LOOM_ELDER;
+                case GHOST -> Foes.GHOST_ELDER;
+            }).get();
         }
 
         /** Where the master waits, from the heart. */
         BlockPos seat() {
-            return this == THUNDER ? new BlockPos(0, 3, -24) : new BlockPos(0, 1, 0);
+            return switch (this) {
+                case THUNDER -> new BlockPos(0, 3, -24);
+                case LOOM -> new BlockPos(0, 1, 0);
+                case GHOST -> new BlockPos(0, 2, 0);
+            };
+        }
+
+        /** What its lines to a comer are filed under. */
+        String voice() {
+            return this == LOOM ? "azure" : sect;
         }
 
         /** Whether this place is within the walls, where stepping brings the master out. */
         boolean within(int x, int y, int z) {
+            if (this == GHOST) return y >= -2 && y <= 14 && x * x + z * z <= 23 * 23;
             if (y < 0 || y > 14) return false;
             return this == THUNDER ? Math.abs(x) <= 21 && z >= -27 && z <= 22 : x * x + z * z <= 26 * 26;
         }
 
         /** What of the arena is kept whole while the master lives. */
         boolean keeps(int x, int y, int z) {
+            if (this == GHOST) {
+                int flat = x * x + z * z;
+                // the floor, the altar with its obelisks, and the ribs that ring them
+                return y >= 0 && y <= 1 && flat <= 22 * 22 || y >= 0 && y <= 5 && Math.abs(x) <= 4 && Math.abs(z) <= 4
+                        || y >= 0 && y <= 16 && flat >= 14 * 14 && flat <= 23 * 23;
+            }
             if (this == THUNDER) {
                 boolean floor = y == 0 && Math.abs(x) <= 22 && Math.abs(z) <= 22;
                 return floor || y >= 0 && y <= SPIRE && Math.abs(Math.abs(x) - ARENA) <= 1 && Math.abs(Math.abs(z) - ARENA) <= 1;
@@ -171,6 +210,8 @@ public class SectCourt {
             STRUCTURES.register("thunder_court", () -> () -> Compound.THUNDER);
     private static final DeferredHolder<StructureType<?>, StructureType<Compound>> LOOM_TYPE =
             STRUCTURES.register("loom_court", () -> () -> Compound.LOOM);
+    private static final DeferredHolder<StructureType<?>, StructureType<Compound>> GHOST_TYPE =
+            STRUCTURES.register("ghost_court", () -> () -> Compound.GHOST);
     private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
             PIECES.register("sect_court", () -> (StructurePieceType.StructureTemplateType) Piece::new);
 
@@ -181,18 +222,23 @@ public class SectCourt {
 
     public static final DeferredBlock<HeartBlock> HEART_BLOCK = heartBlock("thunder_anchor", Kind.THUNDER);
     public static final DeferredBlock<HeartBlock> AZURE_HEART_BLOCK = heartBlock("azure_anchor", Kind.LOOM);
+    /** The revival altar: the Ghost Devil's third life rises from here. */
+    public static final DeferredBlock<HeartBlock> GHOST_HEART_BLOCK = heartBlock("revival_altar_anchor", Kind.GHOST);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Heart>> HEART =
             BLOCK_ENTITIES.register("sect_anchor", () -> BlockEntityType.Builder
-                    .of(Heart::new, HEART_BLOCK.get(), AZURE_HEART_BLOCK.get()).build(null));
+                    .of(Heart::new, HEART_BLOCK.get(), AZURE_HEART_BLOCK.get(), GHOST_HEART_BLOCK.get()).build(null));
     public static final DeferredItem<Item> INVITATION = SectContent.ITEMS.registerSimpleItem("thunder_invitation",
             new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> AZURE_INVITATION = SectContent.ITEMS.registerSimpleItem("azure_invitation",
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> GHOST_INVITATION = SectContent.ITEMS.registerSimpleItem("ghost_invitation",
             new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     /** Laid on the Loom's heart after its master has fallen, it calls him back for another bout. */
     public static final DeferredItem<Item> CHALLENGE = SectContent.ITEMS.registerSimpleItem("azure_challenge",
             new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
 
     static void register(IEventBus modBus) {
+        GhostValley.init();
         STRUCTURES.register(modBus);
         PIECES.register(modBus);
         BLOCK_ENTITIES.register(modBus);
@@ -222,6 +268,17 @@ public class SectCourt {
             parts.add(part(heart, "thunder_court/thunder_pagoda_west", -52, -16, -10));
             parts.add(part(heart, "thunder_court/thunder_pagoda_east", 32, -16, -10));
             parts.add(part(heart, "thunder_court/thunder_gate", -15, -14, 43));
+        } else if (kind == Kind.GHOST) {
+            // the corners of gen_ghost_valley.py's cuts
+            parts.add(part(heart, "ghost_court/ghost_altar_arena", -23, -18, -23));
+            parts.add(part(heart, "ghost_court/ghost_fortress_hall", -23, -18, -57));
+            parts.add(part(heart, "ghost_court/ghost_bridge_path", -23, -18, 24));
+            parts.add(part(heart, "ghost_court/ghost_side_shrine_west", -57, -18, -23));
+            parts.add(part(heart, "ghost_court/ghost_side_shrine_east", 24, -18, -23));
+            parts.add(part(heart, "ghost_court/ghost_cliff_northwest", -57, -18, -57));
+            parts.add(part(heart, "ghost_court/ghost_cliff_northeast", 24, -18, -57));
+            parts.add(part(heart, "ghost_court/ghost_cliff_southwest", -57, -18, 24));
+            parts.add(part(heart, "ghost_court/ghost_cliff_southeast", 24, -18, 24));
         } else {
             parts.add(part(heart, "loom_court/azure_main_hall", -30, -28, -64));
             parts.add(part(heart, "loom_court/azure_bridge_waterfall", -30, -22, -39));
@@ -231,7 +288,11 @@ public class SectCourt {
         }
         int flights = flights(kind, heart, ground);
         for (int i = 0; i < (flights < 0 ? MAX_FLIGHTS : flights); i++) {
-            int y = -FLIGHT * i, z = flightStart(kind, i), x = flightShift(kind, i);
+            int y = kind.stairY - FLIGHT * i, z = flightStart(kind, i), x = flightShift(kind, i);
+            if (kind == Kind.GHOST) {
+                parts.add(part(heart, "ghost_court/ghost_stair", -4, y - 11, z));
+                continue;
+            }
             if (kind == Kind.THUNDER) {
                 parts.add(part(heart, "thunder_court/thunder_stair", -3, y - 11, z));
                 continue;
@@ -258,7 +319,7 @@ public class SectCourt {
     public static int flights(Kind kind, BlockPos heart, IntBinaryOperator ground) {
         for (int i = 0; i < MAX_FLIGHTS; i++) {
             int x = heart.getX() + flightShift(kind, i), z = heart.getZ() + flightStart(kind, i) + FLIGHT - 1;
-            if (ground.applyAsInt(x, z) - 1 >= heart.getY() - FLIGHT * (i + 1)) return i + 1;
+            if (ground.applyAsInt(x, z) - 1 >= heart.getY() + kind.stairY - FLIGHT * (i + 1)) return i + 1;
         }
         return -1;
     }
@@ -284,6 +345,10 @@ public class SectCourt {
         int z = from.getZ() - kind.stairZ - 40;
         int y = Mth.clamp(ground.applyAsInt(from.getX(), z + kind.stairZ + 39) + 39, level.getMinBuildHeight() + 40,
                 level.getMaxBuildHeight() - 60);
+        // the valley sits in the land, its floor level with it
+        if (kind == Kind.GHOST) {
+            y = Math.max(level.getMinBuildHeight() + 20, ground.applyAsInt(from.getX(), z + kind.stairZ + 39) - 1);
+        }
         BlockPos heart = new BlockPos(from.getX(), y, z);
         build(level, kind, heart, ground);
         return heart;
@@ -292,6 +357,7 @@ public class SectCourt {
     public static class Compound extends Structure {
         public static final MapCodec<Compound> THUNDER = simpleCodec(s -> new Compound(s, Kind.THUNDER));
         public static final MapCodec<Compound> LOOM = simpleCodec(s -> new Compound(s, Kind.LOOM));
+        public static final MapCodec<Compound> GHOST = simpleCodec(s -> new Compound(s, Kind.GHOST));
         private final Kind kind;
 
         public Compound(StructureSettings settings, Kind kind) {
@@ -305,13 +371,23 @@ public class SectCourt {
             IntBinaryOperator ground = (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
                     context.heightAccessor(), context.randomState());
             // the start chunk lies in the middle of hall and stair together, so both stay within reach of it
-            int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ() - 48;
-            int highest = 0;
+            int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ();
+            // the floating courts' halls and stairs lie to either side of the start chunk; the valley is centred on it
+            if (kind != Kind.GHOST) z -= 48;
+            int highest = 0, lowest = Integer.MAX_VALUE;
             for (int dx = -50; dx <= 50; dx += 25) {
-                for (int dz = -50; dz <= 50; dz += 25) highest = Math.max(highest, ground.applyAsInt(x + dx, z + dz));
+                for (int dz = -50; dz <= 50; dz += 25) {
+                    int here = ground.applyAsInt(x + dx, z + dz);
+                    highest = Math.max(highest, here);
+                    lowest = Math.min(lowest, here);
+                }
             }
             int y;
-            if (kind == Kind.THUNDER) {
+            if (kind == Kind.GHOST) {
+                // sunk into quiet, low land: its own cliffs make the ravine
+                y = Mth.clamp(ground.applyAsInt(x, z) - 1, 64, 95);
+                if (highest - y > 14 || y - lowest > 14) return Optional.empty();
+            } else if (kind == Kind.THUNDER) {
                 // above every peak it covers, and high above the foot of its stair
                 y = Mth.clamp(Math.max(highest + 12, ground.applyAsInt(x, z + kind.stairZ + 14) + 24), 150, 230);
                 if (y - highest < 6) return Optional.empty();
@@ -331,7 +407,11 @@ public class SectCourt {
 
         @Override
         public StructureType<?> type() {
-            return (kind == Kind.THUNDER ? THUNDER_TYPE : LOOM_TYPE).get();
+            return (switch (kind) {
+                case THUNDER -> THUNDER_TYPE;
+                case LOOM -> LOOM_TYPE;
+                case GHOST -> GHOST_TYPE;
+            }).get();
         }
     }
 
@@ -501,14 +581,15 @@ public class SectCourt {
             master.enthrone(worldPosition);
             bossSpawned = true;
             setChanged();
-            player.displayClientMessage(Component.translatable((kind == Kind.THUNDER ? "thunder" : "azure") + ".immortalpath."
+            player.displayClientMessage(Component.translatable(kind.voice() + ".immortalpath."
                     + (welcomed(player, worldPosition.asLong(), kind) ? "guest" : "intruder")), false);
         }
 
         /** The sect's bells answer whoever steps into the court. */
         private void chime(Player player) {
             if (player instanceof ServerPlayer server) {
-                server.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 0.35f, kind() == Kind.THUNDER ? 1.6f : 1.1f);
+                server.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 0.35f,
+                        kind() == Kind.THUNDER ? 1.6f : kind() == Kind.LOOM ? 1.1f : 0.5f);
                 server.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 0.8f, 0.7f);
             }
         }
@@ -517,6 +598,10 @@ public class SectCourt {
         private void rumble(ServerLevel level, List<? extends Player> players) {
             long now = level.getGameTime();
             if (now < nextRumble) return;
+            if (kind() == Kind.GHOST) {
+                haunt(level, players, now);
+                return;
+            }
             boolean thunder = kind() == Kind.THUNDER;
             nextRumble = now + (thunder ? 140 + level.random.nextInt(160) : 30);
             boolean note = !thunder && level.random.nextInt(6) == 0;
@@ -535,6 +620,37 @@ public class SectCourt {
                         server.playNotifySound((flute ? SoundEvents.NOTE_BLOCK_FLUTE : SoundEvents.NOTE_BLOCK_BASEDRUM).value(),
                                 SoundSource.AMBIENT, 0.25f, flute ? 0.7f + level.random.nextInt(4) * 0.12f : 1.8f);
                     }
+                }
+            }
+        }
+
+        /** The last string plucked in the valley, for its echo. */
+        private float pluck;
+
+        /** Wind in the canyon, something whispering, and now and then one string of a pipa, answered by the rock. */
+        private void haunt(ServerLevel level, List<? extends Player> players, long now) {
+            RandomSource random = level.random;
+            nextRumble = now + 20;
+            boolean echo = pluck > 0, string = !echo && random.nextInt(6) == 0;
+            // a pentatonic handful, low
+            float[] notes = {0.5f, 0.561f, 0.667f, 0.749f, 0.891f, 1};
+            float pitch = echo ? pluck : notes[random.nextInt(notes.length)];
+            pluck = string ? pitch : 0;
+            for (Player player : players) {
+                if (!inside.contains(player.getUUID()) || !(player instanceof ServerPlayer server)) continue;
+                if (string || echo) {
+                    server.playNotifySound(SoundEvents.NOTE_BLOCK_BANJO.value(), SoundSource.AMBIENT, echo ? 0.18f : 0.55f, pitch);
+                }
+                if (random.nextInt(5) == 0) {
+                    server.playNotifySound(SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, 0.08f, 0.5f + random.nextFloat() * 0.2f);
+                }
+                if (random.nextInt(9) == 0) {
+                    server.playNotifySound(SoundEvents.SOUL_ESCAPE.value(), SoundSource.AMBIENT, 0.9f, 0.5f + random.nextFloat() * 0.4f);
+                }
+                if (random.nextInt(14) == 0) server.playNotifySound(SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 0.5f, 0.7f);
+                // by the altar, something beats
+                if (!bossDead && server.blockPosition().closerThan(worldPosition, 14)) {
+                    server.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.5f, 0.8f);
                 }
             }
         }
@@ -582,6 +698,18 @@ public class SectCourt {
     @SubscribeEvent
     public static void explode(ExplosionEvent.Detonate event) {
         event.getAffectedBlocks().removeIf(pos -> protects(event.getLevel(), pos));
+    }
+
+    /** A summoned beast that eats stone may not eat the arena. */
+    @SubscribeEvent
+    public static void gnawing(LivingDestroyBlockEvent event) {
+        if (protects(event.getEntity().level(), event.getPos())) event.setCanceled(true);
+    }
+
+    /** One of the ten places along the inner edge of the ribs where the Ghost Devil's summons rise. */
+    public static BlockPos summonPoint(BlockPos heart, int i) {
+        double angle = Math.PI * 2 * Math.floorMod(i, 10) / 10 + Math.PI / 10;
+        return heart.offset((int) Math.round(Math.cos(angle) * 17), 1, (int) Math.round(Math.sin(angle) * 17));
     }
 
     @SubscribeEvent

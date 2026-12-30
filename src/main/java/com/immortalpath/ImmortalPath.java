@@ -31,6 +31,8 @@ public class ImmortalPath {
         modBus.addListener(Network::register);
         NeoForge.EVENT_BUS.register(Skills.class);
         NeoForge.EVENT_BUS.register(Mastery.class);
+        NeoForge.EVENT_BUS.register(WeaponTrial.class);
+        NeoForge.EVENT_BUS.register(Alchemy.class);
         Regression.register(modBus);
         NeoForge.EVENT_BUS.register(Regression.class);
         Artifact.register(modBus);
@@ -55,6 +57,7 @@ public class ImmortalPath {
         IsleBeasts.register(modBus);
         SectCompounds.register(modBus);
         SectCourt.register(modBus);
+        Guide.register();
         NeoForge.EVENT_BUS.register(Guard.class);
         NeoForge.EVENT_BUS.register(AzureTiger.class);
         NeoForge.EVENT_BUS.register(GhostDevil.class);
