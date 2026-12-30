@@ -1602,4 +1602,23 @@ public class Tests {
                 .orElse(false), "the jian is still forged from vanilla materials");
         helper.succeed();
     }
+
+    /** Text added to the English file alone would show in English to Chinese players: rerun gen_assets.py. */
+    @GameTest(template = "empty")
+    public static void everyEnglishLineHasChinese(GameTestHelper helper) {
+        var english = lang("en_us");
+        var chinese = lang("zh_cn");
+        helper.assertTrue(english.keySet().equals(chinese.keySet()), "zh_cn.json and en_us.json have different keys");
+        helper.succeed();
+    }
+
+    private static com.google.gson.JsonObject lang(String code) {
+        var path = "/assets/" + ImmortalPath.MODID + "/lang/" + code + ".json";
+        try (var in = Tests.class.getResourceAsStream(path)) {
+            return com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
 }

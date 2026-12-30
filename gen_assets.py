@@ -1089,3 +1089,7 @@ lang.update({
 png(A / "textures/item/white_bone_seal.png", orb((236, 228, 206), [(6, 6), (7, 6), (9, 6), (10, 6), (8, 8), (6, 10), (8, 10), (10, 10)]))
 put(A / "models/item/white_bone_seal.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ID}:item/white_bone_seal"}})
 put(A / "lang/en_us.json", lang)
+
+# last, so that every English line above has its Chinese one
+import gen_zh
+gen_zh.build(A, put, lang)
