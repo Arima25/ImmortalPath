@@ -148,6 +148,8 @@ public class SkyIsle {
 
         public BlockState at(int y) {
             if (outside) return Blocks.AIR.defaultBlockState();
+            BlockState vault = Shipwright.vault(x, y, z);
+            if (vault != null) return vault;
             BlockState gate = gatework(y);
             if (gate != null) return gate;
             if (y < bottom) return Blocks.AIR.defaultBlockState();

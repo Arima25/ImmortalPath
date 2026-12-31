@@ -97,14 +97,14 @@ public class Ascension {
         // Suruhtra's stele answers for the comprehension and insight that are lacking, never for the realm
         boolean stele = player.getInventory().countItem(Suruhtra.STELE.get()) > 0;
         boolean unready = !Progression.bottlenecked(c) || !Progression.ready(c);
-        String problem = c.awakened ? "already_awakened" : c.edge ? "edge_ceiling"
+        String problem = c.edge ? "edge_ceiling"
                 : Suruhtra.bars(player) ? "gate_guarded"
                 : c.realm() != RealmTier.PINNACLE ? "gate_realm"
                 : stele ? null
                 : !Progression.bottlenecked(c) ? "gate_comprehension"
                 : !Progression.ready(c) ? "gate_insight" : null;
-        // one already risen only passes through, and that is the story's last step
-        if (c.awakened && StoryArc.cross(player)) return false;
+        // past the gate lies the void, for everyone and every time
+        if (c.awakened) return AscensionPassage.enter(player);
         if (problem != null) {
             Progression.tell(player, problem);
             return false;
@@ -141,7 +141,8 @@ public class Ascension {
         private static boolean travel(ServerPlayer player) {
             Cultivation c = Cultivation.of(player);
             MinecraftServer server = player.getServer();
-            boolean onIsle = player.level().dimension() == SkyIsle.LEVEL;
+            // the isle, or any shore beyond the fork
+            boolean onIsle = player.level().dimension() == SkyIsle.LEVEL || RealmFork.Shore.of(player.level().dimension()) != null;
             if (server == null || !onIsle && player.level().dimension() != Level.OVERWORLD) {
                 Progression.tell(player, "talisman_here");
                 return false;
@@ -166,6 +167,10 @@ public class Ascension {
                 }
                 data.putLong("immortalpath_ascent", player.blockPosition().asLong());
                 at = SkyIsle.LANDING;
+                // one who has crossed goes back to the shore they chose; crouching, to the gate
+                if (c.awakened && c.passage.entry > 0 && !player.isShiftKeyDown()) {
+                    return RealmFork.land(player, RealmFork.Shore.values()[c.passage.entry - 1]);
+                }
             }
             player.teleportTo(to, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
             player.fallDistance = 0;

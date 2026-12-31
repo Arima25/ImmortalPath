@@ -68,10 +68,16 @@ public class Wild {
                 c.energy = Math.min(c.maxEnergy(), c.energy + 60);
             });
     public static final DeferredItem<PillItem> MARROW_PILL = pill("marrow_washing_pill", 45,
-            player -> Cultivation.addTraining(player, 100));
+            player -> {
+                Cultivation.addTraining(player, 100);
+                QiCondensation.clean(player, 25);
+            });
     public static final DeferredItem<PillItem> MENDING_PILL = pill("mending_pill", 20, player -> player.heal(10));
     public static final DeferredItem<PillItem> ANTIDOTE_PILL = pill("antidote_pill", -50,
-            player -> player.removeEffect(MobEffects.POISON));
+            player -> {
+                player.removeEffect(MobEffects.POISON);
+                QiCondensation.clean(player, 10);
+            });
 
     public static final DeferredHolder<EntityType<?>, EntityType<Beast>> CINDER_BOAR = beast("cinder_boar", 1.1f, 1.1f);
     public static final DeferredHolder<EntityType<?>, EntityType<Beast>> MIRE_WIDOW = beast("mire_widow", 1.3f, 0.8f);

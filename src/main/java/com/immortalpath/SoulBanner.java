@@ -121,6 +121,7 @@ public class SoulBanner {
 
     /** Meditation quiets the heart demon quickly; time alone does so very slowly. */
     static void calm(Player player, boolean meditating) {
+        if (!meditating && player.level().dimension() == GhostBloodDimension.LEVEL) return;
         Cultivation c = Cultivation.of(player);
         int fade = meditating ? 2 : player.tickCount % 200 == 0 ? 1 : 0;
         c.banner.demon = Math.max(0, c.banner.demon - fade);

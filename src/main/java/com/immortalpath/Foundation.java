@@ -3,7 +3,7 @@ package com.immortalpath;
 import net.minecraft.network.chat.Component;
 
 /**
- * How well the mortal road was walked. It is weighed once, on the way into Qi Condensation, and from then on it
+ * The Mortal Base: how well the mortal road was walked. It is weighed once, on the way into Qi Condensation, and from then on it
  * widens the sea of qi, quickens its return and strengthens the Void-Severing Eclipse.
  */
 public class Foundation {
@@ -52,7 +52,28 @@ public class Foundation {
         c.social.way.foundation = grade(points(c)).ordinal() + 1;
     }
 
-    /** What the foundation multiplies qi and the Eclipse by. */
+    // ---- the foundation proper, built at the ninth layer of Qi Condensation; see FoundationTrial ----
+
+    /** 0 while none is built, 1 cracked, 2 solid, 3 flawless. */
+    static int built(Cultivation c) {
+        return c.awakened && c.realm().ordinal() >= RealmTier.FOUNDATION_ESTABLISHMENT.ordinal() ? c.social.way.condensing.quality : 0;
+    }
+
+    static float builtQi(Cultivation c) {
+        int built = built(c);
+        return built == 3 ? 1.25f : built == 2 ? 1.1f : 1;
+    }
+
+    static int builtAttack(Cultivation c) {
+        int built = built(c);
+        return built == 3 ? 4 : built == 2 ? 2 : 0;
+    }
+
+    static int builtHealth(Cultivation c) {
+        return built(c) == 3 ? 8 : 0;
+    }
+
+    /** What the Mortal Base multiplies qi and the Eclipse by. */
     public static float might(Cultivation c) {
         Grade grade = locked(c);
         return grade == null ? 1 : 1 + grade.bonus;

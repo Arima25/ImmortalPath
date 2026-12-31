@@ -1,0 +1,11 @@
+{
+  "type": "immortalpath:mirror_sea",
+  "generator": {
+    "type": "immortalpath:immortal_shore",
+    "land": "mirror_sea",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "immortalpath:mirror_sea"
+    }
+  }
+}

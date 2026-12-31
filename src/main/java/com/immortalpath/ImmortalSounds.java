@@ -58,7 +58,27 @@ public enum ImmortalSounds {
     HEART_DEMON("boss.heart_demon.spawn", 32, 0, 20, SoundEvents.WARDEN_HEARTBEAT),
     TRIBULATION_CHARGE("tribulation.thunder_charge", 48, 0, 4, SoundEvents.BEACON_ACTIVATE),
     TRIBULATION_FINAL("tribulation.final_bolt", 96, 0, 20, SoundEvents.LIGHTNING_BOLT_THUNDER),
-    BREAKTHROUGH("progression.breakthrough", 32, 0, 20, SoundEvents.PLAYER_LEVELUP);
+    BREAKTHROUGH("progression.breakthrough", 32, 0, 20, SoundEvents.PLAYER_LEVELUP),
+    VOID_STORM("void.spatial_storm", 64, 0.04f, 20, SoundEvents.BREEZE_WIND_CHARGE_BURST.value()),
+    VOID_SHRIEK("void.creature_shriek", 48, 0.12f, 8, SoundEvents.PHANTOM_SWOOP),
+    VOID_BURST("void.tribulation_burst", 48, 0.08f, 2, SoundEvents.LIGHTNING_BOLT_IMPACT),
+    VOID_ABYSS("void.abyss_warning", 96, 0, 20, SoundEvents.WARDEN_AMBIENT),
+    SURTR_RIP("void.surtr_rip", 128, 0, 20, SoundEvents.LIGHTNING_BOLT_THUNDER),
+    SURTR_ROAR("void.surtr_roar", 128, 0, 20, SoundEvents.RAVAGER_ROAR),
+    SURTR_SLAM("void.surtr_slam", 96, 0.05f, 6, SoundEvents.ANVIL_LAND),
+    BARRIER_SHATTER("void.barrier_shatter", 128, 0, 10, SoundEvents.GLASS_BREAK),
+    VOID_CRUSH("void.instant_crush", 48, 0, 10, SoundEvents.WARDEN_SONIC_BOOM),
+    SHIP_GROAN("ship.wood_groan", 40, 0.06f, 40, SoundEvents.WOOD_BREAK),
+    WARD_CRACK("ship.ward_crack", 64, 0.04f, 10, SoundEvents.GLASS_BREAK),
+    WARD_SHATTER("ship.ward_shatter", 96, 0, 20, SoundEvents.GLASS_BREAK),
+    QING_SEALS("boss.nirvana.seals_break", 200, 0, 20, SoundEvents.GLASS_BREAK),
+    QING_WIND("boss.nirvana.wind_howl", 200, 0.03f, 20, SoundEvents.BREEZE_WIND_CHARGE_BURST.value()),
+    QING_RAIN("boss.nirvana.rain_swords", 200, 0.03f, 20, SoundEvents.TRIDENT_RIPTIDE_3.value()),
+    QING_ARSENAL("boss.nirvana.arsenal_slaughter", 200, 0.02f, 20, SoundEvents.WARDEN_ROAR),
+    QING_MOON("boss.nirvana.dark_moon_hum", 256, 0, 20, SoundEvents.WARDEN_AMBIENT),
+    QING_CLEAR("boss.nirvana.clear_skies_snap", 256, 0, 20, SoundEvents.LIGHTNING_BOLT_IMPACT),
+    QING_ICE("boss.nirvana.ice_seal_freeze", 256, 0.02f, 20, SoundEvents.GLASS_BREAK),
+    QING_EXTINCTION("boss.nirvana.heaven_extinction", 320, 0, 20, SoundEvents.LIGHTNING_BOLT_THUNDER);
 
     /** Ticks of warning inside {@link #TRIBULATION_CHARGE} at its own speed. */
     private static final int CHARGE = 36;

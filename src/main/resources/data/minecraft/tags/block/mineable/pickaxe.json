@@ -9,6 +9,11 @@
     "immortalpath:lantern_gate",
     "immortalpath:ghost_gate",
     "immortalpath:pill_furnace",
-    "immortalpath:spirit_stone_ore"
+    "immortalpath:spirit_stone_ore",
+    "immortalpath:pale_jade_stone",
+    "immortalpath:frosted_slate",
+    "immortalpath:frost_rune_stone",
+    "immortalpath:spirit_vein_ice",
+    "immortalpath:jade_lantern"
   ]
 }

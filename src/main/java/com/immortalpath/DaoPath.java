@@ -93,6 +93,10 @@ public class DaoPath {
     private static boolean striking;
 
     /** Runs a weapon art or technique, so that its blows can be told from plain swings. */
+    static boolean striking() {
+        return striking;
+    }
+
     static void art(Runnable strike) {
         boolean before = striking;
         striking = true;

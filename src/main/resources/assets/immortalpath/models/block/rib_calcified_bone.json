@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "immortalpath:block/rib_calcified_bone"
+  }
+}

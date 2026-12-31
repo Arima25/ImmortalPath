@@ -228,7 +228,19 @@ class CharacterScreen extends Screen {
         lines.add(Component.translatable("rank.immortalpath." + c.realm().key).withColor(0xFFE9B0));
         lines.add(line(c.realm() == RealmTier.MORTAL ? "stamina" : "qi", (int) c.energy, (int) c.maxEnergy()));
         if (c.awakened) {
-            lines.add(line("training", c.training));
+            if (c.realm() == RealmTier.QI_CONDENSATION) {
+                int layer = QiCondensation.layer(c);
+                QiCondensation.State s = QiCondensation.of(c);
+                boolean last = layer == QiCondensation.LAST;
+                lines.add((last ? line("layer_last") : line("layer", layer, QiCondensation.percent(c))).copy().withColor(0xFFE9B0));
+                if (c.root != 0) {
+                    if (!last) lines.add(line("layer_fights", s.fought, QiCondensation.fights(layer)));
+                    lines.add(line("impurity", s.impurity).copy().withColor(s.impurity > QiCondensation.CLOUDED ? 0xE06070 : 0xDDDDDD));
+                    if (last) lines.add(line("way_pill").copy().withColor(0xE06070));
+                }
+            } else {
+                lines.add(line("training", c.training));
+            }
         } else {
             lines.add(line("comprehension", c.training, c.realm().comprehension));
             if (Progression.bottlenecked(c)) {
@@ -250,10 +262,17 @@ class CharacterScreen extends Screen {
         }
         RealmTier tier = c.realm();
         if (tier.health > 0) {
-            lines.add(line("realm_power", tier.health, (int) Math.round(tier.attack), Math.round(tier.guard * 100)));
+            lines.add(line("realm_power", tier.health + Foundation.builtHealth(c),
+                    (int) Math.round(tier.attack) + Foundation.builtAttack(c), Math.round(tier.guard * 100)));
         }
         if (c.awakened) {
-            lines.add(line("root", Component.translatable("root.immortalpath." + Cultivation.ROOTS[c.root])));
+            if (SpiritRoot.asleep(c)) {
+                ElementalRite.Element leaning = SpiritRoot.leaning(c);
+                lines.add(leaning == null ? line("root_asleep") : line("root_waking", SpiritRoot.name(leaning), SpiritRoot.percent(c, leaning)));
+                lines.add(line("way_root").copy().withColor(0xE06070));
+            } else {
+                lines.add(line("root", Component.translatable("root.immortalpath." + Cultivation.ROOTS[c.root])));
+            }
         }
         // as it stands on the mortal road, or as it was sealed
         if (c.awakened) {
@@ -261,6 +280,7 @@ class CharacterScreen extends Screen {
             if (sealed != null) {
                 lines.add(line("foundation", sealed.title(), Math.round(sealed.bonus * 100)).copy().withColor(0xFFE9B0));
             }
+            if (Foundation.built(c) > 0) lines.add(line("built", FoundationTrial.title(Foundation.built(c))));
             if (c.social.way.dao > 0) lines.add(line("dao", DaoPath.of(c).title()).copy().withColor(0xA0E8FF));
         } else {
             lines.add(line("foundation_so_far", Foundation.grade(Foundation.points(c)).title()));

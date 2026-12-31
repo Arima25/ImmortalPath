@@ -59,20 +59,29 @@ public class Social {
         public int failed, passed;
         /** Practice at inscribing talismans and raising arrays. */
         public int script;
+        /** What each element has gathered while the spirit root sleeps; see {@link SpiritRoot}. */
+        public final int[] attuned = new int[ElementalRite.Element.values().length];
+        /** The nine layers of Qi Condensation, and the foundation built at their end. */
+        public QiCondensation.State condensing = new QiCondensation.State();
 
         static final Codec<Way> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("foundation", 0).forGetter(w -> w.foundation),
                 Codec.INT.optionalFieldOf("dao", 0).forGetter(w -> w.dao),
                 Codec.INT.optionalFieldOf("failed", 0).forGetter(w -> w.failed),
                 Codec.INT.optionalFieldOf("passed", 0).forGetter(w -> w.passed),
-                Codec.INT.optionalFieldOf("script", 0).forGetter(w -> w.script)
-        ).apply(i, (foundation, dao, failed, passed, script) -> {
+                Codec.INT.optionalFieldOf("script", 0).forGetter(w -> w.script),
+                Codec.INT.listOf().optionalFieldOf("attuned", List.of())
+                        .forGetter(w -> java.util.Arrays.stream(w.attuned).boxed().toList()),
+                QiCondensation.State.CODEC.optionalFieldOf("condensing").forGetter(w -> java.util.Optional.of(w.condensing))
+        ).apply(i, (foundation, dao, failed, passed, script, attuned, condensing) -> {
             Way w = new Way();
             w.foundation = foundation;
             w.dao = dao;
             w.failed = failed;
             w.passed = passed;
             w.script = script;
+            for (int k = 0; k < Math.min(attuned.size(), w.attuned.length); k++) w.attuned[k] = attuned.get(k);
+            condensing.ifPresent(s -> w.condensing = s);
             return w;
         }));
     }

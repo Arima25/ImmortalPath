@@ -65,7 +65,13 @@ public class Skills {
         // a body talent: nothing to press
         THUNDER_BODY("thunder_body", 0, 0, 1, false),
         // the Azure Tiger's body refinement: nothing to press either
-        AZURE_BODY("azure_body", 0, 0, 1, false);
+        AZURE_BODY("azure_body", 0, 0, 1, false),
+        // what a player can hold of the Sealed Celestial's spells, learned only from his torn scroll
+        CALL_WIND("call_the_wind", 120, 500, Cultivation.AWAKENED, true),
+        MAGIC_ARSENAL("magic_arsenal", 150, 600, Cultivation.AWAKENED, true),
+        ICE_SEAL("ice_seal", 160, 700, Cultivation.AWAKENED, true),
+        // the first spell of one's own element, given by the sixth layer of Qi Condensation
+        ROOT_ART("root_art", 45, 160, Cultivation.AWAKENED, true);
 
         public final String id;
         public final int cost, cooldown, rank;
@@ -91,7 +97,11 @@ public class Skills {
 
         /** Taken only from one master: no teacher or inheritance hands it out. */
         public boolean exclusive() {
-            return lightning() || this == THUNDER_BODY || this == AZURE_BODY;
+            return lightning() || celestial() || this == THUNDER_BODY || this == AZURE_BODY || this == ROOT_ART;
+        }
+
+        public boolean celestial() {
+            return this == CALL_WIND || this == MAGIC_ARSENAL || this == ICE_SEAL;
         }
 
         public boolean lightning() {
@@ -105,7 +115,8 @@ public class Skills {
 
     /** Server-side entry point for a skill key press. Returns true if the skill fired. */
     public static boolean use(Player player, Skill skill) {
-        if (!skill.keyed || !spend(player, skill)) return false;
+        if (!skill.keyed || skill == Skill.ROOT_ART && Cultivation.of(player).knows(skill) && !RootArt.ready(player)
+                || !spend(player, skill)) return false;
         DaoPath.art(() -> perform(player, skill));
         Cultivation.addTraining(player, 1);
         Network.sync(player);
@@ -125,6 +136,8 @@ public class Skills {
             case THUNDER_PALM -> thunderPalm(player);
             case SEVEN_THUNDERS -> sevenThunders(player);
             case THUNDER_PALACE -> thunderPalace(player);
+            case CALL_WIND, MAGIC_ARSENAL, ICE_SEAL -> CelestialSpells.art(player, skill);
+            case ROOT_ART -> RootArt.cast(player);
             default -> { }
         }
     }
@@ -505,6 +518,9 @@ public class Skills {
             c.meditation = 0;
         }
         ElementalRite.tick(player, meditating);
+        SpiritRoot.tick(player, meditating);
+        QiCondensation.tick(player, meditating);
+        Shipwright.settle(player, meditating);
         // pill toxicity fades a point a second, four times as fast in meditation
         c.toxicity = Math.max(0, c.toxicity - (meditating ? 4 : 1));
         SoulBanner.calm(player, meditating);
@@ -564,7 +580,7 @@ public class Skills {
                             Network.sync(p);
                             return 1;
                         })))
-                .then(Commands.literal("realm").then(Commands.argument("tier", IntegerArgumentType.integer(0, 4))
+                .then(Commands.literal("realm").then(Commands.argument("tier", IntegerArgumentType.integer(0, RealmTier.values().length - 1))
                         .executes(ctx -> {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             Progression.setRealm(p, RealmTier.of(IntegerArgumentType.getInteger(ctx, "tier")));

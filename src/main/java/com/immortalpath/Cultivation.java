@@ -34,6 +34,7 @@ public class Cultivation {
     public int learned;
     public int sectWins;
     public boolean awakened;
+    /** 1 to 5, an {@link ElementalRite.Element} plus one; 0 while there is none or it sleeps. */
     public int root;
     public int toxicity;
     public int venom;
@@ -58,11 +59,16 @@ public class Cultivation {
     public java.util.Optional<net.minecraft.core.GlobalPos> returnPos = java.util.Optional.empty();
     /** Gathered souls and the heart demon they feed. Lost on regression. */
     public Banner banner = new Banner();
+    // Exposure belongs to this visit only. Tension itself is saved in the banner.
+    transient MadnessSystem.Visit rift;
     /** Karma, sect, rumors and errand. Lost on regression. */
     public TeaDao.State tea = TeaDao.State.EMPTY;
     public Social social = new Social();
     /** The story so far. Chapters reset on regression; the Chronicle and what the soul remembers do not. */
     public StoryArc.State story = new StoryArc.State();
+
+    /** The crossing of the void and the shore chosen after it. Starts over on regression. */
+    public AscensionPassage.State passage = new AscensionPassage.State();
 
     public static class Banner {
         public int souls;
@@ -146,7 +152,7 @@ public class Cultivation {
     public static final Codec<Cultivation> CODEC = RecordCodecBuilder.create(i -> i.group(
             BASE.forGetter(c -> c),
             Codec.BOOL.optionalFieldOf("hollow_edge", false).forGetter(c -> c.edge),
-            Codec.INT.optionalFieldOf("realm").forGetter(c -> java.util.Optional.of(c.realm)),
+            Codec.INT.xmap(RealmTier::place, place -> RealmTier.of(place).saved).optionalFieldOf("realm").forGetter(c -> java.util.Optional.of(c.realm)),
             Codec.INT.optionalFieldOf("insight", 0).forGetter(c -> c.insight),
             Codec.INT.optionalFieldOf("stele_day", 0).forGetter(c -> c.steleDay),
             CompoundTag.CODEC.optionalFieldOf("seized", new CompoundTag()).forGetter(c -> c.seized),
@@ -156,8 +162,10 @@ public class Cultivation {
             Codec.INT.optionalFieldOf("talents", 0).forGetter(c -> c.talents),
             Social.CODEC.optionalFieldOf("social").forGetter(c -> java.util.Optional.of(c.social)),
             StoryArc.State.CODEC.optionalFieldOf("story").forGetter(c -> java.util.Optional.of(c.story)),
-            TeaDao.State.CODEC.optionalFieldOf("tea", TeaDao.State.EMPTY).forGetter(c -> c.tea)
-    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story, tea) -> {
+            TeaDao.State.CODEC.optionalFieldOf("tea", TeaDao.State.EMPTY).forGetter(c -> c.tea),
+            AscensionPassage.State.CODEC.optionalFieldOf("passage").forGetter(c -> java.util.Optional.of(c.passage))
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story, tea, passage) -> {
+        passage.ifPresent(p -> c.passage = p);
         c.tea = tea;
         story.ifPresent(s -> c.story = s);
         social.ifPresent(s -> c.social = s);
@@ -189,7 +197,7 @@ public class Cultivation {
     }
 
     public int rank() {
-        return awakened ? AWAKENED : realm;
+        return awakened ? Math.max(AWAKENED, realm) : realm;
     }
 
     public RealmTier realm() {
@@ -204,7 +212,7 @@ public class Cultivation {
     /** The qi pool; a mortal's is only stamina. */
     public float maxEnergy() {
         // a Dao Heart tempered by the tribulation holds a little more
-        return (realm().maxQi + social.temper * 20) * Foundation.might(this);
+        return (realm().maxQi + social.temper * 20) * Foundation.might(this) * Foundation.builtQi(this);
     }
 
     public boolean knows(Skills.Skill skill) {
@@ -284,10 +292,10 @@ public class Cultivation {
         c.realm = PEAK;
         c.training = 0;
         c.insight = 0;
-        c.root = 1 + player.getRandom().nextInt(ROOTS.length - 1);
+        // the root comes asleep; where its owner sits decides what it wakes as
+        c.root = 0;
         c.energy = c.maxEnergy();
-        player.displayClientMessage(Component.translatable("msg.immortalpath.awaken",
-                Component.translatable("root.immortalpath." + ROOTS[c.root])), false);
+        player.displayClientMessage(Component.translatable("msg.immortalpath.awaken"), false);
         learn(player, Skills.Skill.QI_EDGE);
         learnQuietly(player, Skills.Skill.VOID_STEP);
         Progression.power(player);

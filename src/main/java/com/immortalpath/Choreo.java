@@ -64,8 +64,10 @@ public class Choreo {
 
     static void send(Mob mob, Cue cue) {
         if (!(mob.level() instanceof ServerLevel level)) return;
+        // whoever fights across the whole sky must be read across it
+        double reach = mob instanceof NirvanaBossEntity ? NirvanaBossEntity.SEEN : 64;
         for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(mob) < 64 * 64 && player.connection.hasChannel(Cue.TYPE)) {
+            if (player.distanceToSqr(mob) < reach * reach && player.connection.hasChannel(Cue.TYPE)) {
                 PacketDistributor.sendToPlayer(player, cue);
             }
         }

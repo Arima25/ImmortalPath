@@ -189,6 +189,7 @@ public final class TeaDao {
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100));
         } else {
             discover(player, pot);
+            QiCondensation.clean(player, pot.grade == Grade.DAO ? 8 : 4);
             State s = c.tea;
             int seconds = pot.grade == Grade.DAO ? 180 : pot.grade == Grade.BITTER ? 45 : 90;
             if (serene) seconds += seconds / 4;

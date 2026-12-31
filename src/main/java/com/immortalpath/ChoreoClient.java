@@ -84,6 +84,43 @@ class ChoreoClient {
     private static Pose[] poses(String move, int beat, int shape, boolean parry) {
         boolean back = beat % 2 == 1;
         return switch (move) {
+            // the Sealed Celestial: he mostly floats, so his whole body leans with the spell
+            case "qing_rise" -> pair(Pose.of(-0.4, 0, 0.5, -0.4, 0, -0.5, 0, -6, 0.5, 0, 0.05),
+                    Pose.of(-2.9, 0, 0.4, -0.6, 0, -0.7, 0, -10, 0.6, 0, 0.1));
+            case "qing_ascend" -> pair(Pose.of(-3.0, 0, 0.25, 0.5, 0, -0.5, 0, -14, 0.3, 0, 0.25),
+                    Pose.of(-3.0, 0, 0.25, 0.5, 0, -0.5, 0, -14, 0.3, 0, 0.25));
+            case "qing_unsealed" -> pair(Pose.of(0.3, 0, 1.5, 0.3, 0, -1.5, 0, -24, 0.4, 0, 0.12),
+                    Pose.of(-0.2, 0, 1.9, -0.2, 0, -1.9, 0, -28, 0.5, 0, 0.15));
+            case "qing_madness" -> pair(Pose.of(-2.5, -0.5, 0.2, -2.5, 0.5, -0.2, 0, 34, -0.35, 0, 0.7),
+                    Pose.of(-2.5, -0.5, 0.2, -2.5, 0.5, -0.2, 0, 34, -0.35, 0, 0.7));
+            case "qing_fall" -> pair(Pose.of(-0.5, -0.2, 0.2, -0.5, 0.2, -0.2, 0, 16, -0.4, 0, 0.9),
+                    Pose.of(-0.5, -0.2, 0.2, -0.5, 0.2, -0.2, 0, 16, -0.4, 0, 0.9));
+            case "qing_slash" -> pair(Pose.of(-2.4, 0.8, 0.9, -0.7, 0.2, -0.4, 1.2, -8, 0.1, 0, -0.4),
+                    Pose.of(-1.3, -0.7, -0.2, 0.6, 0, -0.6, -1.0, 18, -0.1, 0, 0.7));
+            case "qing_pursuit" -> pair(Pose.of(0.8, 0, 0.3, -1.5, 0.1, 0, 0.7, 20, 0, 0, 0.5),
+                    Pose.of(-1.6, -0.1, 0, 0.9, 0, -0.4, -0.4, 68, 0.1, 0, 0.2));
+            case "qing_wind" -> pair(Pose.of(-0.7, -0.8, 0, -1.4, -0.6, 0, -1.1, 4, 0.1, 0, 0.2),
+                    Pose.of(-1.5, 0.9, 0.4, -1.5, 0, -1.3, 1.1, -6, 0.2, 0, -0.3));
+            case "qing_rain" -> pair(Pose.of(-0.5, 0, 0.4, -3.0, 0, -0.1, 0, -14, 0.2, 0, 0.1),
+                    Pose.of(-0.5, 0, 0.4, -1.7, 0.2, 0, 0, 12, 0.1, 0, 0.4));
+            case "qing_arsenal" -> pair(Pose.of(-1.5, 0, 1.4, -1.5, 0, -1.4, 0, -12, 0.3, 0, 0.1),
+                    Pose.of(-1.6, -0.1, 0, -1.6, 0.1, 0, 0, 20, 0.2, 0, 0.5));
+            case "qing_collapse" -> pair(Pose.of(-3.1, -0.2, 0, -3.1, 0.2, 0, 0, -24, 0.8, 0, 0.3),
+                    Pose.of(-0.5, -0.3, 0, -0.5, 0.3, 0, 0, 40, -0.4, 0, 0.9));
+            case "qing_moon" -> pair(Pose.of(-2.7, 0, 0.7, -2.7, 0, -0.7, 0, -22, 0.3, 0, 0.05),
+                    Pose.of(-3.1, 0, 0.1, -3.1, 0, -0.1, 0, -16, 0.4, 0, 0.05));
+            case "qing_confinement" -> pair(Pose.of(-1.4, -0.5, 0, -1.7, 0.4, 0, -0.2, 2, 0.1, 0, 0.1),
+                    Pose.of(-0.3, 0, 0.4, -1.9, 0.7, 0, 0.4, 8, 0.1, 0, 0.3));
+            case "qing_monoliths" -> pair(Pose.of(-0.2, 0, 1.0, -0.2, 0, -1.0, 0, 18, 0, 0, 0.3),
+                    Pose.of(-2.9, 0, 0.6, -2.9, 0, -0.6, 0, -18, 0.3, 0, 0.2));
+            case "qing_clear_skies" -> pair(Pose.of(-3.1, 0, 0, 0.2, 0, -0.3, 0, -4, 0.2, 0, 0),
+                    Pose.of(-3.1, 0, 0, 0.2, 0, -1.2, 0, -12, 0.4, 0, 0.1));
+            case "qing_nether" -> pair(Pose.of(-0.4, 0.2, 0.2, -0.9, -0.6, 0, 0.6, 24, -0.1, 0, 0.5),
+                    Pose.of(-0.4, 0, 0.7, -2.4, 0, -0.6, -0.4, -10, 0.2, 0, 0.2));
+            case "qing_ice_seal" -> pair(Pose.of(-1.5, -0.75, 0, -1.5, 0.75, 0, 0, 14, 0, 0, 0.15),
+                    Pose.of(-0.9, 0, 1.5, -0.9, 0, -1.5, 0, -14, 0.3, 0, 0.1));
+            case "qing_extinction" -> pair(Pose.of(-3.1, -0.15, 0, -3.0, 0.25, 0, 0, -12, 0.6, 0, 0.1),
+                    Pose.of(-0.9, -0.2, 0, -0.9, 0.25, 0, 0, 46, 0, 0, 0.7));
             case "dao_cleave" -> back
                     ? pair(Pose.of(-0.9, -1.2, 0, -0.6, 0, -0.3, -0.9, 8, -0.1, 0, 0.4),
                             Pose.of(-1.6, 0.9, 0.7, 0.3, 0, -0.5, 0.9, 12, -0.15, 0, -0.4))
@@ -298,7 +335,7 @@ class ChoreoClient {
                             pose.twist, pose.lean, pose.lift, pose.spin, pose.leg, pose.head);
                 }
                 // poses sent on their own have no strike to end them
-                if (cue.move().startsWith("thunder_") || cue.move().startsWith("azure_") || cue.move().startsWith("ghost_")) {
+                if (cue.move().startsWith("thunder_") || cue.move().startsWith("azure_") || cue.move().startsWith("ghost_") || cue.move().startsWith("qing_")) {
                     float out = smooth((t - cue.ticks() - 3) / 8);
                     if (out > 0) return Pose.mix(pose.unwound(), Pose.NONE, out);
                 }
@@ -324,7 +361,7 @@ class ChoreoClient {
     /** Champions sink to their knees when beaten. */
     static boolean kneels(Entity entity) {
         String path = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
-        return path.equals("thunder_elder") || path.equals("loom_elder") || path.equals("ghost_elder")
+        return path.equals("thunder_elder") || path.equals("loom_elder") || path.equals("ghost_elder") || path.equals("qing_xu")
                 || Moves.set(path) != null;
     }
 
@@ -355,6 +392,10 @@ class ChoreoClient {
                 ThunderLordClient.lounge(this);
                 return;
             }
+            if (entity instanceof NirvanaBossEntity boss && boss.seated()) {
+                NirvanaBossClient.seat(this);
+                return;
+            }
             Pose pose = poseOf(entity, age - entity.tickCount);
             if (pose.w <= 0.01f) return;
             float w = pose.w;
@@ -381,6 +422,8 @@ class ChoreoClient {
 
     /** The whole-body part of a pose; called after the renderer has turned the model to face. */
     static void body(LivingEntity entity, PoseStack stack, float partial) {
+        // cross-legged, he is only half as tall
+        if (entity instanceof NirvanaBossEntity boss && boss.seated()) stack.translate(0, -0.57, 0);
         Pose pose = poseOf(entity, partial);
         if (pose.w <= 0.01f) return;
         stack.translate(0, pose.lift * pose.w, 0);
@@ -715,7 +758,7 @@ class ChoreoClient {
             Entity entity = mc.level.getEntity(entry.getKey());
             if (act.cue == null || act.cue.phase() != Choreo.GATHER || entity == null || now - act.start > act.cue.ticks()
                     || act.cue.move().startsWith("thunder_") || act.cue.move().startsWith("azure_")
-                    || act.cue.move().startsWith("ghost_")) continue;
+                    || act.cue.move().startsWith("ghost_") || act.cue.move().startsWith("qing_")) continue;
             var random = mc.level.random;
             mc.level.addParticle(mote(kind(entry.getKey())), entity.getRandomX(1), entity.getY() + random.nextDouble() * 1.8,
                     entity.getRandomZ(1), 0, 0.04, 0);

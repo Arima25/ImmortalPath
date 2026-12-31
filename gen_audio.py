@@ -31,7 +31,9 @@ MARKS = {
     "boss.ghost.phase2_snap": 1.8, "boss.ghost.ambush_pierce": 0.4, "boss.ghost.ultimate": 1.2,
     "boss.suruhtra.cleave": 0.8, "boss.suruhtra.slam": 0.9, "boss.suruhtra.phase2": 1.2,
     "boss.suruhtra.ultimate": 0.2, "combat.parry_success": 0, "combat.posture_break": 0,
-    "tribulation.final_bolt": 0,
+    "tribulation.final_bolt": 0, "void.tribulation_burst": 0, "void.surtr_slam": 0, "void.barrier_shatter": 0,
+    "void.instant_crush": 0.5, "ship.ward_crack": 0, "ship.ward_shatter": 0,
+    "boss.nirvana.clear_skies_snap": 0, "boss.nirvana.heaven_extinction": 2.5, "boss.nirvana.ice_seal_freeze": 0,
 }
 
 
@@ -692,7 +694,247 @@ def breakthrough(rng):
     return room(rng, mix(5.5, *layers), 3.2, 0.3, 6000, tail=0.4)
 
 
+# ---- the crossing ----
+
+def spatial_storm(rng):
+    """Wind with edges on it: a long intake, then sheets of glassy air going by at 1.7 s."""
+    t = T(3.6)
+    wind = sweep(noise(rng, 3.6), curve(t, (0, 260), (1.6, 1500), (1.9, 4200), (3.6, 300)), 0.7)
+    wind = level(wind) * curve(t, (0, 0), (1.5, 0.55), (1.75, 1), (2.6, 0.5), (3.6, 0))
+    layers = [(0, 1, wind), (1.7, 0.9, boom(1.2, 90, 34, 0.1, 3))]
+    for i in range(14):
+        when = 1.55 + i * 0.075 + rng.uniform(0, 0.03)
+        layers.append((when, rng.uniform(0.1, 0.24), chime(T(0.7), rng.uniform(900, 3600), 0.5)))
+        layers.append((when, 0.22, band(noise(rng, 0.12), 2500, 11000, 1) * decay(T(0.12), 0.1)))
+    return room(rng, mix(3.8, *layers), 2.2, 0.2, tail=0.4)
+
+
+def creature_shriek(rng):
+    """A cry played on a wet finger and a broken reed, bending the wrong way."""
+    long = rng.uniform(0.7, 1.0)
+    t = T(long)
+    pitch = curve(t, (0, 520), (0.12, 1350), (0.4, 820), (long, 1700)) * (1 + 0.09 * np.sin(TAU * rng.uniform(31, 47) * t))
+    reed = voice(rng, pitch, [(1400, 1), (2700, 0.8), (4600, 0.4)], 0.9, 0.7)
+    glass = tone(pitch * 2.41) * 0.4 + tone(pitch * 0.253) * 0.8
+    wet = grit(rng, long, 90, 300, 2200)
+    x = (level(reed) + 0.5 * level(glass) + 0.5 * wet) * curve(t, (0, 0), (0.04, 1), (long * 0.6, 0.6), (long, 0))
+    return room(rng, x, 1.8, 0.35, 5200, tail=0.6)
+
+
+def tribulation_burst(rng):
+    snap = crack(rng, 0.6, 34)
+    glass = sum(chime(T(1.0), f, 0.8) * w for f, w in ((1174.7, 0.5), (1760, 0.4), (2637, 0.3)))
+    wet = level(band(noise(rng, 0.3), 200, 1800, 1)) * decay(T(0.3), 0.2)
+    x = mix(1.6, (0, 1, snap), (0, 1.3, boom(0.9, 150, 42, 0.05, 3)), (0.01, 0.3, glass), (0.03, 0.5, wet))
+    return room(rng, echoes(x, (0.23, 0.2, 1500)), 1.6, 0.16, tail=0.4)
+
+
+def abyss_warning(rng):
+    """Two notes too low to be one, and a chest the size of a country letting out air."""
+    t = T(5.2)
+    pitch = curve(t, (0, 38), (1.8, 44), (3.0, 41), (5.2, 31))
+    song = voice(rng, pitch, [(90, 1), (176, 0.9), (330, 0.5), (610, 0.2)], 0.25, 0.4)
+    beat = tone(pitch * 1.52) * 0.6 + tone(pitch * 3.07 * (1 + 0.01 * np.sin(TAU * 0.7 * t))) * 0.35
+    breath = sweep(noise(rng, 5.2), curve(t, (0, 130), (2.2, 420), (5.2, 110)), 0.8)
+    x = (drive(level(song) + level(beat), 2) + 0.35 * level(breath)) * curve(t, (0, 0), (0.9, 0.8), (2.4, 1), (5.2, 0))
+    return room(rng, x, 4.0, 0.35, 1400, tail=0.8)
+
+
+def surtr_rip(rng):
+    t = T(2.4)
+    tear = sweep(noise(rng, 2.4), curve(t, (0, 5200), (0.5, 1500), (1.4, 420), (2.4, 160)), 0.9)
+    tear = level(tear) * np.maximum(0.15, level(np.abs(band(noise(rng, 2.4), 8, 46)))) * curve(t, (0, 0.5), (0.3, 1), (2.4, 0))
+    x = mix(4.6, (0, 0.8, crack(rng, 0.9, 44)), (0, 1.3, level(tear)), (0.35, 1.9, boom(2.6, 110, 25, 0.2, 3.4)),
+            (0.4, 0.8, fire(rng, 3.8, curve(T(3.8), (0, 0.6), (0.6, 1), (3.8, 0)), 800)), (0.7, 0.45, rubble(rng, 3.2, 70)))
+    return room(rng, echoes(x, (0.7, 0.25, 500), (1.5, 0.15, 300)), 3.2, 0.2, 3500, tail=0.5)
+
+
+def surtr_roar(rng):
+    """Not a beast: a furnace that has learned to be angry. Four words' worth of breath, then the bellows."""
+    t = T(4.4)
+    pitch = curve(t, (0, 40), (0.25, 66), (0.9, 58), (1.0, 72), (1.9, 61), (2.05, 78), (3.1, 52), (4.4, 30))
+    pitch = pitch * (1 + 0.035 * np.sin(TAU * 19 * t))
+    speech = curve(t, (0, 0), (0.1, 1), (0.82, 0.9), (0.95, 0.15), (1.05, 1), (1.8, 0.85), (1.95, 0.2), (2.1, 1), (3.0, 0.9), (4.4, 0))
+    throat = voice(rng, pitch, [(230, 1), (470, 1), (820, 0.7), (1500, 0.35), (2600, 0.2)], 0.6, 0.7)
+    deep = voice(rng, pitch / 2, [(95, 1), (190, 0.8)], 0.2, 0.5)
+    roar = drive((level(throat) + 0.9 * level(deep)) * speech, 3)
+    blaze = fire(rng, 4.6, curve(T(4.6), (0, 0.4), (0.4, 0.9), (2.4, 1), (4.6, 0)), 1100)
+    x = mix(5.0, (0, 1, roar), (0, 0.55, blaze), (0, 1.0, boom(1.8, 90, 28, 0.16, 3)), (0, 0.35, rumble(rng, 4.6, 90) * curve(T(4.6), (0, 1), (4.6, 0))))
+    return room(rng, echoes(x, (0.45, 0.3, 900), (1.1, 0.2, 500)), 3.6, 0.28, 3000, tail=0.6)
+
+
+def surtr_slam(rng):
+    wood = sum(modes(T(0.5), f, [(1, 1, 0.25), (2.3, 0.5, 0.15)]) for f in (92, 141, 233))
+    splinter = crackle(rng, 0.7, 140, 500, 6000) * decay(T(0.7), 0.6)
+    x = mix(2.8, (0, 1.8, boom(1.8, 125, 27, 0.11, 3.4)), (0, 0.7, level(wood)), (0.01, 0.55, splinter),
+            (0, 0.8, level(band(noise(rng, 0.7), 100, 3500, 1)) * decay(T(0.7), 0.5)),
+            (0.05, 0.65, fire(rng, 2.4, curve(T(2.4), (0, 1), (0.8, 0.5), (2.4, 0)), 900)))
+    return room(rng, x, 1.8, 0.14, tail=0.4)
+
+
+def shards(rng, seconds, count, low=1100, high=6200):
+    """Glass going everywhere, thinning out."""
+    return mix(seconds, *[(when, rng.uniform(0.1, 0.5) * (1 - when / seconds), chime(T(0.8), rng.uniform(low, high), rng.uniform(0.2, 0.8)))
+                          for when in rng.beta(1, 3, count) * (seconds - 0.8)])
+
+
+def barrier_shatter(rng):
+    t = T(3.6)
+    choirs = choir(rng, 3.6, (293.7, 440, 587.3, 880)) * curve(t, (0, 0), (0.25, 1), (3.6, 0))
+    x = mix(4.4, (0, 1, crack(rng, 0.8, 50)), (0, 1.9, boom(2.2, 130, 30, 0.14, 3)), (0.02, 1.1, level(shards(rng, 3.4, 90))),
+            (0.1, 0.45, level(choirs)), (0, 0.5, gong(rng, T(3.6), 146.8, 3.2)))
+    return room(rng, x, 3.4, 0.28, 7000, tail=0.6)
+
+
+def instant_crush(rng):
+    """Air leaving, half a second of it, then everything arriving at once."""
+    t = T(0.5)
+    out = sweep(noise(rng, 0.5), np.geomspace(300, 6000, len(t)), 0.6) * (t / 0.5) ** 2
+    bone = mix(0.6, *[(rng.uniform(0, 0.22), rng.uniform(0.4, 1), crackle(rng, 0.09, 260, 300, 3800)) for _ in range(9)])
+    x = mix(1.9, (0, 0.6, level(out)), (0.5, 2.0, boom(1.2, 160, 24, 0.06, 4)), (0.5, 0.9, bone), (0.5, 0.6, level(shards(rng, 1.2, 40))),
+            (0.5, 0.7, level(band(noise(rng, 0.25), 200, 5000, 1)) * decay(T(0.25), 0.15)))
+    return room(rng, x, 0.8, 0.08, 2000, tail=0.2)
+
+
+def wood_groan(rng):
+    """Old timber under more weight than it was cut for."""
+    long = rng.uniform(1.8, 2.6)
+    t = T(long)
+    rate = curve(t, (0, 14), (long * 0.4, rng.uniform(34, 52)), (long * 0.7, 25), (long, 11))
+    phase = np.cumsum(rate) / SR
+    catch = np.maximum(0, np.sin(TAU * phase)) ** 14   # the grain sticks and slips
+    body = sum(level(band(catch * rng.standard_normal(len(t)), f, f * 1.12, 3)) * w for f, w in ((170, 1), (310, 0.8), (540, 0.55), (930, 0.3)))
+    hum = tone(rate * 3.1) * 0.25
+    x = (level(body) + hum) * curve(t, (0, 0), (0.25, 0.8), (long * 0.6, 1), (long, 0))
+    return room(rng, x, 1.6, 0.22, 2200, tail=0.4)
+
+
+def ward_crack(rng):
+    x = mix(1.6, (0, 0.8, crack(rng, 0.35, 20)), (0, 0.8, level(chime(T(1.4), rng.uniform(720, 900), 1.2))),
+            (0.07, 0.5, level(shards(rng, 1.4, 14, 1800, 5000))), (0, 0.5, boom(0.5, 170, 70, 0.05, 2)))
+    return room(rng, x, 1.8, 0.24, 7000, tail=0.4)
+
+
+def ward_shatter(rng):
+    t = T(1.8)
+    fall = tone(np.geomspace(1500, 90, len(t))) * decay(t, 1.6) * 0.5
+    x = mix(3.4, (0, 0.9, crack(rng, 0.6, 40)), (0, 1.5, boom(1.7, 140, 34, 0.12, 3)), (0, 1.1, level(shards(rng, 2.9, 80))),
+            (0.05, 0.3, fall), (0.2, 0.4, grit(rng, 1.6, 40) * decay(T(1.6), 1.5)))
+    return room(rng, x, 2.6, 0.22, 6500, tail=0.5)
+
+
+def seals_break(rng):
+    """Nine gold rings giving way, not quite together, over a held note that sours."""
+    t = T(4.6)
+    held = choir(rng, 4.6, (220, 277.2, 329.6)) * curve(t, (0, 0.8), (1.2, 1), (4.6, 0)) * (1 + 0.3 * np.sin(TAU * curve(t, (0, 3), (4.6, 13)) * t))
+    layers = [(0, 0.55, level(held)), (0.1, 1.5, boom(2.4, 90, 27, 0.2, 3))]
+    for i in range(9):
+        when = 0.1 + 1.5 * (i / 9) ** 1.4
+        layers.append((when, 0.6, gong(rng, T(2.2), 196 * 1.122 ** i, 1.6)))
+        layers.append((when, 0.5, crack(rng, 0.3, 16)))
+    layers.append((0.2, 0.6, level(shards(rng, 3.4, 60))))
+    return room(rng, mix(5.0, *layers), 3.6, 0.28, 6500, tail=0.6)
+
+
+def wind_howl(rng):
+    """Three great walls of air going by: a low roar, and a throat of stone it whistles through."""
+    long = 9.6
+    t = T(long)
+    pass_by = sum(np.exp(-((t - at) / 0.9) ** 2) for at in (3.4, 5.4, 7.4))
+    roar = sweep(noise(rng, long), 180 + 700 * pass_by + 60 * np.sin(TAU * 0.4 * t), 0.9)
+    pitch = 310 + 250 * pass_by * (1 + 0.05 * np.sin(TAU * 5.3 * t))
+    howl = tone(pitch) + 0.5 * tone(pitch * 1.503) + 0.3 * level(band(noise(rng, long), 700, 1500))
+    x = (level(roar) * (0.35 + 0.9 * pass_by) + 0.3 * level(howl) * (0.2 + pass_by)) * curve(t, (0, 0), (1.2, 0.7), (7.8, 1), (long, 0))
+    low = rumble(rng, long, 85) * (0.2 + 0.8 * pass_by) * curve(t, (0, 0), (1, 1), (long, 0))
+    return room(rng, mix(long, (0, 1, level(x)), (0, 0.6, level(low))), 3.0, 0.25, 4200, tail=0.5)
+
+
+def rain_swords(rng):
+    """Six volleys of thin steel, and between them the hiss of what is still falling."""
+    long = 8.4
+    t = T(long)
+    hiss = band(noise(rng, long), 2600, 11000, 1) * curve(t, (0, 0), (1.4, 0.5), (7.6, 0.5), (long, 0))
+    layers = [(0, 0.3, level(hiss)), (0, 0.35, rumble(rng, long, 90) * curve(t, (0, 1), (2, 0.4), (long, 0)))]
+    for v in range(6):
+        at = 1.4 + v * 1.3
+        fall = np.geomspace(5200, 1500, int(0.4 * SR))
+        layers.append((at - 0.4, 0.4, level(sweep(noise(rng, 0.4), fall, 0.5)) * np.linspace(0, 1, len(fall)) ** 2))
+        for _ in range(26):
+            layers.append((at + rng.exponential(0.05), rng.uniform(0.1, 0.4), chime(T(0.5), rng.uniform(1900, 5200), rng.uniform(0.15, 0.45))))
+        layers.append((at, 0.6, crackle(rng, 0.4, 260, 1200, 9000) * decay(T(0.4), 0.35)))
+        layers.append((at, 0.6, boom(0.6, 130, 50, 0.05, 2)))
+    return room(rng, mix(long, *layers), 1.8, 0.2, 8000, tail=0.4)
+
+
+def arsenal_slaughter(rng):
+    """A thousand blades drawn at once out of a well, and the voices of those who held them."""
+    long = 8.0
+    t = T(long)
+    draw = grit(rng, 1.8, 70, 1400, 8000) * curve(T(1.8), (0, 0), (1.4, 1), (1.8, 0.2))
+    pitch = curve(t, (0, 52), (2, 61), (5, 57), (long, 40)) * (1 + 0.02 * np.sin(TAU * 7 * t))
+    dead = voice(rng, pitch, [(210, 1), (620, 0.8), (1150, 0.5), (2300, 0.2)], 0.8, 0.8) * curve(t, (0, 0), (1.5, 1), (long, 0))
+    whirl = sweep(noise(rng, long), 420 + 260 * np.sin(TAU * 1.1 * t), 0.5) * curve(t, (0, 0), (1.6, 1), (long, 0))
+    layers = [(0, 0.5, level(draw)), (0, 0.75, drive(level(dead), 2)), (0, 0.4, level(whirl)), (1.9, 1.1, boom(1.6, 100, 30, 0.12, 3))]
+    for i in range(20):
+        at = 2.0 + i * 0.27 + rng.uniform(0, 0.08)
+        layers.append((at, 0.4, level(sweep(noise(rng, 0.25), np.geomspace(5200, 700, int(0.25 * SR)), 0.6)) * decay(T(0.25), 0.25)))
+        layers.append((at + 0.12, 0.3, modes(T(0.4), rng.uniform(500, 1300), [(1, 1, 0.3), (2.76, 0.6, 0.2), (5.4, 0.3, 0.1)])))
+    return room(rng, mix(long, *layers), 2.4, 0.22, 5200, tail=0.5)
+
+
+def dark_moon_hum(rng):
+    """A bell the size of a mountain, bowed and not struck; everything else leans toward it."""
+    long = 12.0
+    t = T(long)
+    swell = curve(t, (0, 0), (2.4, 0.8), (6, 1), (11, 0.7), (long, 0))
+    base = 41.2
+    bow = sum(np.sin(TAU * base * r * t + np.sin(TAU * w * t)) * a for r, w, a in
+              ((1, 0.11, 1), (1.498, 0.17, 0.7), (2.01, 0.23, 0.6), (3.03, 0.31, 0.4), (4.76, 0.13, 0.25), (6.9, 0.19, 0.12)))
+    pull = sweep(noise(rng, long), 300 + 200 * np.sin(TAU * 0.25 * t - 1.5), 0.6)
+    glass = choir(rng, long, (554.4, 830.6, 1108.7)) * (0.5 + 0.5 * np.sin(TAU * 0.33 * t))
+    x = (drive(level(bow), 1.8) + 0.3 * level(pull) + 0.12 * level(glass)) * swell
+    return room(rng, x, 4.4, 0.35, 3000, tail=0.6)
+
+
+def clear_skies_snap(rng):
+    """One clean stroke, and after it an emptiness that rings."""
+    t = T(3.8)
+    ring = sum(np.sin(TAU * f * t) * decay(t, d) * a for f, d, a in ((1318.5, 3.6, 0.5), (1975.5, 2.8, 0.35), (2637, 2, 0.25), (659.3, 3.8, 0.4)))
+    x = mix(4.0, (0, 1.2, crack(rng, 0.4, 14)), (0, 1.2, boom(1.4, 170, 36, 0.07, 3)), (0.01, 0.6, level(ring)),
+            (0.02, 0.4, level(sweep(noise(rng, 2.2), np.geomspace(9000, 400, int(2.2 * SR)), 0.7)) * decay(T(2.2), 2.0)))
+    return room(rng, x, 3.2, 0.2, 9000, tail=0.5)
+
+
+def ice_seal_freeze(rng):
+    """The weight of the world setting at once, and frost still racing outward from it."""
+    t = T(1.6)
+    race = np.sort(rng.beta(1, 2, 130)) * 1.8
+    layers = [(w, rng.uniform(0.1, 0.4), crackle(rng, 0.06, 300, 1800, 11000)) for w in race]
+    layers += [(0, 0.35, tone(np.geomspace(240, 2600, len(t))) * curve(t, (0, 0), (1.3, 0.8), (1.6, 0))),
+               (0, 0.9, crack(rng, 0.7, 40)), (0, 1.6, boom(2.2, 95, 28, 0.16, 3)), (0.05, 0.8, level(shards(rng, 2.8, 70, 1600, 7000))),
+               (0.9, 0.5, grit(rng, 1.8, 26, 500, 4200) * decay(T(1.8), 1.7))]
+    return room(rng, mix(4.0, *layers), 3.4, 0.26, 9000, tail=0.6)
+
+
+def heaven_extinction(rng):
+    """Two and a half seconds of heaven being drawn to a point. A held breath. Then the end of the matter."""
+    lead = 2.5
+    t = T(lead)
+    rise = tone(np.geomspace(55, 1700, len(t))) * 0.4 + 0.6 * level(sweep(noise(rng, lead), np.geomspace(200, 7000, len(t)), 0.7))
+    rise = level(rise) * (t / lead) ** 1.6 * np.clip((lead - 0.09 - t) / 0.05, 0, 1)
+    layers = [(0, 0.7, rise)] + [(i * 0.26 + rng.uniform(0, 0.08), 0.2 + 0.05 * i, crack(rng, 0.35, 18)) for i in range(9)]
+    roar = fire(rng, 4.0, curve(T(4.0), (0, 1), (1.4, 0.9), (4.0, 0)), 1500)
+    organ = sum(saw(np.full(int(3.6 * SR), f), 3000) for f in (49, 73.4, 98, 146.8)) * curve(T(3.6), (0, 1), (1.6, 0.8), (3.6, 0))
+    layers += [(lead, 1.5, crack(rng, 0.9, 60)), (lead, 2.6, boom(3.6, 130, 22, 0.25, 4)), (lead, 1.3, level(roar)), (lead, 0.7, level(organ)),
+               (lead + 0.1, 0.6, rubble(rng, 3.8, 120)), (lead + 0.8, 1.0, boom(2.6, 80, 24, 0.3, 3))]
+    return room(rng, mix(7.4, *layers), 3.8, 0.24, 5000, tail=0.6)
+
+
 MAKERS = {
+    "boss.nirvana.seals_break": seals_break, "boss.nirvana.wind_howl": wind_howl, "boss.nirvana.rain_swords": rain_swords,
+    "boss.nirvana.arsenal_slaughter": arsenal_slaughter, "boss.nirvana.dark_moon_hum": dark_moon_hum,
+    "boss.nirvana.clear_skies_snap": clear_skies_snap, "boss.nirvana.ice_seal_freeze": ice_seal_freeze,
+    "boss.nirvana.heaven_extinction": heaven_extinction,
     "boss.thunder.ambient": thunder_ambient, "boss.thunder.telegraph": thunder_telegraph,
     "boss.thunder.palm": thunder_palm, "boss.thunder.pillar": thunder_pillar, "boss.thunder.phase2": thunder_phase2,
     "boss.thunder.guard_clang": thunder_guard,
@@ -708,6 +950,11 @@ MAKERS = {
     "combat.intent_flash": intent, "boss.heart_demon.spawn": heart_demon,
     "tribulation.thunder_charge": charge, "tribulation.final_bolt": final_bolt,
     "progression.breakthrough": breakthrough,
+    "void.spatial_storm": spatial_storm, "void.creature_shriek": creature_shriek,
+    "void.tribulation_burst": tribulation_burst, "void.abyss_warning": abyss_warning, "void.surtr_rip": surtr_rip,
+    "void.surtr_roar": surtr_roar, "void.surtr_slam": surtr_slam, "void.barrier_shatter": barrier_shatter,
+    "void.instant_crush": instant_crush, "ship.wood_groan": wood_groan, "ship.ward_crack": ward_crack,
+    "ship.ward_shatter": ward_shatter,
 }
 assert MAKERS.keys() == SOUNDS.keys(), MAKERS.keys() ^ SOUNDS.keys()
 

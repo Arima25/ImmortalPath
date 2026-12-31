@@ -1,0 +1,11 @@
+{
+  "type": "immortalpath:ashen_spire",
+  "generator": {
+    "type": "immortalpath:immortal_shore",
+    "land": "ashen_spire",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "immortalpath:ashen_spire"
+    }
+  }
+}

@@ -103,7 +103,7 @@ class VoidStepClient {
         long now = player.level().getGameTime();
         if (!c.knows(skill) || !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isFallFlying()
                 || VoidEclipseClient.casting(player.getId()) || (now >= lastStep && now - lastStep < VoidStep.CLIENT_GAP)) return;
-        CHARGES.limit(c.realm().dashCharges);
+        CHARGES.limit(QiCondensation.steps(c));
         String problem = c.rank() < skill.rank ? "rank_too_low" : c.energy < skill.cost ? "no_energy"
                 : !CHARGES.take(now) ? "no_steps" : null;
         if (problem != null) {

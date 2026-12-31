@@ -3,7 +3,18 @@
 Read this with `CLAUDE.md` (the rules) before working. This file records what exists, why, and what is wrong.
 **Keep it current:** when a system, a decision or a known issue changes, change it here in the same piece of work.
 
-## Where things stand (2026-12-30)
+## Where things stand (2026-12-31)
+
+**The Sealed Celestial is built** (2026-12-31): Venerable Qing Xu, the hidden boss of the Chaos Rim's frozen mirror, with ten
+great arts in three phases, a land that puts itself back, and a ladder of nineteen realms. 187 game tests; every spell looked at in a
+real client by a temporary harness (since deleted), not fought through by hand. See "The Sealed Celestial".
+
+**The Bright Cold Realm's land, sky and landmarks are built** (2026-12-31): the shape and look only, no factions, people or
+beasts. 171 game tests; every zone looked at in a real client by a temporary harness (since deleted). See "The Bright Cold Realm".
+
+**The crossing is built** (2026-12-31): the Replicated Nether Crossing Ship, the Interdimensional Void Passage, Surtr's
+chase, the Realm Fork and five new shores. 166 game tests passed then; seen in a real client with a temporary harness (since
+deleted). See "The crossing".
 
 **The combat sounds are built and merged with the work below** (2026-12-30), 127 game tests passing. See "Sound". Nobody
 has judged the mix by ear yet.
@@ -136,7 +147,7 @@ Java is in `src/main/java/com/immortalpath/`. A pair is `Feature` (rules, server
 | File | What it does |
 | --- | --- |
 | `Cultivation` | All saved player state, as a data attachment. |
-| `RealmTier` | Mortal, Three Flowers, Five Energies, Ultimate Pinnacle, Qi Condensation, and what each grants. |
+| `RealmTier` | Nineteen realms, Mortal to Governing Immortal, and what each grants. Everything past Qi Condensation is by command only. |
 | `Progression` (+Client) | Comprehension gauge, bottlenecks, combat insight, breakthroughs, scrolls and seals. |
 | `Regression` | Death returns the player to the start with arts kept, and buries their items in a grave. |
 | `Artifact` | Stillwater Pendant: soul-bound relic with its own cave abode. |
@@ -263,7 +274,7 @@ Design: `docs/superpowers/specs/2026-12-30-sects-wanderers-karma-design.md`.
 | File | What it does |
 | --- | --- |
 | `Intent` (+Client) | From Three Flowers: lines showing where a blow is going (white thin = parry, red thick = dodge), blue trail on your own swings. Toggle on the Standing screen. |
-| `Foundation` | Low/Mid/High/Peak (+0/10/22/35% qi, regen, Eclipse reach and damage), locked on entering Qi Condensation. |
+| `Foundation` | The "Mortal Base" to players. Low/Mid/High/Peak (+0/10/22/35% qi, regen, Eclipse reach and damage), locked on entering Qi Condensation. |
 | `SpiritualSense` (+Client) | Key Y. 24 blocks at Five Energies, 48 at Qi Condensation; 6 qi, 8 s cooldown. Also registers spirit stone ore. |
 | `DaoPath`, `DaoPathScreen` | Heaven, Earth or Heart, one per life, chosen on three cards. |
 | `Talismans` | Five talismans in three grades, paper and brush; strength grows with Inscription level. |
@@ -335,7 +346,7 @@ Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-
 
 - State is `Cultivation.story`. Chapter and foes met in this life reset on regression; read entries, foes remembered
   and foes that have killed the soul are kept. `StoryArc.Entry` is saved as bits: append only, 32 at most (19 used).
-- **Chapter 5 is passing through the Ascension Gate as a Qi Condensation cultivator.** The isle itself is reached
+- **Chapter 5 is reaching the Realm Fork, past the Ascension Gate and the Void.** The isle itself is reached
   earlier, at Pinnacle, by talisman.
 - A tablet teaches (15 training, 1 insight at a bottleneck) once per entry for good, so regression cannot farm it.
 - Court tablets are placed when a court first posts its guards, and in newly generated small Loom, Thunder and Ghost
@@ -343,6 +354,159 @@ Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-
 - Choices not in the owner's spec: Kang's echo line, a wanderer's camp site (for "wanderer campfires"), and the text
   combining the Heaven-Severing War with something left below the mortal world, which is never named.
 - Not built: lore lines in wanderers' own dialogue.
+
+### The crossing (2026-12-31)
+
+| Class | What it does |
+| --- | --- |
+| `Shipwright` | Materials, iron bamboo shoots, the Shipwright's Cradle, and the sealed vault under the gate's avenue with the Void-Heart. |
+| `CrossingShip` (+Client) | The ship: item, entity, and the unseen `ship_timber` blocks that are its deck. |
+| `AscensionPassage`, `AscensionVoidClient` | The voyage: stages, storm, ward, looking down, the swallower, death without a ship; sky, effects, ward gauge. |
+| `VoidCreatures` (+Client) | Scout, leech, manta, watcher, and the tribulation that bursts them. |
+| `SurtrChase` (+Client) | The rip, the hand (palm, rake, embers, and the grasp of the whole ship) and the barrier. |
+| `RealmFork` (+Client), `ImmortalShores` | The platform, six gates and their blessings; the generator for the void, the fork and five shores. |
+| `Sculpt` | Client helper that records tinted solids and light as quads. The ship, creatures and hand are made with it. |
+| `PassageTests`, `gen_passage.py` | Tests; assets, dimensions, biomes, recipes, English and Chinese text. |
+
+- **Way through:** gate, then tribulation, then Qi Condensation. Touch the gate again with a deployed ship: Departure,
+  Swarm, Leeches, Abyss, Watchers, Swallowed, Rip, Chase, Barrier, then the fork. About five minutes. There is no skip.
+- **Without a ship** anyone below Nirvana Shatterer dies in half a second, past armour, totems and Guard
+  (`void_crush`; `collapse` finishes whatever still stood in the way). It is an ordinary death, so regression follows.
+- **`NIRVANA_SHATTERER` has no way to be reached in play yet**, only `/immortalpath realm`.
+- **The ship** takes 16 timber, 4 sails, 8 plates, 4 flags, 16 ink wire, 16 spirit stones and the heart, with four logs
+  on the diagonals. The core and the ship have no recipe on purpose. A plate is fired in the pill furnace, which holds
+  four ingredients, so ash and residue are first joined as Warding Flux.
+- **The heart** needs one great master felled in this life, one Sect Remnant read, and Suruhtra slain. One for each
+  crossing: casting off, a new life, or three days frees the next.
+- **Ward:** cracks at 60 and 30, gone at 0; then 4.5% of health a second, less for Earth and Heaven paths and
+  lightning wards. Arriving above 50, or a Peak Mortal Base, opens the Star-Grave.
+- **State** is `Cultivation.passage`. Logging out resumes at the start of the wave (from Rip on, at Rip). Each party
+  sails its own stretch of the void, 1024 blocks from the next.
+- Graves and steles of those who die in the void or the fork are placed where they last left the mortal world.
+- **Shores:** Bright Cold is a dimension of its own (see "The Bright Cold Realm"). Ghost-Blood now has a continuous landscape and its own roster. The remaining four shores are islands peopled with existing mobs. There are no
+  fire giants yet: in the Scorched Furnace, whoever slew Suruhtra is hunted by ember disciples instead.
+- The hand's size is `SurtrChaseClient.G` (3; wrist to claw is about twice the ship's length). The closed pose is `GRIP_WRIST`,
+  `GRIP_KNUCKLE` and `closed()`, fitted to the masts and the port rail: refit them if the ship or `G` changes.
+- The grasp is the chase's fourth blow: 44 ticks to close, then 7 swings at the port rail (3 more per extra player) open it.
+  It costs the ship 4 on closing, 1 every 30 ticks, and 14 if nobody frees it within 140 ticks. Not yet fought by hand.
+- Surtr's line is `void.immortalpath.surtr_roar`; change it in `gen_passage.py`.
+- The test server has no mod dimensions, so tests sail through their own level at any height. A test that needs a server
+  player to be hurt must tick them 61 times and clear `abilities.invulnerable` first.
+- **Unchecked:** two or more real players (boarding together, splitting up at the fork), fighting the creatures by hand
+  and with Epic Fight, balance and length of the crossing, all twelve sounds by ear, logging out mid-crossing in a real
+  client, building the ship by hand from raw materials, beasts on the new shores over time, Chinese text on screen.
+
+### The Ghost-Blood Rift (2026-12-31)
+
+The existing Realm Fork gate and talisman still lead to the same dimension and arrival. The crossing cannot be skipped.
+New chunks use the burial landscape. Already saved chunks retain their terrain, including any old landing without shelter.
+The first covered pavilion looks north across a rib bridge to a shrine. The single sky eye brightens in daylight.
+
+- ImmortalShores.Land.GHOST_BLOOD delegates columns to GhostBloodDimension. GhostBloodBlocks includes
+  the tracking nodes and spirit blood. GhostBloodClient draws the vault, haze, wisps and warning. GhostBloodModels
+  builds bodies using the passage's Sculpt atlas. gen_rift.py draws the sky and blocks. Dimension data stays in gen_passage.py.
+- MadnessSystem uses the saved banner tension and transient visit timers. Ambient strain rises every 40 ticks by day
+  and 100 at night. Fork affinity quarters it. Clear-Heart Pills and calming teas protect the mind. Concealment or a
+  fueled Clear-Heart array also prevents the 72-tick open-sky hit. The array disk uses polished andesite, a spirit stone,
+  a Clear-Heart Pill and a Moon Lotus. Blood rain weakens ordinary food. Spirit rice is edible.
+- GhostBloodTraps, GhostBloodNPCs and GhostBloodEntities handle shrine ambushes, false offers and the six hunters.
+  See docs/ghost-blood-rift.md. Eight tests in GhostBloodTests. Checked the gate, sheltered arrival, open sky,
+  shrine inhabitants, day/night view and return in a fresh client world with Epic Fight. Multiplayer, the sound mix and a
+  complete survival run through the gauntlet are unverified.
+
+### The Bright Cold Realm (2026-12-31)
+
+`immortalpath:bright_cold`, reached by its gate on the Realm Fork. Y -64 to 320, day and night, no mob spawns yet.
+
+| Class | What it does |
+| --- | --- |
+| `BrightColdDimension` | Zones, heights, blocks, biome source, generator, the six blocks, and the rescue from the rim. |
+| `BrightColdLandmarks` | Sword, dragons, court, bridges, pagodas, ruins, sunken courtyards, mirror sanctuaries. |
+| `BrightColdClient` | Sky, array, storm wall, cloud sea, sword light, motes, mist, fog, and the cold tint on the light map. |
+| `BrightColdVista` | Everything past the loaded chunks, out to the storm, as one coarse mesh made on another thread. |
+| `BrightColdTests` | Registration, stable land against rim, arrival, rescue, landmarks. |
+| `gen_bright_cold.py` | Textures, models, loot, tags, dimension files, five biomes, EN and ZH words. |
+
+- **Shape is a function of position, not of the seed:** the land is the same in every world. Change it in
+  `Ground`, `Column` or `BrightColdLandmarks`; the far view reads the same functions. Chunks already made keep their old shape.
+- **Zones:** spire peaks round (0, 206, 18); the sword rift to the north, sword at (13, -1150); dragon ridges south and east;
+  temple abyss under the clouds (Y 85 to 110); past 1800 blocks, the chaos rim.
+- **Falling out of the rim** puts the player on the nearest stable edge for 6 damage. It does not kill.
+- **Sky Isle is unchanged:** it still holds the Ascension Gate and is reached by talisman. Only the fork's gate moved here.
+- **The far view** is drawn with the sky under a 6000-block projection, and its depth is cleared afterwards. Fog is shared by
+  near and far, so there is no seam. Shader packs that replace the sky will probably drop it.
+- The marble floors are calcite, not quartz: quartz reads as cream here.
+- **Drawing a buffer turns the depth test off.** `BrightColdClient` turns it on again before the cloud sea; without that the cloud
+  is painted over the ground near the camera.
+- **Not checked:** walking it in survival, multiplayer, shader packs, Fabulous graphics, render distances other than 12, rain,
+  Chinese text on screen.
+
+### The spirit root (2026-12-31)
+
+- **Earned by meditating** (owner's decision; it used to be rolled at random). `Cultivation.awaken` leaves `root` at 0, which means asleep
+  in Qi Condensation and above. `SpiritRoot` looks at the land every two seconds of meditation and gives the strongest element 1 to 3
+  points a second; the first to reach 180 becomes the root for this life. Points already gathered are not lost by moving.
+- `ElementalRite.elements` says which blocks belong to which element. Ores count as metal only here. Rain, woods and stone all round add to it.
+- Progress is `Social.Way.attuned`: saved, lost on regression. Saves that already have a root keep it. `SpiritRootTests` covers the rules.
+- **Not checked:** the pace over a whole awakening by hand, in natural land.
+
+### The nine layers and Foundation Establishment (2026-12-31)
+
+| Class | What it does |
+| --- | --- |
+| `QiCondensation` | Layers, breaths, impurity, what helps and washes. State is `Social.Way.condensing`: saved, lost on regression. |
+| `RootArt` | `Skill.ROOT_ART`, one art with five shapes, chosen by `c.root`. Given at layer 6. No manual, no teacher. |
+| `FoundationTrial` | The pill, the Great Beast Core, twelve breaths in a ring, the beasts, the quality. |
+| `QiCondensationClient` | Ring round the crosshair, the sneak + jump press, the trial's ring in the world. |
+| `gen_condense.py`, `CondensationTests` | Words EN and ZH, icons, recipe; tests. |
+
+- **Layers:** 1 and 2 pass while the root sleeps, waking it is 3. Layers 3 to 8 each need qi (`QI`) and combat (`FIGHTS`). Combat comes from kills
+  and from everything that calls `Progression.insight`. Neither carries over.
+- **Breath:** 80 ticks of the world's game time, closing at 44. Within 4 ticks is pure, within 10 fair, earlier is rushed (+2 impurity), no press
+  a little qi. The client sends the time it pressed and the server judges it, believing it only within 10 ticks of its own clock, once a breath.
+- **Impurity** starts at 40/30/20/10 by Mortal Base. Antidote -10, marrow pill -25, good tea -4 (Dao grade -8), a kill -1, a beast of the root's
+  element -5, a pure breath -1 from layer 7 or in a full layer. Above 60, qi comes at half pace.
+- **Rewards:** layer 3 sense +12, layer 6 the art, layer 9 a fourth Void-Step (`QiCondensation.steps`; use it, not `realm().dashCharges`).
+- **Trial:** layer 9, own element at 20 or more and strongest there, not in the abode. A miss, a wound or leaving the ring costs
+  steadiness. Failure (0 steadiness, a killing blow, leaving the dimension, logging out) costs the pill and one layer, two at 50+ impurity, never
+  the life; only void and command damage still kill. In Peaceful no beasts come.
+- **Quality** = 60% cleanness + 40% steadiness. Flawless from 80: +25% qi, +4 attack, +8 health. Solid from 45: +10% qi, +2 attack. Cracked: none.
+- The pill needs a Great Beast Core, always dropped by the three great beasts, because a failed trial spends it.
+- Saves already in Qi Condensation with a root begin at layer 3. Core Formation and sword flight are not built: the owner will say how they are reached.
+- **Not checked:** the pace over all nine layers by hand, winning the trial with beasts alive, breath timing over a real network, two
+  players near one trial, the Chinese text on screen.
+
+### The Sealed Celestial (2026-12-31)
+
+| Class | What it does |
+| --- | --- |
+| `NirvanaBossEntity` | Seat, waking, three phases, flight, choice of spell, rewards. |
+| `CelestialSpells` | Each art's timing, reach and damage, the death below Void Tribulant, and what goes to clients. |
+| `NirvanaBossClient` | His robes and crown, every spell, the torn sky, his bar, shake and flash. |
+| `MirrorSanctuaryReset` | Where he sits, the core slab, `immortalpath:boss_griefing`, and the journal of broken blocks. |
+| `NirvanaTests`, `gen_nirvana.py` | Tests; name, words in EN and ZH, face, slab, scroll, damage type. |
+
+- **His name** is `NAME` and `TITLE` in `gen_nirvana.py`: change it there and run `gen_assets.py`.
+- **Where:** only in the one mirror `MirrorSanctuaryReset.home()`, near (-2790, 161, -420), some 1000 blocks out in the rim. The only way
+  is to bridge or fly from stone to stone. He is seated while a player is within 170 blocks, and stays away seven days once beaten.
+- **Below Void Tribulant** any spell that lands kills, past armour, Guard, shields, Vajra, totems and the Substitute, then the usual
+  regression. Rolling and parrying do not save anyone; a Void-Step through the blow, or a warding array, does. The great wind throws, and
+  does not kill by itself.
+- **Those realms are by command only** (`/immortalpath realm`), so for now nobody can win in ordinary play. This is asked for: he is a
+  wall to come back to. A player's blows on him never fall below 0.45 of their strength, whatever the gap in realm.
+- **Phases** at 70% and 35%: over the sanctuary; Y 120 to 290; under a red sky. One blow cannot skip a phase. He comes down from the
+  sky for Lands Collapse, and sinks within reach for a few seconds after each great art, taking half as much again.
+- **He lends no flight** (owner's decision). Sword flight is to be learned from Core Formation on; it is not built, and how Core Formation
+  is reached is still the owner's to say. Until then he is fought from the ground: in the high sky he circles about nine blocks over his
+  foe and sinks within reach after each great art.
+- **The land** is broken a bounded amount each tick, recorded, and put back when he dies, resets or unloads, and after a restart. Block
+  entities, claims and unbreakable blocks are spared.
+- **Rewards:** the scroll (Call The Wind, Magic Arsenal, Ice Seal in smaller forms), the glacial sword, comprehension and insight, a
+  chronicle entry.
+- The red mark in Spiritual Sense and Intent reaches 120 blocks for him alone.
+- **Tests** that let him fly hold the chunks round them: a test world only ticks the ground under the test.
+- **Not checked:** the whole fight by hand, multiplayer, Epic Fight with the glacial sword, shader packs, his sounds by ear, Chinese text
+  on screen.
 
 ## Decisions
 
@@ -354,7 +518,7 @@ Design and all tablet text: `docs/superpowers/specs/2026-12-30-mortal-story-arc-
 - Mortal (wuxia) first, then xianxia. Regression keeps arts, mastery and alchemy and leaves a past-life grave.
 - Basic arts spend stamina; qi is for immortals. The flat "3000 training" requirement was removed.
 - Fights are souls-like: dodge and parry. Only bosses get health bars.
-- The sky realm is its own dimension, reached through the Ascension Gate only.
+- The sky realm is its own dimension, reached by talisman. The gate on it leads into the Void, and on to the Realm Fork.
 - Bosses are fought where they are met: no teleport to an empty arena.
 - Game screen stays nearly empty; information lives on the character screen.
 - Specialised animated weapon arts are the owner's to add (`docs/adding-weapon-arts.md`).

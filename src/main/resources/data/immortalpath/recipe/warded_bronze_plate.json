@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/copper"
+    },
+    {
+      "tag": "c:ingots/gold"
+    },
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "immortalpath:warding_flux"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:warded_bronze_plate",
+    "count": 2
+  }
+}

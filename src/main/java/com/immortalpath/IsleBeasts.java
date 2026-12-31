@@ -93,6 +93,10 @@ public class IsleBeasts {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (reason != MobSpawnType.NATURAL) return true;
         if (pos.distSqr(SkyIsle.LANDING) < 56 * 56) return false;
+        // nothing gets into the sealed vault
+        if (level.getLevel().dimension() == SkyIsle.LEVEL && Shipwright.sealed(pos)) return false;
+        // the shores past the void have no caves to keep to
+        if (level.getLevel().dimension() != SkyIsle.LEVEL) cave = false;
         int roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
         if (cave ? roof < pos.getY() + 6 : roof > pos.getY() + 1) return false;
         return random.nextInt(3) == 0

@@ -175,7 +175,7 @@ public class Tests {
         helper.assertTrue(Ascension.ascend(p), "the gate opens");
         helper.assertFalse(c.awakened, "but heaven must be answered first");
         TrialTests.weather(helper, p);
-        helper.assertTrue(c.awakened && c.realm() == RealmTier.QI_CONDENSATION && c.root > 0, "Qi Condensation");
+        helper.assertTrue(c.awakened && c.realm() == RealmTier.QI_CONDENSATION && SpiritRoot.asleep(c), "Qi Condensation, its root asleep");
         helper.assertTrue(c.knows(Skills.Skill.QI_EDGE), "with Qi Edge");
 
         p.getServer().getPlayerList().remove(p);
@@ -878,6 +878,8 @@ public class Tests {
             net.minecraft.world.entity.EntityType<T> type, BlockPos relative) {
         T mob = type.spawn(helper.getLevel(), helper.absolutePos(relative), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED);
         mob.setNoAi(true);
+        // a player in a test far along the grid would otherwise count as too far away, and it would despawn
+        mob.setPersistenceRequired();
         return mob;
     }
 

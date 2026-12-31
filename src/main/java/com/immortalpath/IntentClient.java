@@ -125,7 +125,9 @@ class IntentClient {
     private static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         Minecraft mc = Minecraft.getInstance();
-        if (LINES.isEmpty() && RIBBON.size() < 2 || mc.level == null || mc.options.hideGui || !on()) return;
+        if (mc.level == null || mc.player == null || mc.options.hideGui || !on()) return;
+        Entity dread = Network.client != null && Intent.sees(Network.client.data()) ? NirvanaBossClient.near(mc.player.position()) : null;
+        if (LINES.isEmpty() && RIBBON.size() < 2 && dread == null) return;
         Vec3 camera = event.getCamera().getPosition();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         var stack = RenderSystem.getModelViewStack();
@@ -148,6 +150,14 @@ class IntentClient {
         for (Line line : LINES) intent(quads, matrix, camera, line, partial, sharp);
         MeshData mesh = quads.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);
+        if (dread != null) {
+            // felt through stone and storm, long before it is seen
+            RenderSystem.disableDepthTest();
+            BufferBuilder mark = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            SpiritualSenseClient.dread(mark, matrix, camera, dread.getPosition(partial).add(0, dread.getBbHeight() + 1.2, 0), age + partial, 0.85f);
+            BufferUploader.drawWithShader(mark.buildOrThrow());
+            RenderSystem.enableDepthTest();
+        }
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
@@ -174,6 +184,11 @@ class IntentClient {
         if (foe == null || !foe.isAlive()) return;
         Vec3 from = foe.getPosition(partial).add(0, foe.getBbHeight() * 0.62, 0);
         Vec3 way = line.aim.subtract(from);
+        if (NirvanaBossClient.slaughter(camera)) {
+            // under the slaughter aura no line holds still
+            double t = age + partial, wide = Math.min(3, way.length() * 0.09);
+            way = way.add(Math.sin(t * 2.9 + line.foe) * wide, Math.sin(t * 3.7) * wide * 0.7, Math.cos(t * 2.3) * wide);
+        }
         // it stops short of what it is aimed at, so that it never fills the eyes of the one reading it
         double length = way.length() - 1.6;
         if (length < 0.4) return;

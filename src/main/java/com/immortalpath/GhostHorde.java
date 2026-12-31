@@ -64,7 +64,7 @@ public class GhostHorde {
             "minecraft:ender_dragon", "minecraft:giant", "minecraft:ghast", "minecraft:phantom",
             "minecraft:guardian", "minecraft:elder_guardian",
             "immortalpath:sect_master", "immortalpath:frost_elder", "immortalpath:iron_elder", "immortalpath:loom_elder",
-            "immortalpath:thunder_elder", "immortalpath:lantern_elder");
+            "immortalpath:thunder_elder", "immortalpath:lantern_elder", "immortalpath:qing_xu");
 
     record Pools(List<EntityType<?>> regular, List<EntityType<?>> elite, Set<EntityType<?>> aquatic) {}
 

@@ -116,6 +116,10 @@ public class Arsenal {
     public static final DeferredItem<Blade> CINDERHEART_SPEAR = weapon("cinderheart_spear",
             () -> new Burning(Mastery.Weapon.SPEAR, 5, -2.6f, 1.25));
 
+    /** The Sealed Celestial's long sword, which lay across his knees for an age. */
+    public static final DeferredItem<Blade> GLACIAL_SWORD = weapon("glacial_celestial_sword",
+            () -> new Blade(Mastery.Weapon.SWORD, 12, -2.4f, 1.0, true, MobEffects.MOVEMENT_SLOWDOWN, 60));
+
     /** A blade that leaves what it strikes burning. */
     static class Burning extends Blade {
         Burning(Mastery.Weapon kind, int damage, float speed, double reach) {

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "immortalpath:block/iron_bamboo_shoots_1"
+  }
+}

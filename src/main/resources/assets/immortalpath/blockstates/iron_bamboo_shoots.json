@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "immortalpath:block/iron_bamboo_shoots_0"
+    },
+    "age=1": {
+      "model": "immortalpath:block/iron_bamboo_shoots_1"
+    },
+    "age=2": {
+      "model": "immortalpath:block/iron_bamboo_shoots_2"
+    },
+    "age=3": {
+      "model": "immortalpath:block/iron_bamboo_shoots_3"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "immortalpath:bright_cold",
+  "generator": {
+    "type": "immortalpath:bright_cold",
+    "biome_source": {
+      "type": "immortalpath:bright_cold"
+    }
+  }
+}

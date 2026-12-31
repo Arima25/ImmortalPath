@@ -1,0 +1,44 @@
+{
+  "textures": {
+    "particle": "immortalpath:block/occular_vein_node",
+    "body": "immortalpath:block/occular_vein_node",
+    "pill": "immortalpath:block/weeping_marrow_crystal",
+    "base": "immortalpath:block/mourning_shale",
+    "glow": "immortalpath:block/wandering_wick",
+    "mask": "immortalpath:block/hooked_rib"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        }
+      }
+    }
+  ]
+}

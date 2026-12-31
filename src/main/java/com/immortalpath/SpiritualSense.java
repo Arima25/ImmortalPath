@@ -64,11 +64,14 @@ public class SpiritualSense {
     public static int reach(Cultivation c) {
         if (c.realm().ordinal() < RealmTier.FIVE_ENERGIES.ordinal()
                 && !(c.realm() == RealmTier.THREE_FLOWERS && TeaDao.has(c, TeaDao.Tea.SKY))) return 0;
-        return (c.awakened ? WIDE : BASIC) + DaoPath.senseBonus(c) + (TeaDao.keen(c) ? 12 : 0);
+        return (c.awakened ? WIDE : BASIC) + DaoPath.senseBonus(c) + QiCondensation.sense(c) + (TeaDao.keen(c) ? 12 : 0);
     }
 
     /** A thing found, and whether it stands a realm above the one looking. */
-    public record Foe(int id, boolean above) {}
+    public record Foe(int id, boolean above, boolean dread) {}
+
+    /** From this far the Sealed Celestial is felt, however short the sense that is sent out. */
+    static final int DREAD = 120;
 
     public record Result(float reach, List<Foe> foes, List<BlockPos> glints) {
         public boolean danger() {
@@ -85,9 +88,12 @@ public class SpiritualSense {
                 e -> e != player && e.isAlive() && (e instanceof Enemy || Threat.of(e) != null)
                         && e.distanceToSqr(player) <= reach * reach)) {
             Threat.Entry threat = Threat.of(e);
-            foes.add(new Foe(e.getId(), threat != null && threat.realm().ordinal() > c.rank()));
+            if (e instanceof NirvanaBossEntity) continue;
+            foes.add(new Foe(e.getId(), threat != null && threat.realm().ordinal() > c.rank(), false));
             if (foes.size() >= MOST_FOES) break;
         }
+        for (NirvanaBossEntity boss : level.getEntitiesOfClass(NirvanaBossEntity.class, player.getBoundingBox().inflate(DREAD),
+                e -> e.isAlive() && e.distanceToSqr(player) <= DREAD * DREAD)) foes.add(new Foe(boss.getId(), true, true));
         return new Result(reach, foes, glints(level, player.blockPosition(), reach));
     }
 
@@ -190,10 +196,11 @@ public class SpiritualSense {
             buf.writeCollection(p.result.foes, (b, foe) -> {
                 b.writeInt(foe.id);
                 b.writeBoolean(foe.above);
+                b.writeBoolean(foe.dread);
             });
             buf.writeCollection(p.result.glints, (b, pos) -> b.writeLong(pos.asLong()));
         }, buf -> new Pulse(new Result(buf.readFloat(),
-                buf.readList(b -> new Foe(b.readInt(), b.readBoolean())),
+                buf.readList(b -> new Foe(b.readInt(), b.readBoolean(), b.readBoolean())),
                 buf.readList(b -> BlockPos.of(b.readLong())))));
 
         @Override

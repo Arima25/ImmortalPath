@@ -43,13 +43,23 @@ update it in the same piece of work whenever any of those change.
   forest, peak, caves and the sealed Ascension Gate. Change its shape there; nothing is built at runtime. Its
   blocks are unbreakable, and its great beasts are in `IsleBeasts`.
 
+- The way on is the crossing: a ship built at the Shipwright's Cradle, the Void (`AscensionPassage`), Surtr's chase and
+  the Realm Fork. It must never be skippable, on any life. Entering the Void without a ship kills anyone below Nirvana
+  Shatterer. The Void-Heart core never gets a recipe or a random drop.
+
+- The Bright Cold Realm (`BrightCold*`) is a pure function of position too. Change its land in `BrightColdDimension` or
+  `BrightColdLandmarks`; the far view (`BrightColdVista`) reads the same functions, so never build there at runtime.
+
 ## Progression
-- Realms (`RealmTier`): Mortal, Three Flowers, Five Energies, Ultimate Pinnacle, then Qi Condensation. Each
+- Realms (`RealmTier`): Mortal, Three Flowers, Five Energies, Ultimate Pinnacle, Qi Condensation, Foundation Establishment, then thirteen more up to Governing Immortal (by command only). Each
   sets max qi, regen, attack, dash charges and VFX tier.
 - Training fills a comprehension gauge and stops at a bottleneck (`Progression`). Breaking through needs combat
   insight plus a trigger: meditation (Mortal only), an elder's scroll or seal, or the Ascension Gate.
 - Energy (qi) pays for arts. Training and mastery come from using what you learned.
 - A new power needs a way to earn it (manual, mentor, loot, breakthrough), a cost and a limit.
+
+- Qi Condensation has nine layers (`QiCondensation`): timed breaths and fighting, clean or clouded qi. `FoundationTrial` opens Foundation Establishment;
+  its quality is separate from the older `Foundation` grade, which players see as "Mortal Base".
 
 ## Skills and effects
 - Every art has an inner energy cost, a lowest rank, a cooldown or charges, and clear failure messages.
@@ -80,6 +90,8 @@ update it in the same piece of work whenever any of those change.
 - Lan Zhen, the Azure Tiger (Cerulean Loom Pavilion, `AzureTiger` / `AzureTigerClient`), is also his own class:
   two health bars and a posture bar. His severing finger (`immortalpath:severing_finger`) takes a fixed amount
   past armour, shields, resistance and realm scaling; keep new damage hooks from changing it.
+- Venerable Qing Xu (the Chaos Rim's frozen mirror, `NirvanaBoss*` / `CelestialSpells`) is his own class. His spells kill anyone
+  below Void Tribulant past every defence. All blocks he changes must go through `MirrorSanctuaryReset`, which puts them back.
 - Thunder Lord Kang is his own class (`ThunderLord` / `ThunderLordClient`), with two health bars, not a `Moves`
   set. His arts (`Skill.lightning()`, Sacred Lightning Body) are learned only from his manuals.
 - Each enemy gets one clear idea: a distinct silhouette, attack pattern, special effect and counterplay.
@@ -99,7 +111,7 @@ update it in the same piece of work whenever any of those change.
 
 ## HUD and screens
 - The game screen shows only what is needed mid-fight: the qi bar (a small stamina pip while mortal, a pulsing rim at a
-  bottleneck) and step pips. Ask before adding more.
+  bottleneck) and step pips. The breath ring shows only while meditating in Qi Condensation or in the foundation trial. Ask before adding more.
 - Stats, skills, descriptions and key bindings belong on the character screen (I key).
 - Screens must fit a 320x240 scaled window. New text goes through translation keys.
 - Default keys must avoid vanilla and Epic Fight clashes.

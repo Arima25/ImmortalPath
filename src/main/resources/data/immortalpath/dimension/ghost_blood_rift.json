@@ -1,0 +1,11 @@
+{
+  "type": "immortalpath:ghost_blood_rift",
+  "generator": {
+    "type": "immortalpath:immortal_shore",
+    "land": "ghost_blood",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "immortalpath:ghost_blood_rift"
+    }
+  }
+}

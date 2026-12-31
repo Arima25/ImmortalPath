@@ -78,6 +78,9 @@ public class ImmortalPath {
         MortalWares.register(modBus);
         NeoForge.EVENT_BUS.register(MortalWares.class);
         NeoForge.EVENT_BUS.register(Tribulation.class);
+        NeoForge.EVENT_BUS.register(QiCondensation.class);
+        FoundationTrial.register();
+        NeoForge.EVENT_BUS.register(FoundationTrial.class);
         NeoForge.EVENT_BUS.register(HuntingStar.class);
         PillFurnace.register(modBus);
         RematchTokens.register();
@@ -97,6 +100,25 @@ public class ImmortalPath {
         NeoForge.EVENT_BUS.register(StoryArc.class);
         NeoForge.EVENT_BUS.register(PastLifeEcho.class);
         SparringPost.register(modBus);
+        VoidCreatures.register(modBus);
+        CrossingShip.register();
+        Shipwright.register(modBus);
+        NeoForge.EVENT_BUS.register(Shipwright.class);
+        RealmFork.register();
+        ImmortalShores.register(modBus);
+        BrightColdDimension.register(modBus);
+        MirrorSanctuaryReset.register();
+        NirvanaBossEntity.register(modBus);
+        GhostBloodBlocks.register(modBus);
+        GhostBloodEntities.register(modBus);
+        NeoForge.EVENT_BUS.register(MadnessSystem.class);
+        NeoForge.EVENT_BUS.register(GhostBloodTraps.class);
+        NeoForge.EVENT_BUS.register(AscensionPassage.class);
+        NeoForge.EVENT_BUS.register(RealmFork.class);
+        NeoForge.EVENT_BUS.register(ImmortalShores.class);
+        NeoForge.EVENT_BUS.register(BrightColdDimension.class);
+        NeoForge.EVENT_BUS.register(CelestialSpells.class);
+        NeoForge.EVENT_BUS.register(MirrorSanctuaryReset.class);
         if (FMLEnvironment.dist.isClient()) Client.init(modBus);
     }
 }

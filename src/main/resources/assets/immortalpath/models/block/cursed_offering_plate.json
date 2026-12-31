@@ -1,0 +1,140 @@
+{
+  "textures": {
+    "particle": "immortalpath:block/cursed_offering_plate",
+    "body": "immortalpath:block/cursed_offering_plate",
+    "pill": "immortalpath:block/weeping_marrow_crystal",
+    "base": "immortalpath:block/mourning_shale",
+    "glow": "immortalpath:block/wandering_wick",
+    "mask": "immortalpath:block/hooked_rib"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        7,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        7,
+        1
+      ],
+      "to": [
+        15,
+        9,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        10,
+        6
+      ],
+      "to": [
+        10,
+        14,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#pill"
+        },
+        "down": {
+          "texture": "#pill"
+        },
+        "east": {
+          "texture": "#pill"
+        },
+        "west": {
+          "texture": "#pill"
+        },
+        "north": {
+          "texture": "#pill"
+        },
+        "south": {
+          "texture": "#pill"
+        }
+      }
+    }
+  ]
+}

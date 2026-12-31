@@ -24,6 +24,8 @@ public class Alchemy {
         if (made.is(MortalWares.BONE_PILL.get())) return 10;
         if (made.is(MortalWares.SWIFT_PILL.get()) || made.is(MortalWares.EMBER_PILL.get())) return 9;
         if (made.is(MortalWares.LOTUS_DEW.get())) return 4;
+        if (made.is(Shipwright.PLATE.get())) return 3;
+        if (made.is(FoundationTrial.PILL.get())) return 25;
         return 0;
     }
 

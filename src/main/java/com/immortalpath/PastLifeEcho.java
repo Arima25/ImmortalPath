@@ -84,7 +84,7 @@ public class PastLifeEcho {
         Boss boss = killer == null ? null : Boss.of(killer);
         if (boss != null) c.story.slain |= 1 << boss.ordinal();
         if (!level.getGameRules().getBoolean(Regression.RULE)) return;
-        raise(level, player.blockPosition(), c, killer instanceof LivingEntity ? killer.getDisplayName() : null);
+        raise(AscensionPassage.resting(level), AscensionPassage.restingPlace(player), c, killer instanceof LivingEntity ? killer.getDisplayName() : null);
     }
 
     /** Sets a stele beside the spot, leaving the spot itself to the grave. Null if there is nowhere to stand one. */

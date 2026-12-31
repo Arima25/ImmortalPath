@@ -23,7 +23,9 @@ public final class MortalFarming {
     static final DeferredBlock<FlowerBlock> LEAF = SectContent.BLOCKS.registerBlock("bitter_tea",
             p -> new FlowerBlock(MobEffects.MOVEMENT_SPEED, 3, p),
             BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS));
-    static final DeferredItem<Item> RICE = SectContent.ITEMS.registerSimpleItem("spirit_rice");
+    static final DeferredItem<Item> RICE = SectContent.ITEMS.register("spirit_rice",
+            () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(5).saturationModifier(.7f).build())));
     static final DeferredItem<Item> FROST = SectContent.ITEMS.registerSimpleItem("frost_herb");
     static final DeferredItem<Item> PETAL = SectContent.ITEMS.registerSimpleItem("pale_plum_petal");
     static final DeferredItem<Item> ASH = SectContent.ITEMS.registerSimpleItem("spirit_ash");

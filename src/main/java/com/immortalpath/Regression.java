@@ -72,8 +72,9 @@ public class Regression {
     /** Runs last, so that keepInventory and other mods have had their say about the drops. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)
-                || !level.getGameRules().getBoolean(RULE) || event.getDrops().isEmpty()) return;
+        if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel died)
+                || !died.getGameRules().getBoolean(RULE) || event.getDrops().isEmpty()) return;
+        ServerLevel level = AscensionPassage.resting(died);
         BlockPos pos = bury(level, player, event.getDrops());
         if (pos == null) return; // nowhere to dig: the items drop as usual
         Cultivation.of(player).grave = GlobalPos.of(level.dimension(), pos);
@@ -81,7 +82,7 @@ public class Regression {
     }
 
     private static BlockPos bury(ServerLevel level, Player player, Collection<ItemEntity> drops) {
-        BlockPos death = player.blockPosition();
+        BlockPos death = AscensionPassage.restingPlace(player);
         // a death in the void still leaves a grave within reach of the world
         BlockPos start = death.atY(Math.max(level.getMinBuildHeight() + 1,
                 Math.min(level.getMaxBuildHeight() - 2, death.getY())));

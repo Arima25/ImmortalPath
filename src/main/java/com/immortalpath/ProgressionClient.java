@@ -68,7 +68,8 @@ class ProgressionClient {
     private static boolean flip;
     /** Ticks of the gathering before a breakthrough bursts, and how long the whole scene lasts. */
     private static final int GATHER = 30, SCENE = 90;
-    private static final int[] REALM = {0xE8F0FF, 0xFFB0C4, 0xFFC850, 0xD8ECFF, 0x60E8F0};
+    private static final int[] REALM = {0xE8F0FF, 0xFFB0C4, 0xFFC850, 0xD8ECFF, 0x60E8F0, 0x6CC8FF, 0xFFD870, 0xFFB46C, 0xA8F0C8, 0xC0A8FF, 0xF0F8FF,
+            0xA0E0F0, 0xC8F4FF, 0xB28CFF, 0x8C78FF, 0x7050E0, 0xFF8CA8, 0xFF5060, 0xFFF4D0};
     /** Sword, spear, bow, fan, umbrella. */
     private static final int[] WEAPONS = {0xE8F0FF, 0xF06040, 0xFFC850, 0x60D870, 0x60D870};
     /** The local player's own scene, for the sky and the shake; counts up from the breakthrough. */

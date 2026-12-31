@@ -123,6 +123,14 @@ def models():
                                   slab(7.2, 6, 1.6, 22, "ember", 1.8), slab(7.7, 8, 0.6, 18, "white", 2.0),
                                   *[slab(x, y, 1.2, 4, "crimson", 1.6) for x, y in
                                     ((4.4, 8), (10.6, 12), (4.0, 18), (11.0, 22))]])
+    # the Sealed Celestial's sword: a hand narrower than it is long, with a vein of old light in it
+    m["glacial_celestial_sword"] = (0, [pole(-9, 1.6, "white", 2.4), *grip_wrap(-7.4, 9), slab(5, 1.6, 6, 1.2, "steel", 2.6),
+                                        slab(3.6, 2.4, 1.6, 2.2, "steel", 1.6), slab(10.8, 2.4, 1.6, 2.2, "steel", 1.6),
+                                        slab(2.8, 4.2, 1, 1.6, "white", 1.2), slab(12.2, 4.2, 1, 1.6, "white", 1.2),
+                                        slab(7.2, 1.4, 1.6, 1.8, "cord", 3.2), slab(6.7, 2.8, 2.6, 25, "steel", 0.8),
+                                        slab(6.4, 2.8, 0.4, 24, "white", 0.5), slab(9.2, 2.8, 0.4, 24, "white", 0.5),
+                                        slab(7.75, 4.4, 0.5, 20, "cord", 1.0), slab(7.1, 27.8, 1.8, 2.2, "white", 0.7),
+                                        slab(7.6, 30, 0.8, 1.6, "white", 0.5)])
     # cinderheart spear: an obsidian haft and a broad burning leaf of a head
     m["cinderheart_spear"] = (4, [pole(-14, 1.8, "black", 2.4), pole(-12.2, 33, "ink", 1.7), *grip_wrap(3, 7),
                                   pole(20.8, 1.6, "gold", 3), slab(5.4, 22.4, 5.2, 4.6, "black", 1.4),
@@ -204,12 +212,13 @@ def build(A, D, ID, put, png, recipe, lang):
     styles = {"iron_fan": "dagger", "oil_umbrella": "sword", "jian": "sword", "dao": "tachi", "great_sabre": "greatsword", "thunder_greatsword": "greatsword",
               "twin_daggers": "dagger", "guandao": "spear", "iron_staff": "spear", "sleeve_darts": "crossbow",
               "iron_spear": "spear", "azure_gauntlets": "dagger", "spirit_pipa": "sword",
-              "white_bone_greatsword": "greatsword", "molten_greatsword": "greatsword", "cinderheart_spear": "spear"}
+              "white_bone_greatsword": "greatsword", "molten_greatsword": "greatsword", "cinderheart_spear": "spear",
+              "glacial_celestial_sword": "longsword"}
     for name, style in styles.items():
         put(D / f"capabilities/weapons/{name}.json", {"type": f"epicfight:{style}"})
 
     swords = ["jian", "dao", "great_sabre", "thunder_greatsword", "twin_daggers", "oil_umbrella", "iron_fan", "azure_gauntlets",
-              "spirit_pipa", "white_bone_greatsword", "molten_greatsword"]
+              "spirit_pipa", "white_bone_greatsword", "molten_greatsword", "glacial_celestial_sword"]
     put(D.parent / "minecraft/tags/item/swords.json", {"values": [f"{ID}:{s}" for s in swords]})
 
     i, s = "minecraft:iron_ingot", "minecraft:stick"

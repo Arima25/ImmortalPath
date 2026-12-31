@@ -376,5 +376,245 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "void.spatial_storm": {
+    "subtitle": "subtitles.immortalpath.void.spatial_storm",
+    "sounds": [
+      {
+        "name": "immortalpath:void/spatial_storm_1",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "immortalpath:void/spatial_storm_2",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "void.creature_shriek": {
+    "subtitle": "subtitles.immortalpath.void.creature_shriek",
+    "sounds": [
+      {
+        "name": "immortalpath:void/creature_shriek_1",
+        "volume": 0.75,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:void/creature_shriek_2",
+        "volume": 0.75,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:void/creature_shriek_3",
+        "volume": 0.75,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "void.tribulation_burst": {
+    "subtitle": "subtitles.immortalpath.void.tribulation_burst",
+    "sounds": [
+      {
+        "name": "immortalpath:void/tribulation_burst_1",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "immortalpath:void/tribulation_burst_2",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "void.abyss_warning": {
+    "subtitle": "subtitles.immortalpath.void.abyss_warning",
+    "sounds": [
+      {
+        "name": "immortalpath:void/abyss_warning",
+        "volume": 0.95,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "void.surtr_rip": {
+    "subtitle": "subtitles.immortalpath.void.surtr_rip",
+    "sounds": [
+      {
+        "name": "immortalpath:void/surtr_rip",
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "void.surtr_roar": {
+    "subtitle": "subtitles.immortalpath.void.surtr_roar",
+    "sounds": [
+      {
+        "name": "immortalpath:void/surtr_roar",
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "void.surtr_slam": {
+    "subtitle": "subtitles.immortalpath.void.surtr_slam",
+    "sounds": [
+      {
+        "name": "immortalpath:void/surtr_slam_1",
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "immortalpath:void/surtr_slam_2",
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "void.barrier_shatter": {
+    "subtitle": "subtitles.immortalpath.void.barrier_shatter",
+    "sounds": [
+      {
+        "name": "immortalpath:void/barrier_shatter",
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "void.instant_crush": {
+    "subtitle": "subtitles.immortalpath.void.instant_crush",
+    "sounds": [
+      {
+        "name": "immortalpath:void/instant_crush",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ship.wood_groan": {
+    "subtitle": "subtitles.immortalpath.ship.wood_groan",
+    "sounds": [
+      {
+        "name": "immortalpath:ship/wood_groan_1",
+        "volume": 0.6,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "immortalpath:ship/wood_groan_2",
+        "volume": 0.6,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "immortalpath:ship/wood_groan_3",
+        "volume": 0.6,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ship.ward_crack": {
+    "subtitle": "subtitles.immortalpath.ship.ward_crack",
+    "sounds": [
+      {
+        "name": "immortalpath:ship/ward_crack_1",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "immortalpath:ship/ward_crack_2",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ship.ward_shatter": {
+    "subtitle": "subtitles.immortalpath.ship.ward_shatter",
+    "sounds": [
+      {
+        "name": "immortalpath:ship/ward_shatter",
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "boss.nirvana.seals_break": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.seals_break",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/seals_break",
+        "volume": 1.0,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "boss.nirvana.wind_howl": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.wind_howl",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/wind_howl",
+        "volume": 1.0,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "boss.nirvana.rain_swords": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.rain_swords",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/rain_swords",
+        "volume": 0.9,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "boss.nirvana.arsenal_slaughter": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.arsenal_slaughter",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/arsenal_slaughter",
+        "volume": 1.0,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "boss.nirvana.dark_moon_hum": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.dark_moon_hum",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/dark_moon_hum",
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "boss.nirvana.clear_skies_snap": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.clear_skies_snap",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/clear_skies_snap",
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "boss.nirvana.ice_seal_freeze": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.ice_seal_freeze",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/ice_seal_freeze",
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "boss.nirvana.heaven_extinction": {
+    "subtitle": "subtitles.immortalpath.boss.nirvana.heaven_extinction",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/nirvana/heaven_extinction",
+        "volume": 1.0,
+        "attenuation_distance": 320
+      }
+    ]
   }
 }

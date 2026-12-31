@@ -1,0 +1,11 @@
+{
+  "type": "immortalpath:interdimensional_void",
+  "generator": {
+    "type": "immortalpath:immortal_shore",
+    "land": "void",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "immortalpath:interdimensional_void"
+    }
+  }
+}

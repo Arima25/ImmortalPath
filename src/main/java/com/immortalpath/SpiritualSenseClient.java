@@ -43,7 +43,7 @@ class SpiritualSenseClient {
     private static Vec3 origin;
     private static int age, duration;
     /** Entities this pulse lit, and so must put out; true where the foe stands above. */
-    private static final Map<Integer, Boolean> LIT = new HashMap<>();
+    private static final Map<Integer, SpiritualSense.Foe> LIT = new HashMap<>();
 
     static void register(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(KEY));
@@ -60,7 +60,7 @@ class SpiritualSenseClient {
         origin = mc.player.position().add(0, 1, 0);
         age = 0;
         duration = HELD + (Network.client != null && TeaDao.keen(Network.client.data()) ? 40 : 0);
-        result.foes().forEach(foe -> LIT.put(foe.id(), foe.above()));
+        result.foes().forEach(foe -> LIT.put(foe.id(), foe));
     }
 
     private static void tick() {
@@ -76,7 +76,7 @@ class SpiritualSenseClient {
         for (int id : LIT.keySet()) {
             Entity e = mc.level.getEntity(id);
             // the wave has to reach it first
-            if (e != null && e.position().distanceTo(origin) <= radius(age)) e.setSharedFlag(GLOWING, true);
+            if (e != null && !LIT.get(id).dread() && e.position().distanceTo(origin) <= radius(age)) e.setSharedFlag(GLOWING, true);
         }
     }
 
@@ -85,7 +85,7 @@ class SpiritualSenseClient {
         if (level != null && level == world) {
             for (int id : LIT.keySet()) {
                 Entity e = level.getEntity(id);
-                if (e != null) e.setSharedFlag(GLOWING, false);
+                if (e != null && !LIT.get(id).dread()) e.setSharedFlag(GLOWING, false);
             }
         }
         LIT.clear();
@@ -139,14 +139,20 @@ class SpiritualSenseClient {
                     gem(b, matrix, camera, pip, 0.075f, ELEMENT_COLORS[index], (int) (240 * fade));
                 }
             } else {
-                gem(b, matrix, camera, at, 0.22f * beat, 0x66e0a0, (int) (190 * fade));
+                gem(b, matrix, camera, at, 0.22f * beat, GhostBloodTraps.danger(soil) ? 0xff1739 : 0x66e0a0, (int) (190 * fade));
             }
         }
-        LIT.forEach((id, above) -> {
+        LIT.forEach((id, foe) -> {
+            boolean above = foe.above();
             Entity e = mc.level.getEntity(id);
+            if (foe.dread()) {
+                if (e != null) dread(b, matrix, camera, e.position().add(0, e.getBbHeight() + 1.2, 0), time, fade);
+                return;
+            }
             if (e == null || e.position().distanceTo(origin) > radius(time)) return;
             Vec3 at = e.position().add(0, e.getBbHeight() + 0.55 + 0.06 * Math.sin(time * 0.25), 0);
-            int color = above ? (time % 10 < 5 ? 0xff5030 : 0xffb020) : 0xa8f0ff;
+            boolean falseFace = e instanceof GhostBloodEntities.Horror h && h.predator() && (h.kind.person || h.kind==GhostBloodEntities.Kind.STALKER);
+            int color = falseFace ? 0xff1739 : above ? (time % 10 < 5 ? 0xff5030 : 0xffb020) : 0xa8f0ff;
             gem(b, matrix, camera, at, above ? 0.24f : 0.16f, color, (int) (230 * fade));
         });
         draw(b);
@@ -182,6 +188,13 @@ class SpiritualSenseClient {
 
     private static Vec3 on(float r, double up, double around) {
         return origin.add(Math.cos(up) * Math.cos(around) * r, Math.sin(up) * r, Math.cos(up) * Math.sin(around) * r);
+    }
+
+    /** The mark of one no sense can weigh: pure red, beating, and as large in the eye however far off it is. */
+    static void dread(BufferBuilder b, Matrix4f m, Vec3 camera, Vec3 at, float time, float fade) {
+        float size = (float) Math.max(0.3, at.distanceTo(camera) * 0.016), beat = (float) Math.pow(0.5 + 0.5 * Math.sin(time * 0.28), 3);
+        gem(b, m, camera, at, size * (0.85f + 0.4f * beat), 0xff0000, (int) (255 * fade));
+        gem(b, m, camera, at, size * (1.5f + 1.7f * (time * 0.045f % 1)), 0xff0000, (int) (150 * fade * (1 - time * 0.045f % 1)));
     }
 
     /** A small eight-faced stone, drawn as two crossed diamonds and a flat one. */

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:jade_mulberry"
+    },
+    {
+      "item": "immortalpath:jade_mulberry"
+    },
+    {
+      "item": "immortalpath:jade_mulberry"
+    },
+    {
+      "item": "immortalpath:jade_mulberry"
+    },
+    {
+      "item": "immortalpath:talisman_paper"
+    },
+    {
+      "item": "immortalpath:talisman_paper"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    },
+    {
+      "item": "immortalpath:spirit_ink"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:talisman_silk_sail",
+    "count": 1
+  }
+}

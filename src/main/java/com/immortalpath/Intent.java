@@ -47,7 +47,8 @@ public class Intent {
         if (target == null || !(foe.level() instanceof ServerLevel level)) return;
         Warn warn = new Warn(foe.getId(), target.getId(), parry, Math.max(6, Math.min(16, ticks)));
         for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(foe) < SEEN * SEEN && player.connection != null
+            double seen = foe instanceof NirvanaBossEntity ? NirvanaBossEntity.SEEN : SEEN;
+            if (player.distanceToSqr(foe) < seen * seen && player.connection != null
                     && player.connection.hasChannel(Warn.TYPE) && sees(Cultivation.of(player))) {
                 PacketDistributor.sendToPlayer(player, warn);
             }

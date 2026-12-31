@@ -39,10 +39,11 @@ DISKS = {
     "suppressing_disk": ("Suppressing Disk", (178, 130, 255)),
     "killing_disk": ("Killing Disk", (240, 70, 90)),
     "illusion_disk": ("Illusion Disk", (222, 250, 236)),
+    "clear_heart_disk": ("Clear-Heart Disk", (154, 216, 255)),
 }
 
 GUIDE = {
-    "25": "§lFoundation§r\n\nMastery, alchemy, rites and fallen masters weigh your foundation. It seals at Qi Condensation.\n\nFrom Three Flowers you see intent: white parry, red dodge.",
+    "25": "§lMortal Base§r\n\nMastery, alchemy, rites and fallen masters weigh your mortal base. It seals at Qi Condensation.\n\nFrom Three Flowers you see intent: white parry, red dodge.",
     "26": "§lSense and Dao§r\n\nFrom Five Energies the sense key finds foes, herbs and spirit veins.\n\nAfter tribulation choose Heaven, Earth or Heart. Once a life.",
     "27": "§lArrays§r\n\nPlace 3 to 5 flags, then strike one with a disk. It takes a spirit stone.\n\nMore stones feed it. Break any flag to end it.",
 }
@@ -69,14 +70,14 @@ SCREEN = {
     "intent_off": "Intent Sight: off",
     "dao_title": "Choose your Dao",
     "dao_take": "Walk it",
-    "foundation": "Foundation: %s (+%s%%)",
-    "foundation_so_far": "Foundation so far: %s",
+    "foundation": "Mortal Base: %s (+%s%%)",
+    "foundation_so_far": "Mortal Base so far: %s",
     "dao": "Dao: %s",
     "inscription": "Inscription: %s / 10",
 }
 
 MSG = {
-    "foundation": "Your foundation is sealed: %s.",
+    "foundation": "Your mortal base is sealed: %s.",
     "dao_chosen": "You walk the Dao of %s.",
     "sense_locked": "Your spiritual sense wakes at the Five Energies.",
     "sense_wait": "Your sense has not yet gathered.",
@@ -148,10 +149,13 @@ def build(A, D, put, png, recipe, lang, sprite):
     recipe("spirit_gathering_disk", base + [h + "moon_lotus", "minecraft:gold_ingot"], "spirit_gathering_disk")
     recipe("suppressing_disk", base + [h + "iron_root", "minecraft:iron_block"], "suppressing_disk")
     recipe("killing_disk", base + [h + "ember_ginseng", "minecraft:iron_sword"], "killing_disk")
+    recipe("clear_heart_disk", base + [h + "clear_heart_pill", h + "moon_lotus"], "clear_heart_disk")
     recipe("illusion_disk", base + [h + "gale_mint", "minecraft:glass"], "illusion_disk")
 
     herb_names = ("dew_grass", "venom_lily", "iron_root", "moon_lotus", "gale_mint", "ember_ginseng")
     put(D / "tags/block/sense_glints.json", {"values": [h + n for n in herb_names] + [
+        h + n for n in ("snare_tendon_trap", "maw_fungus", "collapsing_bone_floor", "blood_bell_wire",
+                        "cursed_offering_plate", "occular_vein_node", "weeping_marrow_crystal")] + [
         h + "spirit_soil", h + "trigger_seal", h + "spirit_stone_ore", h + "formation_flag", h + "binding_seal", h + "slaughter_seal", h + "gathering_seal"]})
 
 

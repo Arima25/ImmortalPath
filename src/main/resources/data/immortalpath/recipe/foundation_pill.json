@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:marrow_washing_pill"
+    },
+    {
+      "item": "immortalpath:clear_heart_pill"
+    },
+    {
+      "item": "immortalpath:great_beast_core"
+    },
+    {
+      "item": "immortalpath:spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:foundation_pill",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:spirit_ash"
+    },
+    {
+      "item": "immortalpath:rite_residue"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:warding_flux",
+    "count": 1
+  }
+}

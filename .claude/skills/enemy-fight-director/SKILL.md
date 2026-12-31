@@ -147,10 +147,20 @@ fire at 70%). The other masters have move sets and one hidden move each but use 
 | Lan Zhen (Azure Tiger) | Break the posture; do not drum on him | fists, uppercut flights, meteor leap | fists, fissures, domes, a sweeping beam | stone fissures, a night sky |
 | Thunder Lord (lightning) | He arrives before the sound | blink dashes | bolts and lances | struck ground |
 | Lantern Keeper (yin) | Never stand where you meant to | drifting | hanging ghost fires | darkness and lamps |
+| Qing Xu (Sealed Celestial) | Every answer is a place, not a parry; strike when the madness takes him | flight across the open sky | wind walls, a black moon, a cage, a river of dead, a pillar | tears up stones to throw, craters the isle, scars the sky |
 | Thunderbird | Only reachable after a dive | flight | falling spears of lightning | charged ground, storm sky |
 | Stoneback tyrant | Make it hit the rocks | charges | boulders and waves | thrown and shattered rock |
 | Suruhtra (built) | He backs off from bursts and only commits when your step is spent | leaps away, strides in | crescents, pillar fissures, geysers, fire dome | ash sky, magma wall, scorch lines |
 | Ghost Devil (built) | Break her posture to win your weapon back | keeps away, then zig-zags, then rises | sound crescents, fire ring, fissure | circles of the dead, burning ring, lingering fissure |
+
+### Built: the crossing (`AscensionPassage`, `VoidCreatures`, `SurtrChase`)
+
+- Shared rule: guard the ship, not only yourself. A weapon art, Heart intent or a parry sets them alight; the burst
+  takes neighbours with it, and hurts the hull unless it is dodged or parried.
+- Scout: lunges down a red line, stuck if it misses. Leech: hangs off the rail and drinks from the ward until cut.
+  Manta: cleaves across the deck. Watcher: slow colourless beam that leaves a scar; wound it to break the charge.
+- Surtr's hand: cannot be killed. Palm (red, then a ring to jump), rake (red band), embers (white, parry). Once, it
+  grasps the whole ship: keep off the port rail as it closes, then hack the claws there until it lets go.
 
 ### Built: Thunder Lord Kang (`ThunderLord` / `ThunderLordClient`)
 
@@ -173,3 +183,12 @@ any "Thunder Lord" proposal above.
 - Bar 2: void armour, mirage flurry, falling star, barrage with a crescent wave, Quintessence beam below 60%.
 - Both bars: roar shove (red circle), severing finger (red line; fixed 10 damage through everything).
 - Drops the gauntlets, the Three Flowers seal and, if unknown, the body manual.
+
+### Built: Venerable Qing Xu, the Sealed Celestial (`NirvanaBossEntity` / `CelestialSpells` / `NirvanaBossClient`)
+
+- Rule: no parry. Leave the place the spell marks, Void-Step through it, or shelter in an array; strike in the opening after each great art.
+- Sits under nine gold seals, which go out one by one until his third phase. Pale silver and cyan, and crimson as the madness shows.
+- 100 to 70%, over the mirror: Call The Wind, Summon The Rain, Magic Arsenal. 70 to 35%, high sky: Lands Collapse, Dark Moon,
+  Confinement, thrown monoliths. Below 35%: Clear Skies, Nether Guide, Ice Seal, Heaven Extinction. Between them a sword slash or a pursuit.
+- Far above any player: below Void Tribulant every spell that lands kills.
+- Drops the spell scroll, the glacial sword and a chronicle entry.

@@ -163,7 +163,7 @@ ZH.update(keys("hud", {
 ZH.update(keys("screen", {
     "title": "修行录", "arts": "已学功法：%s/%s", "none": "尚未习得功法。研读武学秘籍即可学会。",
     "press": ">按键<", "equip": "装备", "unequip": "卸下", "passive": "被动", "clash": "按键冲突：%s",
-    "qi": "气：%s/%s", "training": "修炼：%s", "root": "灵根：%s", "life": "世数：%s", "sects": "胜宗门数：%s",
+    "qi": "气：%s/%s", "training": "修炼：%s", "root": "灵根：%s", "root_asleep": "灵根：沉睡", "root_waking": "灵根：%s萌动，%s%%", "way_root": "于五行之物旁冥想", "life": "世数：%s", "sects": "胜宗门数：%s",
     "mastery_sword": "剑术造诣：%s/10（+%s%%）", "mastery_spear": "枪术造诣：%s/10（+%s%%）", "mastery_bow": "弓术造诣：%s/10（+%s%%）",
     "mastery_exotic": "扇术造诣：%s/10（+%s%%）", "realm_power": "血+%s 攻+%s 减伤%s%%", "toxicity": "丹毒：%s", "venom": "淬毒：%s", "souls": "幡中魂魄：%s",
     "demon": "心魔：%s", "sanctum_yes": "洞天：按%s", "art_key": "手持对应兵器时，%s亦可施展",
@@ -176,11 +176,13 @@ ZH.update(keys("screen", {
 }))
 
 ZH.update(keys("msg", {
-    "learned": "你学会了%s", "awaken": "你的灵根觉醒了：%s。凡尘就此远去。", "not_learned": "你尚未学会此功法",
+    "learned": "你学会了%s", "awaken": "凡尘就此远去。灵根在你体内萌动，仍在沉睡：于五行之物旁冥想，方能唤醒。",
+    "root_gathers": "%s气聚于灵根：%s%%", "root_nothing": "此处之气无属性。去火、水、林木、金铁或深岩之旁静坐。",
+    "root_wakes": "灵根觉醒：%s。此生不改。", "not_learned": "你尚未学会此功法",
     "rank_too_low": "你的肉身尚承受不住此功法", "cooling": "气息尚未平复", "no_energy": "内力不足",
     "disciples_first": "先击败弟子，方可挑战掌门", "sect_defeated_cinder": "你击败了烬门",
     "challenge_active": "已有一场挑战正在进行", "challenge_begin_cinder": "烬门应下了你的挑战！",
-    "already_awakened": "你的灵根早已觉醒", "no_weapon": "须手持兵器方可施展兵器绝技",
+    "already_awakened": "你早已踏上仙途", "no_weapon": "须手持兵器方可施展兵器绝技",
     "mastery": "你的%s术更进一层：造诣%s（伤害+%s%%）", "toxic": "丹药服得太多！丹毒反噬己身。",
     "venom_applied": "兵器已淬毒（可用%s击）", "regressed": "你再度醒来。这是第%s世：功法犹在，肉身须重新锤炼。",
     "grave_at": "你的前世之墓位于%s %s %s（%s）", "grave_not_yours": "此墓中葬着他人的一生",
@@ -375,17 +377,17 @@ ZH.update(keys("item", {"talisman_paper": "符纸", "talisman_brush": "符笔", 
                         "suppressing_disk": "镇压阵盘", "killing_disk": "杀阵盘", "illusion_disk": "迷雾阵盘"}))
 ZH.update(keys("screen", {
     "intent_on": "杀意感知：开", "intent_off": "杀意感知：关", "dao_title": "择定大道", "dao_take": "行此道",
-    "foundation": "道基：%s（+%s%%）", "foundation_so_far": "当前道基：%s", "dao": "大道：%s",
+    "foundation": "凡基：%s（+%s%%）", "foundation_so_far": "当前凡基：%s", "dao": "大道：%s",
     "inscription": "符阵造诣：%s / 10"}))
 ZH.update(keys("msg", {
-    "foundation": "道基已定：%s。", "dao_chosen": "你踏上%s。", "sense_locked": "神识至五气朝元方醒。",
+    "foundation": "凡基已定：%s。", "dao_chosen": "你踏上%s。", "sense_locked": "神识至五气朝元方醒。",
     "sense_wait": "神识尚未凝聚。", "sense_no_qi": "气力不足，神识难展。", "sense_danger": "有远胜于你之物在近旁。",
     "substitute": "纸人替你受了这一击。", "inscription": "符阵造诣升至%s级。", "array_idle": "此旗无阵相应。",
     "array_fuel": "阵法尚可维持%s秒。", "array_taken": "此旗已属一阵。", "array_few": "布阵需十八格内至少三面阵旗。",
     "array_cap": "最多同时维持两座阵法。", "array_court": "庭中无战事，不可在此立伤人之阵。",
     "array_no_stone": "启阵需一枚灵石。"}))
 ZH.update(keys("guide", {
-    "page_25": "§l道基§r\n\n兵器、丹术、五行与击败的宗主，共定道基，入练气时封定。\n\n三花起可感杀意：白可招架，红须闪避。",
+    "page_25": "§l凡基§r\n\n兵器、丹术、五行与击败的宗主，共定凡基，入练气时封定。\n\n三花起可感杀意：白可招架，红须闪避。",
     "page_26": "§l神识与大道§r\n\n五气起按神识键，可寻敌、药草与灵脉。\n\n渡劫后择天、地、心一道。一世一次。",
     "page_27": "§l阵法§r\n\n插三至五面阵旗，以阵盘击一旗。需一枚灵石。\n\n再投灵石续阵。毁任一旗则阵破。"}))
 
@@ -547,9 +549,32 @@ ZH.update({f"msg.{M}.qi_{key}": text for key, text in {
 
 
 def build(A, put, lang):
+    import gen_bright_cold
+    import gen_passage
     import gen_wuxia
     zh = dict(ZH)
     zh.update(gen_wuxia.words(1))
+    zh.update(gen_passage.words(1))
+    zh.update(gen_bright_cold.words(1))
+    import gen_nirvana
+    zh.update(gen_nirvana.words(1))
+    import gen_condense
+    zh.update(gen_condense.words(1))
+    import gen_rift
+    zh.update(gen_rift.words(1))
+    zh["item.immortalpath.clear_heart_disk"] = "清心阵盘"
+    zh.update({f"subtitles.{M}.{key}": text for key, text in {
+        "void.spatial_storm": "空间风暴掠过甲板", "void.creature_shriek": "无喉之物在尖啸",
+        "void.tribulation_burst": "无色天劫炸裂", "void.abyss_warning": "深渊之下有物翻动",
+        "void.surtr_rip": "天穹被撕开", "void.surtr_roar": "苏尔特怒吼", "void.surtr_slam": "焚天巨掌落下",
+        "void.barrier_shatter": "界壁破碎", "void.instant_crush": "虚空合拢", "ship.wood_groan": "灵木呻吟",
+        "ship.ward_crack": "护罩开裂", "ship.ward_shatter": "护罩破碎"}.items()})
+    zh["guide.immortalpath.page_17"] = "§l登仙门§r\n\n巅峰之身，感悟与战悟皆满，触碰此门，便可引动天劫。\n\n熬过天劫，即入炼气。\n\n苏鲁特拉的石碑可免去所缺的感悟或战悟。"
+    zh["guide.immortalpath.page_18"] = "§l门后§r\n\n门后便是虚空。无舟而入者，顷刻被碾碎。\n\n先造渡界舟。见三十四至三十六页。"
+    zh["guide.immortalpath.page_34"] = "§l渡界舟§r\n\n船台需：\n铁竹船材16、符箓丝帆4\n镇纹铜甲板8、阵旗4\n灵墨线16、灵石16\n虚心罗盘核1\n\n四角斜向两格各立原木，空手右击。"
+    zh["guide.immortalpath.page_35"] = "§l舟材§r\n\n铁竹笋种于灵土，四格内置竹渡槽，聚灵阵可催熟。\n\n五气境在三种元素旁冥想，得五行余烬。与灵灰合成熔剂，再于丹炉炼甲板。"
+    zh["guide.immortalpath.page_37"] = "§l唤醒灵根§r\n\n初入炼气，灵根沉睡。\n\n在五行之物旁潜行静坐：\n金：矿石、铁砧\n木：林木\n水：水、雨\n火：岩浆、营火\n土：深岩\n\n先聚满者即为灵根，此生不改。"
+    zh["guide.immortalpath.page_36"] = "§l虚心与渡界§r\n\n虚心在登仙门大道旁地下密库。须胜一位大派之主，读过宗门残卷，并斩苏鲁特拉。\n\n门前展舟，登船入门。护住护罩，莫往下看。"
     zh["guide.immortalpath.page_33"] = "§l茶道与庭院§r\n\n土炉添水、苦茶和至多两味辅料。放炭后空手右击，七秒出汤。潜行右击可注灵。\n\n梅下摆茶几，点击桌沿入座。人物面板可查茶谱。"
     for art, name in ARTS.items():
         for key, text in ((f"skill.{M}.{art}", name), (f"key.{M}.{art}", name),

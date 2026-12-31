@@ -108,10 +108,10 @@ public class VoidStep {
     /** Server side: pays for one step in this direction and starts its protection. */
     public static boolean dash(Player player, Vec3 direction) {
         if (player.level().isClientSide || !player.isAlive() || player.isSpectator() || player.isPassenger()
-                || player.isFallFlying() || VoidEclipse.casting(player)) return false;
+                || player.isFallFlying() || VoidEclipse.casting(player) || CelestialSpells.held(player)) return false;
         State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
         long now = player.level().getGameTime();
-        state.charges.limit(Cultivation.of(player).realm().dashCharges);
+        state.charges.limit(QiCondensation.steps(Cultivation.of(player)));
         if (state.charges.held(now) <= 0 || !Skills.spend(player, Skills.Skill.VOID_STEP)) return false;
         state.charges.period = DaoPath.stepRecharge(Cultivation.of(player),
                 player.hasEffect(MortalWares.SWIFT_BREATH) ? RECHARGE * 3 / 4 : RECHARGE);

@@ -75,6 +75,9 @@ manuals = {
     "seven_thunders": ((90, 60, 150), [(5, 5), (7, 5), (6, 7), (5, 9), (7, 9)]),
     "thunder_palace": ((60, 70, 140), [(6, 5), (5, 6), (7, 6), (5, 7), (7, 7), (5, 8), (6, 8), (7, 8)]),
     "thunder_body": ((230, 190, 70), [(7, 5), (6, 6), (5, 7), (6, 7), (7, 8), (6, 9)]),
+    "call_the_wind": ((120, 190, 165), [(4, 5), (5, 6), (7, 5), (8, 6), (5, 8), (6, 9), (8, 8)]),
+    "magic_arsenal": ((90, 20, 34), [(6, 4), (6, 5), (6, 6), (6, 7), (5, 8), (7, 8), (6, 9)]),
+    "ice_seal": ((90, 150, 200), [(6, 4), (4, 6), (8, 6), (6, 6), (5, 8), (7, 8), (6, 9)]),
     "azure_body": ((30, 120, 165), [(6, 4), (5, 6), (7, 6), (6, 7), (4, 8), (8, 8), (6, 9)]),
 }
 for name, (cover, mark) in manuals.items():
@@ -160,12 +163,15 @@ for k in ("metal", "wood", "water", "fire", "earth"):
     lang[f"root.immortalpath.{k}"] = k.title()
 for k, v in {
     "learned": "You have learned %s",
-    "awaken": "Your spirit root awakens: %s. The mortal world falls away.",
+    "awaken": "The mortal world falls away. A spirit root stirs in you, still asleep: meditate beside an element to wake it.",
+    "root_gathers": "%s qi gathers at your root: %s%%",
+    "root_nothing": "The qi here has no nature. Sit by fire, water, trees, metal or deep stone.",
+    "root_wakes": "Your spirit root wakes: %s. It will be so for the rest of this life.",
     "not_learned": "You have not learned that skill", "rank_too_low": "Your body is not ready for that skill",
     "cooling": "Your breath has not settled", "no_energy": "Not enough inner energy",
     "disciples_first": "Defeat the disciples before challenging the master",
     "sect_defeated_cinder": "You have bested the Cinder Gate Sect","challenge_active": "A challenge is already under way",
-    "challenge_begin_cinder": "The Cinder Gate Sect answers your challenge!","already_awakened": "Your spirit root is already awake",
+    "challenge_begin_cinder": "The Cinder Gate Sect answers your challenge!","already_awakened": "You already walk the immortal road",
 }.items():
     lang[f"msg.immortalpath.{k}"] = v
 put(A / "lang/en_us.json", lang)
@@ -669,6 +675,9 @@ lang.update({
     "screen.immortalpath.qi": "Qi: %s / %s",
     "screen.immortalpath.training": "Training: %s",
     "screen.immortalpath.root": "Root: %s",
+    "screen.immortalpath.root_asleep": "Root: asleep",
+    "screen.immortalpath.root_waking": "Root: %s stirs, %s%%",
+    "screen.immortalpath.way_root": "Meditate by an element",
     "screen.immortalpath.life": "Life: %s",
     "screen.immortalpath.sects": "Sect victories: %s",
     "screen.immortalpath.mastery_sword": "Sword art: %s/10 (+%s%%)",
@@ -901,7 +910,8 @@ hide("stoneback_tyrant", (98, 82, 74), 313,
 for beast, cores in (("jade_python", (3, 5)), ("thunderbird", (3, 5)), ("stoneback_tyrant", (4, 6))):
     put(D / f"loot_table/entities/{beast}.json", {"type": "minecraft:entity", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:beast_core", "functions": [
-            {"function": "minecraft:set_count", "count": {"min": cores[0], "max": cores[1]}}]}]}]})
+            {"function": "minecraft:set_count", "count": {"min": cores[0], "max": cores[1]}}]}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{ID}:great_beast_core"}]}]})
 
 lang.update({
     "block.immortalpath.sky_peak_rock": "Sky Peak Rock",
@@ -976,6 +986,16 @@ import gen_wuxia
 gen_wuxia.build(A, D, put, png, recipe, lang, patch)
 import gen_story
 gen_story.build(A, D, put, png, lang, sprite)
+import gen_passage
+gen_passage.build(A, D, put, png, recipe, lang, rock)
+import gen_bright_cold
+gen_bright_cold.build(A, D, put, png, lang)
+import gen_nirvana
+gen_nirvana.build(A, D, put, png, lang, skin)
+import gen_condense
+gen_condense.build(A, D, put, png, recipe, lang, sprite)
+import gen_rift
+gen_rift.build(A, D, put, png, lang)
 import gen_sounds
 gen_sounds.build(A, put, lang)
 put(A / "lang/en_us.json", lang)
@@ -1122,7 +1142,7 @@ put(A / "lang/en_us.json", lang)
 # the Azure Tiger's severing finger: a fixed amount that no armour, shield, charm or difficulty changes
 put(D / "damage_type/severing_finger.json", {"message_id": "immortalpath.severing", "scaling": "never", "exhaustion": 0.1})
 for tag in ("bypasses_armor", "bypasses_shield", "bypasses_enchantments", "bypasses_resistance", "bypasses_wolf_armor"):
-    put(D.parent / f"minecraft/tags/damage_type/{tag}.json", {"values": [f"{ID}:severing_finger"]})
+    put(D.parent / f"minecraft/tags/damage_type/{tag}.json", {"values": [f"{ID}:severing_finger", f"{ID}:void_crush", f"{ID}:gaze_hemorrhage", f"{ID}:celestial_dao"]})
 # the blade from behind: named so that it can be told apart; its harm is applied directly
 put(D / "damage_type/bone_blade.json", {"message_id": "immortalpath.bone_blade", "scaling": "never", "exhaustion": 0.1})
 lang["death.attack.immortalpath.severing"] = "%1$s was pierced through by %2$s"

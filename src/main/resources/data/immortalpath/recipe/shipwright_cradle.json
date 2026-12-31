@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:formation_flag"
+    },
+    {
+      "item": "immortalpath:qi_ink_wire"
+    },
+    {
+      "item": "immortalpath:qi_ink_wire"
+    },
+    {
+      "tag": "c:ingots/copper"
+    },
+    {
+      "tag": "c:ingots/copper"
+    },
+    {
+      "item": "minecraft:dark_oak_log"
+    },
+    {
+      "item": "minecraft:dark_oak_log"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:shipwright_cradle",
+    "count": 1
+  }
+}

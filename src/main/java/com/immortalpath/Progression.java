@@ -142,6 +142,7 @@ public class Progression {
     /** Combat insight only settles in while the gauge is full. */
     public static void insight(Player player, int amount) {
         Cultivation c = Cultivation.of(player);
+        QiCondensation.fight(player, amount);
         if (!bottlenecked(c) || c.insight >= c.realm().insight) return;
         c.insight = Math.min(c.realm().insight, c.insight + amount);
         if (ready(c)) tell(player, "insight_full");
@@ -166,8 +167,13 @@ public class Progression {
     /** Sets the realm and everything that comes with it. Used by breakthroughs, commands and tests. */
     public static void setRealm(Player player, RealmTier tier) {
         Cultivation c = Cultivation.of(player);
-        if (tier == RealmTier.QI_CONDENSATION) {
-            Cultivation.awaken(player);
+        if (tier.ordinal() >= RealmTier.QI_CONDENSATION.ordinal()) {
+            boolean fresh = Cultivation.awaken(player);
+            if (!c.awakened || fresh && tier == RealmTier.QI_CONDENSATION) return;
+            c.realm = tier == RealmTier.QI_CONDENSATION ? Cultivation.PEAK : tier.ordinal();
+            c.energy = c.maxEnergy();
+            power(player);
+            Network.sync(player);
             return;
         }
         c.awakened = false;
@@ -270,7 +276,7 @@ public class Progression {
         AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             Cultivation c = Cultivation.of(player);
-            int extra = c.realm().health + (Talents.has(c, Talents.Talent.IRON_SKIN) ? 4 : 0);
+            int extra = c.realm().health + Foundation.builtHealth(c) + (Talents.has(c, Talents.Talent.IRON_SKIN) ? 4 : 0);
             AttributeModifier had = health.getModifier(VIGOR);
             // saved with the player, so a full bar is still full after logging back in
             if (had == null ? extra > 0 : had.amount() != extra) {
@@ -281,7 +287,7 @@ public class Progression {
         }
         AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage == null) return;
-        double bonus = Cultivation.of(player).realm().attack;
+        double bonus = Cultivation.of(player).realm().attack + Foundation.builtAttack(Cultivation.of(player));
         damage.removeModifier(POWER);
         if (bonus > 0) damage.addTransientModifier(new AttributeModifier(POWER, bonus, AttributeModifier.Operation.ADD_VALUE));
     }

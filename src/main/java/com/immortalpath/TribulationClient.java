@@ -150,7 +150,7 @@ class TribulationClient {
         RenderSystem.applyModelViewMatrix();
     }
 
-    private static void vertex(BufferBuilder b, Matrix4f m, double x, double y, double z, int rgb, int alpha) {
+    static void vertex(BufferBuilder b, Matrix4f m, double x, double y, double z, int rgb, int alpha) {
         b.addVertex(m, (float) x, (float) y, (float) z).setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255,
                 Mth.clamp(alpha, 0, 255));
     }
@@ -172,7 +172,7 @@ class TribulationClient {
     }
 
     /** A flat band between two radii, over part of a turn. */
-    private static void band(BufferBuilder b, Matrix4f m, Vec3 at, double inner, double outer, double from, double to,
+    static void band(BufferBuilder b, Matrix4f m, Vec3 at, double inner, double outer, double from, double to,
             int rgb, int alpha) {
         int steps = Math.max(2, (int) (Math.abs(to - from) * outer / 1.5));
         for (int i = 0; i < steps; i++) {

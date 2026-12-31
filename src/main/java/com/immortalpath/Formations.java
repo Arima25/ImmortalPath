@@ -85,7 +85,8 @@ public class Formations {
         GATHERING("spirit_gathering_disk", 0x9ff4ff, false),
         SUPPRESSING("suppressing_disk", 0xb58cff, true),
         KILLING("killing_disk", 0xff5468, true),
-        ILLUSION("illusion_disk", 0xe4fff0, false);
+        ILLUSION("illusion_disk", 0xe4fff0, false),
+        CLEAR_HEART("clear_heart_disk", 0x9ad8ff, false);
 
         public final String disk;
         public final int color;
@@ -317,6 +318,28 @@ public class Formations {
         player.displayClientMessage(Component.translatable("msg.immortalpath.array_fuel", (int) (core.fuel / 20)), true);
     }
 
+    /** An array standing round this place gives itself up to turn one killing blow. False if there is none. */
+    static boolean shelter(ServerLevel level, Vec3 at) {
+        for (BlockPos pos : List.copyOf(ACTIVE.getOrDefault(level.dimension(), Set.of()))) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof Core core) || core.type == null || !core.inside(at)) continue;
+            broken(level, pos);
+            return true;
+        }
+        return false;
+    }
+
+    /** Puts out every illusion and mist array within reach. How many there were. */
+    static int unveil(ServerLevel level, Vec3 at, double reach) {
+        int count = 0;
+        for (BlockPos pos : List.copyOf(ACTIVE.getOrDefault(level.dimension(), Set.of()))) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof Core core) || core.type != Type.ILLUSION
+                    || core.center.distanceTo(at) > reach) continue;
+            broken(level, pos);
+            count++;
+        }
+        return count;
+    }
+
     /** A flag is gone: whatever array held it comes apart. */
     static void broken(ServerLevel level, BlockPos flag) {
         Core core = coreOf(level, flag);
@@ -510,6 +533,11 @@ public class Formations {
                 case SUPPRESSING -> suppressing(level);
                 case KILLING -> killing(level);
                 case ILLUSION -> illusion(level);
+                case CLEAR_HEART -> {
+                    if (age % 5 == 1 && level.dimension() == GhostBloodDimension.LEVEL)
+                        for (Player p : level.getEntitiesOfClass(Player.class, area(0), e -> inside(e.position())))
+                            MadnessSystem.shelter(p);
+                }
             }
         }
 
@@ -530,6 +558,7 @@ public class Formations {
         private void gathering(ServerLevel level) {
             if (!due(10)) return;
             for (Player player : level.getEntitiesOfClass(Player.class, area(0), p -> p.isAlive() && inside(p.position()))) {
+                QiCondensation.array(player);
                 Cultivation c = Cultivation.of(player);
                 int gain = (members.size() >= MOST ? 4 : 3) + (DaoPath.of(c) == DaoPath.Path.HEAVEN ? 2 : 0);
                 c.energy = Math.min(c.maxEnergy(), c.energy + gain * strength());

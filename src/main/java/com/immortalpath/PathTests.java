@@ -190,26 +190,31 @@ public class PathTests {
                 "it shows itself and weighs the intruder down");
         core.stop(level);
 
-        helper.assertTrue(Formations.activate(p, at, Formations.Type.ILLUSION), "the mist is raised");
-        Zombie outside = zombie(helper, 4, 16);
-        outside.setTarget(p);
-        for (int i = 0; i < 10; i++) core.tick(level);
-        helper.assertTrue(outside.getTarget() == null, "from outside, those within cannot be seen");
+        // the zombie outside stands past the test's own ground, where nothing is seen until that chunk is up
+        var beyond = new net.minecraft.world.level.ChunkPos(helper.absolutePos(new BlockPos(4, 2, 16)));
+        level.setChunkForced(beyond.x, beyond.z, true);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+                level.areEntitiesLoaded(beyond.toLong()) && level.isPositionEntityTicking(beyond.getWorldPosition()), "the ground outside is loaded")).thenExecute(() -> {
+            helper.assertTrue(Formations.activate(p, at, Formations.Type.ILLUSION), "the mist is raised");
+            Zombie outside = zombie(helper, 4, 16);
+            outside.setTarget(p);
+            for (int i = 0; i < 10; i++) core.tick(level);
+            helper.assertTrue(outside.getTarget() == null, "from outside, those within cannot be seen");
 
-        helper.setBlock(spots[2], Blocks.AIR);
-        helper.assertTrue(core.type == null, "breaking any flag breaks the array at once");
+            helper.setBlock(spots[2], Blocks.AIR);
+            helper.assertTrue(core.type == null, "breaking any flag breaks the array at once");
 
-        helper.assertTrue(Formations.activate(p, at, Formations.Type.KILLING), "the blades are set");
-        float health = foe.getHealth();
-        for (int i = 0; i < 30; i++) core.tick(level);
-        helper.assertTrue(foe.getHealth() < health, "and they cut");
-        helper.setBlock(spots[0], Blocks.AIR);
-        helper.assertTrue(Formations.coreOf(level, helper.absolutePos(spots[1])) == null, "the core's flag too");
+            helper.assertTrue(Formations.activate(p, at, Formations.Type.KILLING), "the blades are set");
+            float health = foe.getHealth();
+            for (int i = 0; i < 30; i++) core.tick(level);
+            helper.assertTrue(foe.getHealth() < health, "and they cut");
+            helper.setBlock(spots[0], Blocks.AIR);
+            helper.assertTrue(Formations.coreOf(level, helper.absolutePos(spots[1])) == null, "the core's flag too");
 
-        for (BlockPos spot : spots) helper.setBlock(spot, Blocks.AIR);
-        foe.discard();
-        outside.discard();
-        leave(p);
-        helper.succeed();
+            for (BlockPos spot : spots) helper.setBlock(spot, Blocks.AIR);
+            foe.discard();
+            outside.discard();
+            leave(p);
+        }).thenSucceed();
     }
 }

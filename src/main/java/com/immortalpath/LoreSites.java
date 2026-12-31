@@ -73,7 +73,7 @@ public class LoreSites {
 
     static {
         for (StoryArc.Entry entry : new StoryArc.Entry[]{StoryArc.Entry.REMNANT_LOOM, StoryArc.Entry.REMNANT_THUNDER,
-                StoryArc.Entry.REMNANT_GHOST, StoryArc.Entry.FINAL_COVENANT}) {
+                StoryArc.Entry.REMNANT_GHOST, StoryArc.Entry.FINAL_COVENANT, StoryArc.Entry.CELESTIAL_MADNESS}) {
             REMNANTS.put(entry, SectContent.ITEMS.register(entry.name().toLowerCase(Locale.ROOT),
                     () -> new FragmentItem(entry)));
         }

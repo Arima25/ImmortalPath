@@ -54,7 +54,7 @@ public class SectContent {
         ITEMS.registerSimpleBlockItem(SECT_GATE);
         ITEMS.registerSimpleBlockItem(SPIRIT_STELE);
         for (Skills.Skill skill : Skills.Skill.values()) {
-            if (skill == Skills.Skill.QI_EDGE) continue; // granted by awakening
+            if (skill == Skills.Skill.QI_EDGE || skill == Skills.Skill.ROOT_ART) continue; // granted by awakening and by the sixth layer
             ITEMS.register("manual_" + skill.id, () -> new ManualItem(skill));
         }
     }

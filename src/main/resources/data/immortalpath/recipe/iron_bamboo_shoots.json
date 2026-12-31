@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:iron_bamboo"
+    },
+    {
+      "item": "immortalpath:iron_bamboo"
+    },
+    {
+      "item": "immortalpath:spirit_ash"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:iron_bamboo_shoots",
+    "count": 2
+  }
+}

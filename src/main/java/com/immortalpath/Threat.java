@@ -33,6 +33,8 @@ public class Threat {
     private static final Map<String, Entry> TABLE = new HashMap<>();
 
     static {
+        common(RealmTier.PINNACLE, "hungry_maw_beast", "marrow_centipede", "cruel_villager", "insane_wanderer");
+        common(RealmTier.QI_CONDENSATION, "chasm_tentacle", "bizarre_ascetic", "skin_stalker", "disguised_cultist", "ocular_warden");
         common(RealmTier.MORTAL, "cutthroat", "bandit_archer", "cinder_boar", "mire_widow", "gale_wolf");
         // the shadow is measured from its owner when it rises, so no realm stands between them
         TABLE.put("heart_mirror", new Entry(RealmTier.MORTAL, Rank.MINI_BOSS, 1, 1));
@@ -47,10 +49,12 @@ public class Threat {
         TABLE.put("loom_elder", new Entry(RealmTier.FIVE_ENERGIES, Rank.BOSS, 2.6, 1.4));
         TABLE.put("lantern_elder", new Entry(RealmTier.FIVE_ENERGIES, Rank.BOSS, 2.8, 1.5));
         common(RealmTier.FIVE_ENERGIES, "ghost_disciple");
+        common(RealmTier.QI_CONDENSATION, "void_scout", "void_leech", "void_manta", "void_watcher");
         TABLE.put("ghost_elder", new Entry(RealmTier.PINNACLE, Rank.BOSS, 2.6, 1.4));
         TABLE.put("thunder_elder", new Entry(RealmTier.PINNACLE, Rank.BOSS, 2.6, 1.4));
         // the gate's guard stands a realm above anyone who can reach him
         TABLE.put("suruhtra", new Entry(RealmTier.QI_CONDENSATION, Rank.BOSS, 2.4, 1.25));
+        TABLE.put("qing_xu", new Entry(RealmTier.NIRVANA_SHATTERER, Rank.BOSS, 1, 1));
         for (String beast : new String[]{"jade_python", "thunderbird", "stoneback_tyrant"}) {
             TABLE.put(beast, new Entry(RealmTier.QI_CONDENSATION, Rank.MINI_BOSS, 1.3, 1.15));
         }
@@ -77,7 +81,8 @@ public class Threat {
     }
 
     public static float dealt(Entry entry, Player player) {
-        return (float) Math.pow(0.65, gap(entry, player));
+        // nine realms' distance would leave nothing at all: against the Sealed Celestial, skill still has to count
+        return (float) Math.max(entry.realm == RealmTier.NIRVANA_SHATTERER ? 0.45 : 0, Math.pow(0.65, gap(entry, player)));
     }
 
     @SubscribeEvent

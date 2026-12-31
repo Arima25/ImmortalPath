@@ -92,6 +92,12 @@ public class Guard {
         return true;
     }
 
+    static void stagger(Player player, int ticks) {
+        State s = state(player);
+        s.parried = Long.MIN_VALUE / 2;
+        s.parryFrom = Math.max(s.parryFrom, player.level().getGameTime() + ticks);
+    }
+
     public static boolean canParry(ItemStack weapon) {
         if (weapon.getItem() instanceof SwordItem || weapon.getItem() instanceof AxeItem
                 || weapon.getItem() instanceof TridentItem) return true;
@@ -143,7 +149,11 @@ public class Guard {
         if (to.dot(Vec3.directionFromRotation(0, player.getYRot())) < 0.2) return;
         event.setCanceled(true);
         state.parryFrom = now;
-        if (event.getSource().getEntity() instanceof LivingEntity attacker) Moves.parried(attacker);
+        if (event.getSource().getEntity() instanceof LivingEntity attacker) {
+            Moves.parried(attacker);
+            // turned aside, a thing of the void catches fire from within
+            if (attacker instanceof VoidCreatures.Lifeform form) form.ignite(player);
+        }
         if (!SparringPost.isPost(direct)) Progression.insight(player, 4);
         Talents.parried(player);
         ImmortalSounds.PARRY.play(player);

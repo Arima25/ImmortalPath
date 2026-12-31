@@ -1,0 +1,11 @@
+{
+  "type": "immortalpath:realm_fork",
+  "generator": {
+    "type": "immortalpath:immortal_shore",
+    "land": "fork",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "immortalpath:realm_fork"
+    }
+  }
+}

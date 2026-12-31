@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "shore=0": {
+      "model": "immortalpath:block/realm_pedestal_0"
+    },
+    "shore=1": {
+      "model": "immortalpath:block/realm_pedestal_1"
+    },
+    "shore=2": {
+      "model": "immortalpath:block/realm_pedestal_2"
+    },
+    "shore=3": {
+      "model": "immortalpath:block/realm_pedestal_3"
+    },
+    "shore=4": {
+      "model": "immortalpath:block/realm_pedestal_4"
+    },
+    "shore=5": {
+      "model": "immortalpath:block/realm_pedestal_5"
+    }
+  }
+}

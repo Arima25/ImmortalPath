@@ -75,6 +75,8 @@ public class Artifact {
         if (!(user instanceof ServerPlayer player)) return false;
         Cultivation c = Cultivation.of(player);
         if (c.sanctum == 0) return refuse(player, "no_sanctum");
+        // nobody steps out of a crossing
+        if (AscensionPassage.sacred(player.level()) || AscensionPassage.crushing(player)) return refuse(player, "sanctum_void");
         if (inside(player)) {
             leave(player, c);
         } else {

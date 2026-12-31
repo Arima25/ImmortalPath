@@ -64,15 +64,20 @@ public class Network {
         ThunderLord.payloads(registrar);
         AzureTiger.payloads(registrar);
         Suruhtra.payloads(registrar);
+        CelestialSpells.payloads(registrar);
+        NirvanaBossEntity.payloads(registrar);
         GhostDevil.payloads(registrar);
         Choreo.payloads(registrar);
         Tribulation.payloads(registrar);
+        QiCondensation.payloads(registrar);
         HuntingStar.payloads(registrar);
         Intent.payloads(registrar);
         DaoPath.payloads(registrar);
         SpiritualSense.payloads(registrar);
         Formations.payloads(registrar);
+        MadnessSystem.payloads(registrar);
         LoreSites.payloads(registrar);
+        AscensionPassage.payloads(registrar);
     }
 
     public static void sync(Player player) {

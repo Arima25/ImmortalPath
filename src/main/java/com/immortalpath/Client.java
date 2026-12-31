@@ -67,6 +67,14 @@ public class Client {
         SpiritualSenseClient.register(modBus);
         DaoPathScreen.register();
         FormationsClient.register(modBus);
+        CrossingShipClient.register(modBus);
+        VoidCreaturesClient.register(modBus);
+        AscensionVoidClient.register(modBus);
+        BrightColdClient.register(modBus);
+        NirvanaBossClient.register(modBus);
+        GhostBloodClient.register(modBus);
+        RealmForkClient.register();
+        QiCondensationClient.register(modBus);
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(WEAPON_ART);
             event.register(SANCTUM);
@@ -92,6 +100,7 @@ public class Client {
             event.registerEntityRenderer(Foes.GHOST_DISCIPLE.get(), ctx -> new FighterRenderer<>(ctx, "ghost_disciple", 1f));
             event.registerEntityRenderer(Foes.GHOST_ELDER.get(), GhostDevilModel::new);
             event.registerEntityRenderer(Suruhtra.TYPE.get(), SuruhtraModel::new);
+            event.registerEntityRenderer(NirvanaBossEntity.TYPE.get(), ctx -> new FighterRenderer<>(ctx, "qing_xu", 1.05f));
             event.registerEntityRenderer(Wanderers.FOLK.get(), FolkRenderer::new);
             event.registerEntityRenderer(HeartDemon.MIRROR.get(), HeartDemonClient.Renderer::new);
             event.registerEntityRenderer(SparringPost.TYPE.get(), ctx -> new FighterRenderer<>(ctx, "sparring_post", 1f));
@@ -165,6 +174,7 @@ public class Client {
         RealmTier realm = c.realm();
         // a mortal has no qi yet, only a small pip of stamina
         boolean mortal = realm == RealmTier.MORTAL;
+        int most = QiCondensation.steps(c);
         int x = 8, y = 8, width = mortal ? 26 : 102, height = mortal ? 4 : 7;
         if (Progression.bottlenecked(c)) {
             // the pulsing rim of a bottleneck, crimson turning to gold
@@ -175,13 +185,13 @@ public class Client {
         g.fill(x, y, x + width, y + height, 0xC0000000);
         g.fill(x + 1, y + 1, x + 1 + (int) ((width - 2) * Math.min(1, c.energy / c.maxEnergy())), y + height - 1,
                 c.awakened ? 0xFF55E0FF : mortal ? 0xFFB0B0A0 : 0xFFE8A040);
-        if (c.knows(Skills.Skill.VOID_STEP) && realm.dashCharges > 0) {
+        if (c.knows(Skills.Skill.VOID_STEP) && most > 0) {
             int charges = VoidStepClient.charges();
-            for (int i = 0; i < realm.dashCharges; i++) {
+            for (int i = 0; i < most; i++) {
                 g.fill(x + i * 12, y + height + 3, x + i * 12 + 10, y + height + 6, i < charges ? 0xFFB080FF : 0x80000000);
             }
         }
-        boolean steps = c.knows(Skills.Skill.VOID_STEP) && realm.dashCharges > 0;
+        boolean steps = c.knows(Skills.Skill.VOID_STEP) && most > 0;
         CultivationHudOverlay.draw(g, c, x, y + height + (steps ? 9 : 4));
     }
 
@@ -287,6 +297,7 @@ public class Client {
             texture = ResourceLocation.fromNamespaceAndPath(ImmortalPath.MODID, "textures/entity/" + name + ".png");
             if (name.equals("thunder_elder")) addLayer(new ThunderLordClient.Robes<>(this, context.getModelSet()));
             if (name.equals("loom_elder")) addLayer(new AzureTigerClient.Body<>(this, context.getModelSet()));
+            if (name.equals("qing_xu")) addLayer(new NirvanaBossClient.Regalia<>(this));
         }
 
         @Override
