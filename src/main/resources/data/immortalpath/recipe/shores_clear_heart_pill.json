@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:pale_lotus_blossom"
+    },
+    {
+      "item": "immortalpath:ancient_stone"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:clear_heart_pill",
+    "count": 1
+  }
+}

@@ -68,6 +68,13 @@ public class Cultivation {
     public StoryArc.State story = new StoryArc.State();
 
     /** The crossing of the void and the shore chosen after it. Starts over on regression. */
+    public int solarHeat;
+    transient int domainTicks;
+    /** Standing with the three tribes of the Bright Cold Realm. Lost on regression. */
+    public BrightColdFactions.State tribes = new BrightColdFactions.State();
+    /** The Dragon Vein last stood in, so that a crossing is said once. Not saved. */
+    transient DragonVeinZone.Type vein;
+    public BodyRefinement.State body = new BodyRefinement.State();
     public AscensionPassage.State passage = new AscensionPassage.State();
 
     public static class Banner {
@@ -149,7 +156,7 @@ public class Cultivation {
             Codec.INT.optionalFieldOf("exotic_xp", 0).forGetter(c -> c.exoticXp)
     ).apply(i, Cultivation::new));
 
-    public static final Codec<Cultivation> CODEC = RecordCodecBuilder.create(i -> i.group(
+    private static final com.mojang.serialization.MapCodec<Cultivation> LIFE = RecordCodecBuilder.mapCodec(i -> i.group(
             BASE.forGetter(c -> c),
             Codec.BOOL.optionalFieldOf("hollow_edge", false).forGetter(c -> c.edge),
             Codec.INT.xmap(RealmTier::place, place -> RealmTier.of(place).saved).optionalFieldOf("realm").forGetter(c -> java.util.Optional.of(c.realm)),
@@ -163,8 +170,12 @@ public class Cultivation {
             Social.CODEC.optionalFieldOf("social").forGetter(c -> java.util.Optional.of(c.social)),
             StoryArc.State.CODEC.optionalFieldOf("story").forGetter(c -> java.util.Optional.of(c.story)),
             TeaDao.State.CODEC.optionalFieldOf("tea", TeaDao.State.EMPTY).forGetter(c -> c.tea),
-            AscensionPassage.State.CODEC.optionalFieldOf("passage").forGetter(c -> java.util.Optional.of(c.passage))
-    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story, tea, passage) -> {
+            AscensionPassage.State.CODEC.optionalFieldOf("passage").forGetter(c -> java.util.Optional.of(c.passage)),
+            BodyRefinement.State.CODEC.optionalFieldOf("body").forGetter(c -> java.util.Optional.of(c.body)),
+            Codec.intRange(0,100).optionalFieldOf("solar_heat",0).forGetter(c -> c.solarHeat)
+    ).apply(i, (c, edge, realm, insight, steleDay, seized, alchemy, trials, masters, talents, social, story, tea, passage, body, heat) -> {
+        c.solarHeat = heat;
+        body.ifPresent(b -> c.body = b);
         passage.ifPresent(p -> c.passage = p);
         c.tea = tea;
         story.ifPresent(s -> c.story = s);
@@ -184,6 +195,14 @@ public class Cultivation {
             c.realm = c.training >= 1500 ? 3 : c.training >= 300 ? 2 : c.training >= 100 ? 1 : 0;
             c.training = 0;
         }
+        return c;
+    }));
+
+    public static final Codec<Cultivation> CODEC = RecordCodecBuilder.create(i -> i.group(
+            LIFE.forGetter(c -> c),
+            BrightColdFactions.State.CODEC.optionalFieldOf("tribes").forGetter(c -> java.util.Optional.of(c.tribes))
+    ).apply(i, (c, tribes) -> {
+        tribes.ifPresent(t -> c.tribes = t);
         return c;
     }));
 
@@ -231,6 +250,10 @@ public class Cultivation {
         next.exoticXp = exoticXp;
         next.alchemyXp = alchemyXp;
         next.trials = trials;
+        next.body.stage = body.stage;
+        next.body.progress = body.progress;
+        next.body.traits = body.traits;
+        next.body.blessedUntil = body.blessedUntil;
         next.regressions = regressions + 1;
         next.sanctum = sanctum; // the relic is bound to the soul, not the body
         next.grave = grave;
@@ -249,6 +272,7 @@ public class Cultivation {
     /** Comprehension stops at the realm's bottleneck; only a breakthrough goes further. */
     public static void addTraining(Player player, int amount) {
         Cultivation c = of(player);
+        if (amount > 0 && BeastStarQualification.here(player)) c.body.training = 1;
         c.trainingCarry += amount * (4 + Math.min(c.regressions, 8))
                 * (Artifact.inside(player) ? Artifact.TIME_FLOW : 1);
         boolean stuck = Progression.bottlenecked(c);

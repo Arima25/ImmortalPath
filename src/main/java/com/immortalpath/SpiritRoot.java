@@ -111,7 +111,10 @@ final class SpiritRoot {
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -2, -4), at.offset(4, 3, 4))) {
             BlockState state = level.getBlockState(pos);
             if (state.isAir()) continue;
-            if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.GOLD_ORES) || state.is(BlockTags.COPPER_ORES)) {
+            if (state.is(BeastStarBlocks.TOTEM.get())) pull[ElementalRite.Element.EARTH.ordinal()] += 6;
+            if (state.is(BeastStarBlocks.HEART.get()) || state.is(BeastStarBlocks.LOG.get()))
+                pull[ElementalRite.Element.WOOD.ordinal()] += 2;
+            if (state.is(BeastStarBlocks.ORE.get()) || state.is(BlockTags.IRON_ORES) || state.is(BlockTags.GOLD_ORES) || state.is(BlockTags.COPPER_ORES)) {
                 pull[ElementalRite.Element.METAL.ordinal()] += 8;
                 continue;
             }

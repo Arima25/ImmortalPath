@@ -46,7 +46,12 @@ class ImmortalSoundsClient {
     private static void look(ResourceManager files) {
         MISSING.clear();
         for (ImmortalSounds sound : ImmortalSounds.values()) {
-            String base = "sounds/" + sound.id.getPath().replace('.', '/');
+            String base = "sounds/" + switch(sound){
+                case SHEAR -> "ship/ward_shatter";
+                case RELIC -> "solar/gate";
+                case RECALL -> "boss/tiger/phase2";
+                default -> sound.id.getPath().replace('.', '/');
+            };
             if (files.getResource(sound.id.withPath(base + ".ogg")).isEmpty()
                     && files.getResource(sound.id.withPath(base + "_1.ogg")).isEmpty()) MISSING.add(sound);
         }

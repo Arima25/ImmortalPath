@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:creation_ember_block"
+    },
+    {
+      "item": "immortalpath:ironwood_shaft"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:law_flame_blade",
+    "count": 1
+  }
+}

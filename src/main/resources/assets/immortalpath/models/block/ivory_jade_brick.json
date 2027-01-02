@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "immortalpath:block/ivory_jade_brick"
+  }
+}

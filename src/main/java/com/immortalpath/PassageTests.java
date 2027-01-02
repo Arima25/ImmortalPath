@@ -400,13 +400,10 @@ public class PassageTests {
         ServerPlayer player = immortal(helper);
         Cultivation c = Cultivation.of(player);
         for (var shore : RealmFork.Shore.values()) {
-            boolean last = shore == RealmFork.Shore.STAR_GRAVE;
+            boolean lotus = shore == RealmFork.Shore.MIRROR_SEA;
             c.passage.arrived = 1;
             c.passage.outran = 0;
-            if (last) {
-                helper.assertFalse(RealmFork.choose(player, shore), "its threads hold");
-                c.passage.outran = 1;
-            }
+            if (lotus) player.getInventory().add(new net.minecraft.world.item.ItemStack(StarGraveBlocks.RELIC.get()));
             helper.assertTrue(RealmFork.choose(player, shore) && RealmFork.open(helper.getLevel(), shore), shore + " opens");
             helper.assertTrue(RealmFork.within(shore, shore.door()), "its door is where its arch is");
             for (var other : RealmFork.Shore.values()) {

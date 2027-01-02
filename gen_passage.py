@@ -104,17 +104,17 @@ MSG = {
     "shore_open": ("The way to %s stands open for %s seconds.", "通往%s之路开启%s秒。"),
     "blessing": ("Arrival Blessing: %s", "登临赐福：%s"),
     "blessing_known": ("%s remembers you. Its blessing was already given.", "%s记得你。赐福早已给过。"),
-    "ember_mark": ("The ash here knows whose blood is on you. You are hunted.", "此地灰烬认得你身上是谁的血。你已被追猎。"),
+    "ember_mark": ("Ember-Grudge · The court remembers Suruhtra, the 176th. Patrols will hunt you.", "此地灰烬认得你身上是谁的血。你已被追猎。"),
 }
 SHORES = {
     "bright_cold": (("Bright Cold", "Orthodox \u00b7 Balanced", "Cold light on a sea of cloud. Something very large is written on the sky."),
                     ("明寒界", "正统 · 均衡", "寒光映照云海，天穹之上写着某种宏大之物。")),
     "ghost_blood": (("Ghost-Blood Rift", "Demonic \u00b7 High Risk", "The ground is warm. By day, seek cover at the first heartbeat. Carry Clear-Heart Pills."),
                     ("鬼血裂谷", "魔道 · 高危", "大地温热。白昼听到心跳便寻遮蔽，随身备好清心丹。")),
-    "beast_star": (("Beast-Star Current", "Ancient Wilds \u00b7 Hard", "The trees are older than the sects. Something howls, and is answered."),
-                   ("兽星洪流", "远古荒野 · 困难", "古树比宗门更老。一声长嚎，自有回应。")),
-    "ashen_spire": (("Scorched Furnace", "Fire & Alchemy \u00b7 High Danger", "Ash falls upward here. The sea below is burning."),
-                    ("焦炉烬塔", "火与丹道 · 极险", "灰烬在此向上飘落。下方之海正在燃烧。")),
+    "beast_star": (("Beast-Star Current", "DANGER: EXTREME (CORE FORMATION+)", "The trees are older than the sects. Something howls, and is answered."),
+                   ("兽星洪流", "极度危险（结丹期以上）", "古树比宗门更老。一声长嚎，自有回应。")),
+    "ashen_spire": (("Ashen Spire · The Scorched Furnace", "DANGER: EXTREME / SOVEREIGN (ABOVE SHATTERER)", "The throne is empty. Ten children stand between you and the solar crown. Follow the road north."),
+                    ("焦炉烬塔", "极度危险 / 君主（碎涅之上）", "王座空悬，十子镇守。沿大道向北。")),
     "mirror_sea": (("Pale Lotus Mirror Sea", "Illusion & Heart-Dao", "Your reflection arrives a moment before you do."),
                    ("白莲镜海", "幻境与心道", "倒影比你早到了一瞬。")),
     "star_grave": (("Star-Grave", "Endgame \u00b7 Extreme Danger", "Here the sky was killed. You walk on what is left."),
@@ -661,8 +661,6 @@ def build(A, D, put, png, recipe, lang, rock):
     dimension(put, D, "interdimensional_void", "void", 18000, 0.55, h + "interdimensional_void", False)
     dimension(put, D, "realm_fork", "fork", 23450, 0.45, h + "realm_fork")
     dimension(put, D, "ghost_blood_rift", "ghost_blood", None, 0.12, h + "ghost_blood_rift")
-    dimension(put, D, "beast_star_current", "beast_star", 12500, 0.12, "minecraft:overworld")
-    dimension(put, D, "ashen_spire", "ashen_spire", 13000, 0.22, "minecraft:overworld")
     dimension(put, D, "mirror_sea", "mirror_sea", 23200, 0.3, "minecraft:overworld")
     dimension(put, D, "star_grave", "star_grave", 18000, 0.3, "minecraft:the_end")
     biome(put, D, "interdimensional_void", 0x05030C, 0x0A0616, 0x304060, 0x304060, 0x141030, [])
@@ -670,11 +668,7 @@ def build(A, D, put, png, recipe, lang, rock):
     biome(put, D, "ghost_blood_rift", 0x100D20, 0x493147, 0x5A1C28, 0x6A1C2C, 0x8A0A18,
           [("hungry_maw_beast", 10, 2, 3), ("bizarre_ascetic", 5, 1, 1), ("marrow_centipede", 5, 2, 3),
            ("ocular_warden", 1, 1, 1)], "crimson_spore", 0.006)
-    biome(put, D, "beast_star_current", 0x7A6A9A, 0xD8A868, 0x7E9A3E, 0x6E8E34, 0x3E9A8A,
-          [("gale_wolf", 14, 2, 3), ("crag_ape", 10, 1, 2), ("thunder_hawk", 8, 1, 1), ("stone_tortoise", 6, 1, 1),
-           ("jade_python", 3, 1, 1), ("stoneback_tyrant", 2, 1, 1)])
-    biome(put, D, "ashen_spire", 0x3A1A12, 0x4A2418, 0x4A4038, 0x4A4038, 0x5A2010,
-          [("cinder_boar", 16, 1, 3), ("sect_disciple", 6, 1, 2)], "white_ash", 0.03)
+    biome(put, D, "ashen_spire", 0xFDC654, 0xF8CB89, 0xABA06F, 0xA77530, 0x648092, [])
     biome(put, D, "mirror_sea", 0xF4C8DC, 0xF6E2EA, 0xB4D8B8, 0xF2B6D0, 0xCFE4F2,
           [("jade_python", 4, 1, 1), ("thunder_hawk", 5, 1, 1)])
     biome(put, D, "star_grave", 0x0C0618, 0x140A24, 0x4A3A6A, 0x4A3A6A, 0x2A1450,

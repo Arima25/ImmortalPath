@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:ash_lotus"
+    },
+    {
+      "item": "immortalpath:solar_cinder_herb"
+    },
+    {
+      "item": "immortalpath:ember_quartz_cluster"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:cold_purging_pill",
+    "count": 1
+  }
+}

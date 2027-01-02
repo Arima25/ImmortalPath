@@ -109,7 +109,9 @@ public final class TeaDao {
     static Pot blend(Cultivation c, boolean spring, ItemStack a, ItemStack b) {
         Tea tea;
         if (a.isEmpty() && b.isEmpty()) tea = Tea.LEAF;
-        else if (spring && a.is(MortalFarming.RICE.get()) && b.isEmpty()) tea = Tea.MIST;
+        else if (spring && (a.is(MortalFarming.RICE.get()) || a.is(BeastStarBlocks.SAP.get())) && b.isEmpty()) tea = Tea.MIST;
+        else if (pair(a,b,MuspelheimBlocks.HERB.get(),MuspelheimBlocks.LOTUS.get())) tea = Tea.SPARK;
+        else if (pair(a,b,MuspelheimBlocks.LOTUS.get(),MortalFarming.FROST.get())) tea = Tea.STILLWATER;
         else if (pair(a, b, MortalFarming.PETAL.get(), MortalFarming.FROST.get())) tea = Tea.PLUM;
         else if (pair(a, b, MortalWares.EMBER_GINSENG.get(), MortalFarming.ASH.get())) tea = Tea.CINDER;
         else if (pair(a, b, Wild.VENOM_LILY.get(), Items.BONE_MEAL)) tea = Tea.GHOST;

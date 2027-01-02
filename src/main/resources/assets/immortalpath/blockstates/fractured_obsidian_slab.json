@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "immortalpath:block/fractured_obsidian_slab"
+    },
+    "type=top": {
+      "model": "immortalpath:block/fractured_obsidian_slab_top"
+    },
+    "type=double": {
+      "model": "immortalpath:block/fractured_obsidian_slab_full"
+    }
+  }
+}

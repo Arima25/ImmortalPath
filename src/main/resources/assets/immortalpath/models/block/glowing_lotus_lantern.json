@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "immortalpath:block/glowing_lotus_lantern"
+  },
+  "render_type": "minecraft:cutout"
+}

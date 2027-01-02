@@ -930,7 +930,49 @@ def heaven_extinction(rng):
     return room(rng, mix(7.4, *layers), 3.8, 0.24, 5000, tail=0.6)
 
 
+def domain(rng):
+    t = T(1.85)
+    low = np.sin(TAU*(40*t+2.2*(1-np.exp(-17*t)))) * attack(t,.016) * decay(t,.68)
+    beat = level(band(heart(rng),32,160))
+    return mix(2.25,(0,1,low),(.01,.8,beat),(.54,.65,beat))
+
+
+def hunt(rng):
+    t = T(.68)
+    pitch = rng.uniform(59,88)
+    chest = band(noise(rng,.68),65,800) * (.62+.38*np.sin(TAU*t*24))
+    return drive((level(chest)+.65*np.sin(TAU*pitch*(t-.38*t*t)))*attack(t,.09)*decay(t,.48),2)
+
+
+def crystal(rng):
+    t = T(2.6)
+    return (chime(t,582,1.8)+.45*chime(t,585,1.4))*attack(t,.3)
+
+
+def solar_gate(rng):
+    t=T(2.6)
+    return gong(rng,t,141,1.2)+.22*chime(t,721,1.9)
+
+
+def solar_blow(rng):
+    t=T(1.4)
+    ring=gong(rng,t,rng.uniform(76,88),.68)
+    return ring+.45*level(band(noise(rng,1.4),240,6000))*decay(t,.09)
+
+
+def solar_wind(rng):
+    t=T(1.02)
+    return level(band(noise(rng,1.02),105,2500))*attack(t,.55)*decay(t,.77)
+
+
+def solar_law(rng):
+    t=T(3.2)
+    return gong(rng,t,62,2.4)+level(band(noise(rng,3.2),64,460))*attack(t,.66)*decay(t,1.6)
+
+
 MAKERS = {
+    "solar.gate": solar_gate, "solar.hammer": solar_blow, "solar.wind": solar_wind, "solar.law": solar_law,
+    "star.hunt": hunt, "star.domain": domain, "star.crystal": crystal,
     "boss.nirvana.seals_break": seals_break, "boss.nirvana.wind_howl": wind_howl, "boss.nirvana.rain_swords": rain_swords,
     "boss.nirvana.arsenal_slaughter": arsenal_slaughter, "boss.nirvana.dark_moon_hum": dark_moon_hum,
     "boss.nirvana.clear_skies_snap": clear_skies_snap, "boss.nirvana.ice_seal_freeze": ice_seal_freeze,

@@ -27,7 +27,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public enum ImmortalSounds {
     // name, range, how far the pitch wanders, fewest ticks between two from one source, what plays if the file is gone
+    SHEAR("firmament_shear",40,.1f,6,SoundEvents.GLASS_BREAK),
+    RELIC("relic_resonance",256,0,0,SoundEvents.BEACON_ACTIVATE),
+    RECALL("historical_recall",48,0,0,SoundEvents.AMETHYST_BLOCK_RESONATE),
     THUNDER_AMBIENT("boss.thunder.ambient", 48, 0, 0, null),
+    SOLAR_GATE("solar.gate", 76, .03f, 14, SoundEvents.BELL_RESONATE),
+    SOLAR_HAMMER("solar.hammer", 52, .09f, 6, SoundEvents.ANVIL_LAND),
+    SOLAR_WIND("solar.wind", 40, .08f, 5, SoundEvents.FIRECHARGE_USE),
+    SOLAR_LAW("solar.law", 90, 0, 40, SoundEvents.WARDEN_HEARTBEAT),
+    STAR_HUNT("star.hunt", 40, .13f, 9, SoundEvents.RAVAGER_ROAR),
+    STAR_DOMAIN("star.domain", 96, 0, 60, SoundEvents.WARDEN_HEARTBEAT),
+    STAR_CRYSTAL("star.crystal", 22, .05f, 80, SoundEvents.AMETHYST_BLOCK_CHIME),
     THUNDER_TELEGRAPH("boss.thunder.telegraph", 48, 0.03f, 6, SoundEvents.BEACON_POWER_SELECT),
     THUNDER_PALM("boss.thunder.palm", 48, 0.08f, 4, SoundEvents.LIGHTNING_BOLT_IMPACT),
     THUNDER_PILLAR("boss.thunder.pillar", 48, 0.08f, 3, SoundEvents.LIGHTNING_BOLT_IMPACT),

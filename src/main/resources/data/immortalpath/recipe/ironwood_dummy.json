@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:wooden_dummy"
+    },
+    {
+      "item": "immortalpath:ironwood_heart"
+    },
+    {
+      "item": "immortalpath:ironwood_beam"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:ironwood_dummy",
+    "count": 1
+  }
+}

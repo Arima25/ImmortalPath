@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:pill_furnace"
+    },
+    {
+      "item": "immortalpath:creation_ember_block"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:immortal_pill_furnace",
+    "count": 1
+  }
+}

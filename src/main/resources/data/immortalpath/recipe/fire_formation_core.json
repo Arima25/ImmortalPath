@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:formation_flag"
+    },
+    {
+      "item": "immortalpath:creation_ember_block"
+    },
+    {
+      "item": "immortalpath:ember_quartz_cluster"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:fire_formation_core",
+    "count": 1
+  }
+}

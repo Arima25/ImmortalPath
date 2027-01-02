@@ -480,7 +480,10 @@ public class BrightColdDimension {
             }
             // light in the seams of the rock
             double seam = Math.abs(VEINS.getValue(x / 64.0, y / 64.0, z / 64.0));
-            if (ground.dragon > 0.4 && steep > 1 && seam < 0.018 || ground.dragon <= 0.4 && y < 74 && seam < 0.011) return VEIN.get().defaultBlockState();
+            if (ground.dragon > 0.4 && steep > 1 && seam < 0.018 || ground.dragon <= 0.4 && y < 74 && seam < 0.011) {
+                // the Earth Tribe's canyons run amber and turquoise together
+                return ground.dragon > 0.4 && pick < 55 ? BrightColdOutposts.AMBER.get().defaultBlockState() : VEIN.get().defaultBlockState();
+            }
             if (y >= top - 1 && steep < 4) {
                 return y == top && ground.height < 80 && ground.dragon < 0.5 && ROUGH.getValue(x / 17.0, z / 17.0) > 0.35 ? s(pick < 60 ? SLATE.get() : Blocks.TUFF) : s(Blocks.SNOW_BLOCK);
             }

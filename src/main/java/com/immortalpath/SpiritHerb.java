@@ -91,9 +91,16 @@ public final class SpiritHerb extends FlowerBlock {
         return crop;
     }
 
+    /** What the Dragon Vein under a herb sometimes puts into it. */
+    private static void mutate(ServerLevel level, BlockPos pos) {
+        ItemStack extra = DragonVeinZone.mutation(level, pos.getX(), pos.getZ(), level.random.nextFloat());
+        if (!extra.isEmpty()) popResource(level, pos, extra);
+    }
+
     // A ripe plant provides one cutting to replant as well as the harvested herb.
     private ItemStack replant(ServerLevel level, BlockPos pos, BlockState state) {
         ItemStack crop = pick(level, pos);
+        mutate(level, pos);
         level.setBlockAndUpdate(pos, state.setValue(AGE, 0));
         return crop;
     }
@@ -108,7 +115,10 @@ public final class SpiritHerb extends FlowerBlock {
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, BlockEntity entity, ItemStack tool) {
         super.playerDestroy(level, player, pos, state, entity, tool);
-        if (level instanceof ServerLevel server && mature(state)) popResource(level, pos, pick(server, pos));
+        if (level instanceof ServerLevel server && mature(state)) {
+            popResource(level, pos, pick(server, pos));
+            mutate(server, pos);
+        }
     }
 
     static void glean(ServerLevel level, BlockPos node) {

@@ -142,7 +142,7 @@ public class Ascension {
             Cultivation c = Cultivation.of(player);
             MinecraftServer server = player.getServer();
             // the isle, or any shore beyond the fork
-            boolean onIsle = player.level().dimension() == SkyIsle.LEVEL || RealmFork.Shore.of(player.level().dimension()) != null;
+            boolean onIsle = player.level().dimension().location().toString().equals("immortalpath:mirror_sea") || player.level().dimension() == SkyIsle.LEVEL || RealmFork.Shore.of(player.level().dimension()) != null;
             if (server == null || !onIsle && player.level().dimension() != Level.OVERWORLD) {
                 Progression.tell(player, "talisman_here");
                 return false;

@@ -1,4 +1,84 @@
 {
+  "solar.gate": {
+    "subtitle": "subtitles.immortalpath.solar.gate",
+    "sounds": [
+      {
+        "name": "immortalpath:solar/gate",
+        "volume": 0.9,
+        "attenuation_distance": 76
+      }
+    ]
+  },
+  "solar.hammer": {
+    "subtitle": "subtitles.immortalpath.solar.hammer",
+    "sounds": [
+      {
+        "name": "immortalpath:solar/hammer_1",
+        "volume": 0.85,
+        "attenuation_distance": 52
+      },
+      {
+        "name": "immortalpath:solar/hammer_2",
+        "volume": 0.85,
+        "attenuation_distance": 52
+      }
+    ]
+  },
+  "solar.wind": {
+    "subtitle": "subtitles.immortalpath.solar.wind",
+    "sounds": [
+      {
+        "name": "immortalpath:solar/wind",
+        "volume": 0.7,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "solar.law": {
+    "subtitle": "subtitles.immortalpath.solar.law",
+    "sounds": [
+      {
+        "name": "immortalpath:solar/law",
+        "volume": 0.95,
+        "attenuation_distance": 90
+      }
+    ]
+  },
+  "star.hunt": {
+    "subtitle": "subtitles.immortalpath.star.hunt",
+    "sounds": [
+      {
+        "name": "immortalpath:star/hunt_1",
+        "volume": 0.78,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "immortalpath:star/hunt_2",
+        "volume": 0.78,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "star.domain": {
+    "subtitle": "subtitles.immortalpath.star.domain",
+    "sounds": [
+      {
+        "name": "immortalpath:star/domain",
+        "volume": 0.96,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "star.crystal": {
+    "subtitle": "subtitles.immortalpath.star.crystal",
+    "sounds": [
+      {
+        "name": "immortalpath:star/crystal",
+        "volume": 0.6,
+        "attenuation_distance": 22
+      }
+    ]
+  },
   "boss.thunder.ambient": {
     "subtitle": "subtitles.immortalpath.boss.thunder.ambient",
     "sounds": [
@@ -614,6 +694,36 @@
         "name": "immortalpath:boss/nirvana/heaven_extinction",
         "volume": 1.0,
         "attenuation_distance": 320
+      }
+    ]
+  },
+  "firmament_shear": {
+    "subtitle": "subtitles.immortalpath.firmament_shear",
+    "sounds": [
+      {
+        "name": "immortalpath:ship/ward_shatter",
+        "volume": 0.78,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "relic_resonance": {
+    "subtitle": "subtitles.immortalpath.relic_resonance",
+    "sounds": [
+      {
+        "name": "immortalpath:solar/gate",
+        "volume": 0.78,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "historical_recall": {
+    "subtitle": "subtitles.immortalpath.historical_recall",
+    "sounds": [
+      {
+        "name": "immortalpath:boss/tiger/phase2",
+        "volume": 0.78,
+        "attenuation_distance": 48
       }
     ]
   }

@@ -174,6 +174,24 @@ public class Moves {
         return HIDDEN.getOrDefault(name, List.of());
     }
 
+    /** The Four-Axis Inspectors and the Beast Alliance's champion. */
+    private static final Map<String, Set> TRIBES = Map.of(
+            // the Inspector: measured seals; stand inside the axis ring or beyond it
+            "four_axis_inspector", new Set(List.of(
+                    move("seal_thrust", 24, 2, 8, thrust(16, 8, 1f)),
+                    move("register_strike", 22, 0, 4.5, cut(14, 4, 0.4, 0.8f), cut(12, 4, 0.4, 1f))),
+                    move("four_axis_seal", 34, 0, 10, ring(24, 3.5, 9, 1.2f), burst(14, 3.5, 1.2f)),
+                    move("heaven_writ", 55, 0, 16, spot(28, 2.2, 3, 1.2f).then(After.BOLT), spot(12, 2.2, 3, 1.2f).then(After.BOLT),
+                            ring(16, 4, 12, 1.4f)), 3),
+            // the champion: the tail comes after the fist, so do not roll early
+            "alliance_champion", new Set(List.of(
+                    move("dragon_fist", 28, 0, 5, cut(16, 4, 0.4, 0.9f), cut(9, 4, 0.4, 0.9f), sweep(18, 5, 1.2f).then(After.PUSH)),
+                    move("horn_charge", 32, 5, 14, thrust(22, 12, 1.4f).then(After.PUSH)),
+                    move("tail_lash", 26, 0, 6, ring(18, 2, 6.5, 1f))),
+                    move("bone_mountain", 36, 3, 14, spot(24, 3.5, 0, 1.5f).then(After.THROW), burst(14, 5, 1.2f).jumps()),
+                    move("ancestor_roar", 60, 0, 18, burst(30, 5, 1.3f).then(After.PUSH), ring(14, 5, 11, 1.4f).jumps(),
+                            thrust(16, 12, 1.8f)), 4));
+
     private static final Map<String, Set> SETS = Map.of(
             // the Cinder Gate Master: fire root, a dao in one stance and an iron staff in the other
             "sect_master", new Set(List.of(
@@ -261,7 +279,7 @@ public class Moves {
 
     @Nullable
     public static Set set(String name) {
-        return SETS.get(name);
+        return TRIBES.containsKey(name) ? TRIBES.get(name) : SETS.get(name);
     }
 
     // ---- a champion in the fight ----
@@ -696,7 +714,7 @@ public class Moves {
 
     static void adopt(Mob mob, Threat.Rank rank) {
         Set set = mob instanceof HeartDemonEntity mirror && mirror.moveSet() != null ? mirror.moveSet()
-                : SETS.get(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath());
+                : set(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath());
         if (set != null) CHAMPIONS.put(mob, new Champion(mob, set, rank == Threat.Rank.BOSS));
     }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "immortalpath:block/star_glass_ward_core"
+  },
+  "render_type": "minecraft:translucent"
+}

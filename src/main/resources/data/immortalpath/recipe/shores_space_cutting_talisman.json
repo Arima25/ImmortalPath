@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:void_iron_ore"
+    },
+    {
+      "item": "immortalpath:tribulation_shard_cluster"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:space_cutting_talisman",
+    "count": 1
+  }
+}

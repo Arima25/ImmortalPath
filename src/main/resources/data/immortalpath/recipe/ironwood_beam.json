@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:ironwood_heart"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:ironwood_beam",
+    "count": 4
+  }
+}

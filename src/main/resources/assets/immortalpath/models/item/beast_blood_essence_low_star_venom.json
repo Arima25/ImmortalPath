@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "immortalpath:item/beast_blood_essence_low_star_venom"
+  }
+}

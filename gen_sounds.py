@@ -8,6 +8,13 @@ M = "immortalpath"
 # id: (volume, range in blocks, recorded variants, subtitle)
 # Loops 0.15-0.28, warnings 0.65-0.85, parries, posture breaks and great blows 0.9-1.0.
 SOUNDS = {
+    "solar.gate": (.9,76,1,"Bronze seal resonates"),
+    "solar.hammer": (.85,52,2,"A divine hammer falls"),
+    "solar.wind": (.7,40,1,"The furnace draws breath"),
+    "solar.law": (.95,90,1,"Law-Flame fills the heavens"),
+    "star.hunt": (0.78, 40, 2, "Spirit Beast gathers strength"),
+    "star.domain": (0.96, 96, 1, "An ancient domain closes in"),
+    "star.crystal": (0.6, 22, 1, "Starlight crystal hums"),
     "boss.thunder.ambient": (0.22, 48, 1, "Thunder rolls far off"),
     "boss.thunder.telegraph": (0.75, 48, 1, "Lightning gathers"),
     "boss.thunder.palm": (0.9, 48, 2, "Thunder palm lands"),

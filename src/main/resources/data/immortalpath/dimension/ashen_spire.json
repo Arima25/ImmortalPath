@@ -4,8 +4,7 @@
     "type": "immortalpath:immortal_shore",
     "land": "ashen_spire",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "immortalpath:ashen_spire"
+      "type": "immortalpath:ashen_spire"
     }
   }
 }

@@ -19,6 +19,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -62,6 +64,15 @@ class BrightColdClient {
 
     private static int clock;
     private static float flash;
+    /** How far the eye is into the Earth Tribe's vein, from nothing to all. */
+    private static double beast;
+    /** The vein the traveller stood on at the last look, and the moment of the last crossing. */
+    private static DragonVeinZone.Type vein;
+    private static int crossed = -1000;
+    /** Places along the border between two veins near the traveller, each with the two colours that meet there. */
+    private static final List<Seam> SEAMS = new ArrayList<>();
+
+    private record Seam(double x, double z, int one, int other) {}
 
     /** The air at one moment: how much of it is day, storm, or the deep under the clouds. */
     record Air(double day, double chaos, double deep, double inside, int zenith, int middle, int horizon) {}
@@ -78,6 +89,7 @@ class BrightColdClient {
         NeoForge.EVENT_BUS.addListener(BrightColdClient::tick);
         NeoForge.EVENT_BUS.addListener(BrightColdClient::render);
         NeoForge.EVENT_BUS.addListener(BrightColdClient::fog);
+        NeoForge.EVENT_BUS.addListener(BrightColdClient::warp);
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFogColor event) -> {
             if (!here() || event.getCamera().getFluidInCamera() != FogType.NONE) return;
             int c = air.horizon;
@@ -114,6 +126,12 @@ class BrightColdClient {
         zenith = mix(zenith, 0x080514, chaos);
         middle = mix(middle, mix(0x140C2A, 0x221742, day), chaos);
         horizon = mix(horizon, mix(0x271A48, 0x443468, day), chaos);
+        // each tribe's vein colours the heavens over it: gold above the Heaven Tribe, amber and turquoise above the Earth
+        beast = chaos < 1 ? smooth(0.25, 0.75, BrightColdDimension.share(eye.x, eye.z)[1]) * (1 - chaos) : 0;
+        double noble = (1 - chaos) * (1 - beast) * day;
+        horizon = mix(mix(horizon, 0xF6EACB, noble * 0.3), mix(0x3A2A2C, 0xF0C080, day), beast * 0.72);
+        middle = mix(middle, mix(0x24202C, 0xA8B4B0, day), beast * 0.55);
+        zenith = mix(zenith, mix(0x081018, 0x3C8C9C, day), beast * 0.6);
         int mist = mix(0x1A2C38, 0x9DBDC4, day);
         zenith = mix(zenith, mist, deep * 0.9);
         middle = mix(middle, mist, deep);
@@ -155,10 +173,16 @@ class BrightColdClient {
         Minecraft mc = Minecraft.getInstance();
         if (!here()) {
             BrightColdVista.clear();
+            SEAMS.clear();
+            vein = null;
             return;
         }
         if (mc.isPaused() || mc.player == null) return;
         clock++;
+        DragonVeinZone.Type under = DragonVeinZone.at(mc.player.getX(), mc.player.getZ());
+        if (vein != null && vein != under) crossed = clock;
+        vein = under;
+        if (clock % 20 == 1) seek(mc.player.getX(), mc.player.getZ());
         // sheet lightning, a long way off
         flash *= 0.8f;
         boolean storm = air.chaos > 0.3 || mc.level.getRainLevel(1) > 0.4;
@@ -609,7 +633,13 @@ class BrightColdClient {
         if (blade) sword(s, SWORD.subtract(eye), time, 0);
         ribbons(s, eye, time);
         motes(s, eye, time);
-        if (air.chaos > 0.05) storm(s, eye, time);
+        seams(s, eye, time);
+        crossing(s, eye, time);
+        beacons(s, eye, time);
+        if (air.chaos > 0.05) {
+            storm(s, eye, time);
+            pockets(s, eye, time);
+        }
         paint(s, mc.renderBuffers().bufferSource());
         RenderSystem.enableDepthTest();
         if (blade) vortex(eye, time);
@@ -634,14 +664,17 @@ class BrightColdClient {
         for (int i = 0; i < count; i++) {
             double pace = 0.4 + 0.6 * chance(i, 3);
             double x = wrap(chance(i, 1) * box + time * 0.022 * pace + Math.sin(time * 0.013 + i) * 1.4 - eye.x, box);
-            double y = wrap(chance(i, 2) * box - time * 0.017 * pace - eye.y, box);
+            // over the beast bones the motes are warm, and rise like embers
+            boolean ember = air.chaos < 0.5 && chance(i, 7) < beast;
+            double y = wrap(chance(i, 2) * box + time * (ember ? 0.026 : -0.017) * pace - eye.y, box);
             double z = wrap(chance(i, 4) * box + time * 0.012 * pace + Math.cos(time * 0.011 + i) * 1.4 - eye.z, box);
             double away = Math.sqrt(x * x + y * y + z * z), show = (1 - smooth(11, 18, away)) * smooth(0.6, 2, away);
             if (show < 0.02) continue;
             boolean dust = i % 4 == 0;
             double glint = dust ? Math.pow(Math.max(0, Math.sin(time * 0.09 * (1 + chance(i, 5)) + i * 1.7)), 8) : 0.55;
             double size = dust ? 0.035 + 0.04 * glint : 0.03 + 0.035 * chance(i, 6);
-            int tone = air.chaos > 0.5 ? i % 2 == 0 ? 0xC0A0FF : 0x9CECFF : dust ? 0xFFFFFF : i % 3 == 0 ? 0xA8F0FF : 0xE4F2FF;
+            int tone = air.chaos > 0.5 ? i % 2 == 0 ? 0xC0A0FF : 0x9CECFF : ember ? i % 3 == 0 ? 0x58E8D0 : 0xFFB048
+                    : dust ? 0xFFF4C8 : i % 3 == 0 ? 0xA8F0FF : 0xE4F2FF;
             int colour = argb(tone, show * glint * (0.75 + 0.25 * (1 - air.day)));
             Vec3 at = v(x, y, z), r = s.right.scale(size), u = s.up.scale(size * (dust ? 1.9 : 1));
             s.glow(at.add(u), at.add(r), at.subtract(u), at.subtract(r), colour, colour);
@@ -705,5 +738,109 @@ class BrightColdClient {
                 s.bolt(at, to, 7, 9, 1.6, argb(VIOLET, show * 0.5), seed);
             }
         }
+    }
+
+    // ---- the veins ----
+
+    /** Looks over the ground round the traveller for the places where one vein gives way to another. */
+    private static void seek(double px, double pz) {
+        SEAMS.clear();
+        int step = 8, cx = Mth.floor(px / step), cz = Mth.floor(pz / step);
+        for (int i = -6; i <= 6; i++) {
+            for (int j = -6; j <= 6; j++) {
+                double x = (cx + i) * step, z = (cz + j) * step;
+                DragonVeinZone.Type here = DragonVeinZone.at(x, z), east = DragonVeinZone.at(x + step, z), south = DragonVeinZone.at(x, z + step);
+                if (here != east) SEAMS.add(new Seam(x + step / 2.0, z, here.color, east.color));
+                if (here != south) SEAMS.add(new Seam(x, z + step / 2.0, here.color, south.color));
+            }
+        }
+    }
+
+    /** No wall stands on a border: only the two kinds of qi, rising and winding about each other where they meet. */
+    private static void seams(Sculpt s, Vec3 eye, float time) {
+        for (Seam seam : SEAMS) {
+            double dx = seam.x - eye.x, dz = seam.z - eye.z, away = Math.hypot(dx, dz);
+            double show = (1 - smooth(30, 48, away)) * smooth(1.5, 6, away);
+            if (show < 0.02) continue;
+            double pace = chance(Mth.floor(seam.x), Mth.floor(seam.z));
+            for (int k = 0; k < 2; k++) {
+                int colour = k == 0 ? seam.one : seam.other;
+                Vec3 last = null;
+                double rise = (time * 0.012 + pace + k * 0.5) % 1;
+                for (int i = 0; i <= 6; i++) {
+                    double t = i / 6.0, a = t * 5 + time * 0.05 + k * Math.PI + pace * 6;
+                    Vec3 at = v(dx + Math.cos(a) * 0.9, -7 + rise * 10 + t * 3.2, dz + Math.sin(a) * 0.9);
+                    if (last != null) s.line(last, at, 0.16 * t + 0.03, argb(colour, 0.5 * show * Math.sin(rise * Math.PI) * t), argb(colour, 0.6 * show * Math.sin(rise * Math.PI) * t));
+                    last = at;
+                }
+            }
+        }
+    }
+
+    /** On stepping over, a ring of the new vein's colour goes out from the traveller's feet. */
+    private static void crossing(Sculpt s, Vec3 eye, float time) {
+        double age = (time - crossed) / 30;
+        Minecraft mc = Minecraft.getInstance();
+        if (age < 0 || age >= 1 || vein == null || mc.player == null) return;
+        Vec3 feet = mc.player.position().subtract(eye).add(0, 0.15, 0);
+        double r = 1.5 + 16 * Math.sqrt(age), fade = (1 - age) * (calm() ? 0.45 : 1);
+        for (int i = 0; i < 40; i++) {
+            double a = i * Math.PI / 20, b = a + Math.PI / 20;
+            Vec3 from = feet.add(Math.cos(a) * r, 0, Math.sin(a) * r), to = feet.add(Math.cos(b) * r, 0, Math.sin(b) * r);
+            s.line(from, to, 0.25, argb(vein.color, 0.9 * fade), argb(vein.color, 0.9 * fade));
+            s.glow(from, to, to.add(0, 1.6 * fade, 0), from.add(0, 1.6 * fade, 0), argb(vein.color, 0.35 * fade), argb(vein.color, 0));
+        }
+    }
+
+    /** The three Wayfinder beacons of the outpost: gold for the Heaven Tribe, amber for the Earth, violet for the storm. */
+    private static void beacons(Sculpt s, Vec3 eye, float time) {
+        if (Math.hypot(eye.x, eye.z) > 220) return;
+        for (int i = 0; i < BrightColdOutposts.BEACONS.size(); i++) {
+            Vec3 foot = Vec3.atCenterOf(BrightColdOutposts.BEACONS.get(i)).subtract(eye);
+            int colour = i == 0 ? 0xF8D870 : i == 1 ? 0xF09040 : 0xA070FF;
+            double show = 0.8 + 0.2 * Math.sin(time * 0.08 + i * 2), near = smooth(1.5, 7, Math.hypot(foot.x, foot.z));
+            s.line(foot, foot.add(0, 60, 0), 1.3, argb(colour, 0.35 * show * near), argb(colour, 0));
+            s.line(foot, foot.add(0, 40, 0), 0.25, argb(0xFFFFFF, 0.7 * show * near), argb(colour, 0));
+            s.orb(foot.add(0, 0.9, 0), 0.9, argb(colour, 0.6 * show * near));
+        }
+    }
+
+    /** Warped-gravity pockets show themselves: rings turned every way, and grit that circles where it should fall. */
+    private static void pockets(Sculpt s, Vec3 eye, float time) {
+        int grid = DragonVeinZone.POCKET_GRID;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                Vec3 heart = DragonVeinZone.pocket(Mth.floor(eye.x / grid) + i, Mth.floor(eye.z / grid) + j);
+                if (heart == null) continue;
+                Vec3 at = heart.subtract(eye);
+                double r = DragonVeinZone.POCKET_RADIUS, show = air.chaos * (1 - smooth(90, 140, at.length()));
+                if (show < 0.02) continue;
+                for (int ring = 0; ring < 3; ring++) {
+                    double tilt = ring * 1.05 + time * 0.004 * (ring + 1), turn = ring * 2.1 + time * 0.007;
+                    Vec3 last = null;
+                    for (int k = 0; k <= 28; k++) {
+                        double a = k * Math.PI / 14;
+                        Vec3 p = v(Math.cos(a) * r, Math.sin(a) * Math.sin(tilt) * r, Math.sin(a) * Math.cos(tilt) * r).yRot((float) turn).add(at);
+                        if (last != null) s.line(last, p, 0.12, argb(VIOLET, 0.4 * show), argb(VIOLET, 0.4 * show));
+                        last = p;
+                    }
+                }
+                for (int k = 0; k < 24; k++) {
+                    double a = chance(k, 71) * Math.PI * 2 + time * (0.01 + 0.02 * chance(k, 72)), out = r * (0.25 + 0.7 * chance(k, 73));
+                    Vec3 p = at.add(Math.cos(a) * out, (chance(k, 74) - 0.5) * r * 1.4 + Math.sin(a * 2) * 1.5, Math.sin(a) * out);
+                    s.orb(p, 0.28 + 0.25 * chance(k, 75), argb(k % 3 == 0 ? CYAN : 0xC8A8FF, 0.7 * show));
+                }
+            }
+        }
+    }
+
+    /** The storm leans the eye a little, and more inside a pocket. The screen-effects setting scales it, down to none. */
+    private static void warp(ViewportEvent.ComputeCameraAngles event) {
+        if (!here() || air.chaos < 0.05) return;
+        double scale = Minecraft.getInstance().options.screenEffectScale().get();
+        if (scale <= 0) return;
+        Vec3 eye = event.getCamera().getPosition();
+        double time = clock + event.getPartialTick(), pocket = DragonVeinZone.inPocket(eye.x, eye.y, eye.z) ? 2.5 : 1;
+        event.setRoll(event.getRoll() + (float) (Math.sin(time * 0.021) * Math.sin(time * 0.0067 + 1) * 1.6 * air.chaos * pocket * scale));
     }
 }

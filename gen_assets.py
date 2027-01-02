@@ -990,14 +990,22 @@ import gen_passage
 gen_passage.build(A, D, put, png, recipe, lang, rock)
 import gen_bright_cold
 gen_bright_cold.build(A, D, put, png, lang)
+import gen_bright_tribes
+gen_bright_tribes.build(A, D, put, png, lang, skin)
 import gen_nirvana
 gen_nirvana.build(A, D, put, png, lang, skin)
 import gen_condense
 gen_condense.build(A, D, put, png, recipe, lang, sprite)
 import gen_rift
 gen_rift.build(A, D, put, png, lang)
+import gen_beast_star
+gen_beast_star.build(A, D, put, png, lang, recipe)
+import gen_ashen_spire
+gen_ashen_spire.build(A,D,put,png,lang,recipe)
 import gen_sounds
 gen_sounds.build(A, put, lang)
+import gen_final_shores
+gen_final_shores.build(A,D,put,png,lang,recipe)
 put(A / "lang/en_us.json", lang)
 print("assets written")
 
@@ -1142,7 +1150,7 @@ put(A / "lang/en_us.json", lang)
 # the Azure Tiger's severing finger: a fixed amount that no armour, shield, charm or difficulty changes
 put(D / "damage_type/severing_finger.json", {"message_id": "immortalpath.severing", "scaling": "never", "exhaustion": 0.1})
 for tag in ("bypasses_armor", "bypasses_shield", "bypasses_enchantments", "bypasses_resistance", "bypasses_wolf_armor"):
-    put(D.parent / f"minecraft/tags/damage_type/{tag}.json", {"values": [f"{ID}:severing_finger", f"{ID}:void_crush", f"{ID}:gaze_hemorrhage", f"{ID}:celestial_dao"]})
+    put(D.parent / f"minecraft/tags/damage_type/{tag}.json", {"values": [f"{ID}:severing_finger", f"{ID}:void_crush", f"{ID}:gaze_hemorrhage", f"{ID}:celestial_dao", f"{ID}:primordial_heat"]})
 # the blade from behind: named so that it can be told apart; its harm is applied directly
 put(D / "damage_type/bone_blade.json", {"message_id": "immortalpath.bone_blade", "scaling": "never", "exhaustion": 0.1})
 lang["death.attack.immortalpath.severing"] = "%1$s was pierced through by %2$s"

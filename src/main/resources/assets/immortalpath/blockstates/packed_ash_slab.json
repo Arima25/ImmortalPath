@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "immortalpath:block/packed_ash_slab"
+    },
+    "type=top": {
+      "model": "immortalpath:block/packed_ash_slab_top"
+    },
+    "type=double": {
+      "model": "immortalpath:block/packed_ash_slab_full"
+    }
+  }
+}

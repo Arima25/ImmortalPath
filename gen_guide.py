@@ -6,7 +6,23 @@ from PIL import Image
 
 ID = "immortalpath"
 
+from gen_final_shores import pages as shore_pages
+
 LANG = {
+    **{"guide.immortalpath.page_"+str(53+i):v[0] for i,v in enumerate(shore_pages)},
+    "guide.immortalpath.page_45": "§lAshen Spire§r\n\nLook north from the Flying Immortal Platform landing. The castle rises over a lake of white brass. Its throne is empty. The children remember Suruhtra.",
+    "guide.immortalpath.page_46": "§lSolar pressure§r\n\nHeat slows recovery. Take shelter in the bronze oasis west of the road. Water roots, frost tea, formations and star-iron help. Touch a brazier to bind your return.",
+    "guide.immortalpath.page_47": "§lCreation forge§r\n\nMagma beside a Pill Furnace doubles its pace. Bellows take power from redstone or Qi ink and blow through grates. Blend ash lotus with solar herb for Spark tea.",
+    "guide.immortalpath.page_50": "§lBright Cold Realm§r\n\nQi lies in Dragon Veins. Heaven holds the centre and north, Earth the south and east.\n\nPast 1800 blocks is Chaos: elemental arts weaken, blade and heart do not.",
+    "guide.immortalpath.page_51": "§lThe Palace§r\n\nInspectors scan ascenders. Surtr's mark or a Void taint means a toll, paid to an Inspector.\n\nOr be righteous, or flee Heaven's vein. Beacons show the way.",
+    "guide.immortalpath.page_52": "§lThree Tribes§r\n\nHeaven sells arrays. Earth respects strength: beat its champion. Heart, in the storm, reads intent.\n\nSneak at an Earth elder to forge in an ingot.",
+    "guide.immortalpath.page_48": "§lThe empty throne§r\n\nDefeat each child from Tenth to First. Use the glowing seal beneath the bronze arch to ascend. The Firstborn stands at Spirit Void. Save your breath for his domain.",
+    "guide.immortalpath.page_49": "§lThe court§r\n\nThe eastern wing holds Talos. Seek Prometheus west of the fourth court. Bring four ember quartz or four sun iron. The northern court hosts Agni. Watch for Sekhmet and the silent sword.",
+    "guide.immortalpath.page_44": "§lBlood Trial§r\n\nTouch the Bone Ring's central totem empty-handed to challenge a Nirvana Shatterer.\n\nUse a vine empty-handed while climbing to swing. Mix Star-Venom blood with Venom Lily for paste.",
+    "guide.immortalpath.page_40": "§lBeast-Star Current§r\n\nCore Formation or higher. Leave the Stone Totem by the west vines. Seek young beetles at the southern marsh edge. To the northeast lies the Bone Ring.",
+    "guide.immortalpath.page_41": "§lRead the wind§r\n\nVoid-Step in rising gold to ride it up. In level streaks you jump less and temper 25% faster. Meditate beside a carved totem. When the edge burns red, hide or flee.",
+    "guide.immortalpath.page_42": "§lBlood bath§r\n\nUse beast blood in a warm spring. For more, fire it with one resin sap and one amber crystal in a Pill Furnace. Take the pill. Your body stage on I outlasts death.",
+    "guide.immortalpath.page_43": "§lHunting signs§r\n\nParry white. Dodge crimson and gold jaws. Jump the ape's ring. Crack bronze shells with a heavy hit.\n\nCut ancient bark for sap. Brew it in spring tea or bind it in wool.",
     "item.immortalpath.beginner_guide": "Wanderer's Primer",
     "guide.immortalpath.page_1": "§lWanderer's Primer§r\n\nYou are a mortal. The road goes:\n\n1. Mortal\n2. Three Flowers\n3. Five Energies\n4. Ultimate Pinnacle\n5. Qi Condensation\n\nThe sky isle opens at the fourth.",
     "guide.immortalpath.page_2": '§lFirst keys§r\n\n%s: your character sheet. Realm, progress, arts.\n\n%s: roll out of danger.\n\nTap %s with a weapon to parry.\n\nWhite mark: parry.\nRed mark: get away.',

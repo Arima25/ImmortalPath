@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    },
+    {
+      "item": "immortalpath:riveted_bronze_plating"
+    },
+    {
+      "item": "immortalpath:riveted_bronze_plating"
+    },
+    {
+      "item": "immortalpath:ember_quartz_cluster"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:warded_bronze_mail",
+    "count": 1
+  }
+}

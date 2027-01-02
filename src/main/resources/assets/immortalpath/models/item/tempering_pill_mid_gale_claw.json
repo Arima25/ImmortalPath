@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "immortalpath:item/tempering_pill_mid_gale_claw"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:riveted_bronze_plating"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:slag_grate",
+    "count": 4
+  }
+}

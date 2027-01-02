@@ -61,7 +61,7 @@ public class ImmortalShores {
 
     /** The places the generator knows, by the name in the dimension file. */
     enum Land {
-        VOID, FORK, GHOST_BLOOD, BEAST_STAR, ASHEN_SPIRE, MIRROR_SEA, STAR_GRAVE;
+        VOID, FORK, GHOST_BLOOD, BEAST_STAR, ASHEN_SPIRE, MIRROR_SEA, STAR_GRAVE, PALE_LOTUS;
 
         static final Codec<Land> CODEC = Codec.STRING.xmap(s -> valueOf(s.toUpperCase(Locale.ROOT)),
                 l -> l.name().toLowerCase(Locale.ROOT));
@@ -71,10 +71,11 @@ public class ImmortalShores {
                 case VOID -> voidColumn(x, z);
                 case FORK -> forkColumn(x, z);
                 case GHOST_BLOOD -> new GhostBloodDimension(x, z);
-                case BEAST_STAR -> new Wilds(x, z);
-                case ASHEN_SPIRE -> new Furnace(x, z);
+                case BEAST_STAR -> new BeastStarDimension(x, z);
+                case ASHEN_SPIRE -> new MuspelheimDimension(x,z);
                 case MIRROR_SEA -> new Mirror(x, z);
-                case STAR_GRAVE -> new Grave(x, z);
+                case PALE_LOTUS -> new PaleLotusDimension(x,z);
+                case STAR_GRAVE -> new StarGraveDimension(x,z);
             };
         }
     }
@@ -198,78 +199,6 @@ public class ImmortalShores {
         }
     }
 
-    /** The Beast-Star Current: knife ridges and trees with amber in their crowns. */
-    private static class Wilds extends Isle {
-        private final Spot tree;
-        private final double steep;
-
-        Wilds(int x, int z) {
-            super(x, z);
-            double ridge = Math.pow(1 - Math.abs(HILLS.getValue(x / 85.0, z / 85.0)), 3);
-            steep = ridge * free();
-            tree = Spot.near(x, z, 17);
-            ground((int) Math.round(80 + steep * 44 * Math.clamp((1 - edge) * 5, 0, 1) + ROUGH.getValue(x / 19.0, z / 19.0) * 2 * free()), 26);
-        }
-
-        @Override
-        BlockState above(int rise) {
-            if (free() < 1 || steep > 0.62 || edge > 0.93) return null;
-            int tall = 11 + tree.seed % 7;
-            if (tree.away < 1.6 && rise <= tall) return s(Blocks.JUNGLE_LOG);
-            double up = (rise - tall) * 1.5;
-            if (tree.away * tree.away + up * up < 30) {
-                return hash(x, rise, z) % 60 == 0 ? s(Blocks.OCHRE_FROGLIGHT)
-                        : s(Blocks.JUNGLE_LEAVES).setValue(LeavesBlock.PERSISTENT, true);
-            }
-            return rise == 1 && hash(x, 4, z) % 5 == 0 ? s(hash(x, 5, z) % 3 == 0 ? Blocks.FERN : Blocks.SHORT_GRASS) : null;
-        }
-
-        @Override
-        BlockState skin() {
-            return s(steep > 0.62 ? hash(x, 2, z) % 3 == 0 ? Blocks.SANDSTONE : Blocks.TERRACOTTA : Blocks.GRASS_BLOCK);
-        }
-
-        @Override
-        BlockState flesh(int y) {
-            return s(y > top - 3 ? steep > 0.62 ? Blocks.TERRACOTTA : Blocks.DIRT : Blocks.STONE);
-        }
-    }
-
-    /** The Ashen Spire: black islands and needles in a sea of magma, held by a rim of basalt. */
-    private static class Furnace extends Isle {
-        private static final int SEA = 66;
-        private final Spot spire;
-        private final boolean sea;
-
-        Furnace(int x, int z) {
-            super(x, z);
-            spire = Spot.near(x, z, 38);
-            double land = HILLS.getValue(x / 48.0, z / 48.0) + (1 - free()) * 2 + Math.max(0, 1 - spire.away / 12);
-            boolean rim = edge > 0.9;
-            sea = !rim && land < 0.05;
-            int height = sea ? SEA - 5 : SEA + 2 + (int) (Math.min(1, Math.max(0, land)) * 6 * free());
-            if (rim) height = SEA + 4;
-            else if (free() == 1 && spire.away < 11) height = Math.max(height, SEA + (int) ((11 - spire.away) * (3 + spire.seed % 3)));
-            ground(height, sea ? 5 : 2);
-        }
-
-        @Override
-        BlockState above(int rise) {
-            return sea ? top + rise <= SEA ? s(Blocks.LAVA) : null : null;
-        }
-
-        @Override
-        BlockState skin() {
-            int pick = hash(x, 3, z) % 9;
-            return s(sea ? Blocks.BASALT : pick == 0 ? Blocks.MAGMA_BLOCK : pick < 4 ? Blocks.TUFF : Blocks.BLACKSTONE);
-        }
-
-        @Override
-        BlockState flesh(int y) {
-            return s(hash(x, y, z) % 30 == 0 ? Blocks.MAGMA_BLOCK : hash(x, y, z) % 45 == 1 ? Blocks.GILDED_BLACKSTONE : Blocks.BASALT);
-        }
-    }
-
     /** The Mirror Sea: water a block deep to the horizon, and pagodas on their own reflections. */
     private static class Mirror extends Isle {
         private static final int SEA = 78;
@@ -374,10 +303,14 @@ public class ImmortalShores {
     // ---- being there ----
 
     static Land land(Shore shore) {
-        return Land.valueOf(shore.name());
+        return shore==Shore.MIRROR_SEA?Land.PALE_LOTUS:Land.valueOf(shore.name());
     }
 
     static BlockPos landing(Shore shore) {
+        if (shore == Shore.ASHEN_SPIRE) return MuspelheimDimension.ARRIVAL;
+        if (shore == Shore.BEAST_STAR) return BeastStarDimension.ARRIVAL;
+        if(shore==Shore.MIRROR_SEA) return SeaDomainGenerator.ARRIVAL;
+        if(shore==Shore.STAR_GRAVE) return StarGraveDimension.ARRIVAL;
         Column column = land(shore).column(0, 0);
         int y = column instanceof Isle isle ? isle.top : 80;
         return new BlockPos(0, y + 1, 0);
@@ -386,6 +319,7 @@ public class ImmortalShores {
     /** What a shore has to say to a newcomer. */
     static void greet(Player player, Shore shore) {
         player.displayClientMessage(Component.translatable("shore.immortalpath." + shore.name().toLowerCase(Locale.ROOT) + ".arrival"), false);
+        if (shore == Shore.BEAST_STAR) BeastStarQualification.arrive(player);
         if (shore == Shore.ASHEN_SPIRE && marked(player)) {
             player.displayClientMessage(Component.translatable("msg.immortalpath.ember_mark").withColor(0xFF6A1E), false);
         }
@@ -407,10 +341,10 @@ public class ImmortalShores {
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
             player.fallDistance = 0;
-            player.hurt(player.damageSources().magic(), 6);
+            player.hurt(player.damageSources().magic(), shore==Shore.STAR_GRAVE?45:6);
         }
-        if (shore == Shore.STAR_GRAVE) VoidCreatures.haunt(player);
-        if (shore == Shore.ASHEN_SPIRE && player.tickCount % 900 == 300 && marked(player) && !player.isCreative()) hunt(player);
+        
+        // Muspelheim patrols select their own grudge targets.
     }
 
     /** Ember disciples come for the marked, two at a time and never more than four. */
@@ -464,6 +398,10 @@ public class ImmortalShores {
                         BlockState state = column.at(y);
                         if (state == null || state.isAir()) continue;
                         chunk.setBlockState(pos.set(x, y, z), state, false);
+                        if (land == Land.ASHEN_SPIRE && state.is(PillFurnace.IMMORTAL.get())) {
+                            var at = new BlockPos(chunk.getPos().getBlockX(x), y, chunk.getPos().getBlockZ(z));
+                            chunk.setBlockEntity(new PillFurnace.Furnace(at,state));
+                        }
                         if (land == Land.GHOST_BLOOD && state.is(GhostBloodBlocks.EYE.get())) {
                             var at = new BlockPos(chunk.getPos().getBlockX(x), y, chunk.getPos().getBlockZ(z));
                             chunk.setBlockEntity(new GhostBloodBlocks.Node(at, state));
@@ -488,7 +426,7 @@ public class ImmortalShores {
 
         @Override
         public int getGenDepth() {
-            return HEIGHT;
+            return land == Land.ASHEN_SPIRE ? 384 : land == Land.BEAST_STAR ? 320 : HEIGHT;
         }
 
         @Override
@@ -514,8 +452,8 @@ public class ImmortalShores {
         @Override
         public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
             Column column = land.column(x, z);
-            BlockState[] states = new BlockState[HEIGHT];
-            for (int y = 0; y < HEIGHT; y++) {
+            BlockState[] states = new BlockState[getGenDepth()];
+            for (int y = 0; y < states.length; y++) {
                 BlockState state = y < column.from || y > column.to ? null : column.at(y);
                 states[y] = state == null ? Blocks.AIR.defaultBlockState() : state;
             }

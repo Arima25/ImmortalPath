@@ -192,3 +192,9 @@ any "Thunder Lord" proposal above.
   Confinement, thrown monoliths. Below 35%: Clear Skies, Nether Guide, Ice Seal, Heaven Extinction. Between them a sword slash or a pursuit.
 - Far above any player: below Void Tribulant every spell that lands kills.
 - Drops the spell scroll, the glacial sword and a chronicle entry.
+
+### Built, plain: the Bright Cold mini bosses (`BrightColdFolk`, sets in `Moves`)
+
+- Four-Axis Inspector: measured seals. Seal Thrust, Register Strike, Four-Axis Seal (own), Heaven Writ (ultimate).
+- Alliance Champion: weight and rushes. Dragon Fist, Horn Charge, Tail Lash, Bone Mountain (own), Ancestor Roar (ultimate).
+- Poses are still chosen by shape; no effects or sounds of their own yet.

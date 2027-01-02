@@ -155,7 +155,7 @@ def build(A, D, put, png, recipe, lang, sprite):
     herb_names = ("dew_grass", "venom_lily", "iron_root", "moon_lotus", "gale_mint", "ember_ginseng")
     put(D / "tags/block/sense_glints.json", {"values": [h + n for n in herb_names] + [
         h + n for n in ("snare_tendon_trap", "maw_fungus", "collapsing_bone_floor", "blood_bell_wire",
-                        "cursed_offering_plate", "occular_vein_node", "weeping_marrow_crystal")] + [
+                        "cursed_offering_plate", "occular_vein_node", "weeping_marrow_crystal", "star_iron_ore", "amber_star_crystal")] + [
         h + "spirit_soil", h + "trigger_seal", h + "spirit_stone_ore", h + "formation_flag", h + "binding_seal", h + "slaughter_seal", h + "gathering_seal"]})
 
 

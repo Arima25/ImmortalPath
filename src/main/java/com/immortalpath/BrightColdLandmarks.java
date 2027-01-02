@@ -591,9 +591,12 @@ class BrightColdLandmarks {
                 pine(pen, island.x() - 6, island.y() + 1, island.z() - 5, island.seed() / 3);
             }
         }
-        if (r > RIM + 60) return;
-        buildings(pen, left, back);
-        trees(pen, left, back);
+        if (r <= RIM + 60) {
+            buildings(pen, left, back);
+            trees(pen, left, back);
+        }
+        // the seats of the tribes go down last, over whatever grew there
+        BrightColdOutposts.furnish(pen, left, back);
     }
 
     private static void buildings(Pen pen, int left, int back) {

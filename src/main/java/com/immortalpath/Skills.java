@@ -117,7 +117,7 @@ public class Skills {
     public static boolean use(Player player, Skill skill) {
         if (!skill.keyed || skill == Skill.ROOT_ART && Cultivation.of(player).knows(skill) && !RootArt.ready(player)
                 || !spend(player, skill)) return false;
-        DaoPath.art(() -> perform(player, skill));
+        DragonVeinZone.strike(player, skill, () -> DaoPath.art(() -> perform(player, skill)));
         Cultivation.addTraining(player, 1);
         Network.sync(player);
         return true;
@@ -290,12 +290,12 @@ public class Skills {
         if (!c.knows(skill)) problem = "not_learned";
         else if (c.rank() < skill.rank) problem = "rank_too_low";
         else if (now < c.readyAt[skill.ordinal()]) problem = "cooling";
-        else if (c.energy < cost(c, skill)) problem = "no_energy";
+        else if (c.energy < DragonVeinZone.cost(player, skill, cost(c, skill))) problem = "no_energy";
         if (problem != null) {
             player.displayClientMessage(Component.translatable("msg.immortalpath." + problem), true);
             return false;
         }
-        c.energy -= cost(c, skill);
+        c.energy -= DragonVeinZone.cost(player, skill, cost(c, skill));
         c.readyAt[skill.ordinal()] = now + skill.cooldown;
         WeaponTrial.cast(player, skill);
         return true;
@@ -499,7 +499,9 @@ public class Skills {
         // stillness in one's own cave abode is a little deeper
         if (meditating && Artifact.inside(player)) regen += regen / 2 + 1;
         regen = Math.round(regen * Foundation.might(c)) + TeaDao.tick(player, meditating);
+        regen = MuspelheimQualification.regen(player,regen,meditating);
         if (meditating && HomesteadData.resting(player)) regen++;
+        regen = DragonVeinZone.regen(player, regen);
         SectReputation.rest(player, meditating);
         c.energy = Math.min(c.maxEnergy(), c.energy + (meditating ? regen * 3 + 2 : regen));
         // stillness at a full bottleneck is one way through it
@@ -520,6 +522,7 @@ public class Skills {
         ElementalRite.tick(player, meditating);
         SpiritRoot.tick(player, meditating);
         QiCondensation.tick(player, meditating);
+        BodyRefinement.training(player, meditating);
         Shipwright.settle(player, meditating);
         // pill toxicity fades a point a second, four times as fast in meditation
         c.toxicity = Math.max(0, c.toxicity - (meditating ? 4 : 1));

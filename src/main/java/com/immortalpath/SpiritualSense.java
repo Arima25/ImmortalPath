@@ -131,7 +131,7 @@ public class SpiritualSense {
     /** Sends out a pulse if the player's realm, breath and qi allow. */
     public static boolean pulse(ServerPlayer player) {
         Cultivation c = Cultivation.of(player);
-        int reach = reach(c);
+        int reach = DeepSeaSystem.range(player,reach(c));
         if (reach == 0) {
             player.displayClientMessage(Component.translatable("msg.immortalpath.sense_locked"), true);
             return false;
@@ -148,6 +148,7 @@ public class SpiritualSense {
         c.energy -= COST;
         READY.put(player.getUUID(), now + COOLDOWN);
         Result result = look(player, reach);
+        AncientForceSystem.observe(player);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE,
                 SoundSource.PLAYERS, 1.2f, 0.7f);
         if (result.danger()) {

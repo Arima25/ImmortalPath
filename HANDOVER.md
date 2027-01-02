@@ -1,9 +1,37 @@
 # Handover: Cultivation: Immortal Path
 
+## Pale Lotus and Star-Grave
+
+Pedestals five and six use `immortalpath:pale_lotus` and `immortalpath:star_grave`. The fifth keeps its original enum ordinal. The legacy `mirror_sea` generator remains readable and its talisman still exits. See `docs/final-shores.md` for coordinates and gameplay choices. Run `gen_assets.py` after resource changes. Shared bilingual entries live in `gen_final_shores.py` and Primer pages 53–57 follow Bright Cold pages 50–52. Use fresh chunks to inspect fixed landmarks.
+
+
+## Ashen Spire
+
+Keep the existing pedestal and dimension ID `immortalpath:ashen_spire`. Muspelheim is the art and mythology reference. See `docs/muspelheim.md` for the fight cards. Follow the road north from the landing to the Castle of Surtr. The ten seals advance for the whole world, from Varmr to Logi. Surtr remains absent. Test terrain changes in fresh chunks as the castle has fixed coordinates.
+
+The integrated client check exercised entry, Ember-Grudge, all ten court transitions and the return route using scripted kills. Combat balance still needs human playtesting.
+
+
 Read this with `CLAUDE.md` (the rules) before working. This file records what exists, why, and what is wrong.
 **Keep it current:** when a system, a decision or a known issue changes, change it here in the same piece of work.
 
-## Where things stand (2026-12-31)
+## Beast-Star Current (2027-01-02)
+
+The Beast-Star pedestal on the Flying Immortal Platform opens the existing immortalpath:beast_star_current destination. The stone totem is at (0, 173, 0). The west vines descend to the roots. Void-Step in the column near (10, −6) rises through the canopy. A mineral pool lies at (0, 52, 117). At (144, 124, −120), use the central totem empty-handed to challenge a Crag-Tyrant in a clear Bone Ring.
+
+BeastStarDimension and BeastStarTrees write one column at a time in the shared shore generator. Only Beast-Star has 320 levels. The original fixed biome key remains available for saved worlds. Existing terrain stays in place, with a safe-floor check on arrival. Test terrain changes on fresh chunks.
+
+BeastStarQualification weights tiers by habitat. A uniform 5-block sample of a 480-block region over all ten rolls gives 9.76% young, 78.70% hunters and 11.54% elders. Sight lines, movement, encounter caps and terrain affect encounters in play. BeastStarEntities controls combat and spawns. BeastStarClient handles sky, wind, fog and Sense. BeastStarModels draws the nine kinds. See docs/beast-star.md for fight cues.
+
+BodyRefinement persists up to 12 stages and eight traits through Cultivation.CODEC and regression. Hover the stage on the character sheet. Use raw blood in a spring or fire blood, sap and crystal in the Pill Furnace for higher yield. The first resonant arrival grants 24,000 ticks of resistance and absorption. Primer pages 40–44 cover these rules. Rebuild assets with python gen_assets.py and the four original sound effects with python gen_audio.py star.
+
+The temporary client review world and preview code were removed. The review verified arrival, lift movement, the return talisman, and views of all four zones. It used staged creatures for screenshots. Full survival balancing against every beast remains a playtesting task.
+
+## Where things stand (2027-01-02)
+
+**The Bright Cold Realm has its veins, tribes and outposts** (2027-01-02): Dragon Vein territories, Heaven, Earth and Heart
+Tribe standing, the Heaven-Earth Palace with its Ascender Inspection, five seats, and border skirmishes. 227 game tests.
+Nothing fought or traded by hand. See "The three tribes".
 
 **The Sealed Celestial is built** (2026-12-31): Venerable Qing Xu, the hidden boss of the Chaos Rim's frozen mirror, with ten
 great arts in three phases, a land that puts itself back, and a ladder of nineteen realms. 187 game tests; every spell looked at in a
@@ -416,7 +444,8 @@ The first covered pavilion looks north across a rib bridge to a shrine. The sing
 
 ### The Bright Cold Realm (2026-12-31)
 
-`immortalpath:bright_cold`, reached by its gate on the Realm Fork. Y -64 to 320, day and night, no mob spawns yet.
+`immortalpath:bright_cold`, reached by its gate on the Realm Fork. Y -64 to 320, day and night. No natural mob spawns; its people are raised
+at posts (see "The three tribes").
 
 | Class | What it does |
 | --- | --- |
@@ -440,6 +469,36 @@ The first covered pavilion looks north across a rib bridge to a shrine. The sing
   is painted over the ground near the camera.
 - **Not checked:** walking it in survival, multiplayer, shader packs, Fabulous graphics, render distances other than 12, rain,
   Chinese text on screen.
+
+### The three tribes (2027-01-02)
+
+| Class | What it does |
+| --- | --- |
+| `DragonVeinZone` | The three veins, regen and array factors, the storm's penalty, border notice, gravity pockets, herb mutation. |
+| `BrightColdFactions` | Standing (saved as `tribes`), inspection, might, elders' offers, items, Dragon-Vein forging. |
+| `BrightColdFolk` / `BrightColdFolkClient` | The people: 12 races, 8 roles, talk, trade, drops; skins, horns, wings, boughs. |
+| `BrightColdOutposts` | Palace, five seats, lanterns, stele, beacons, who stands where, skirmishes. |
+| `BrightColdClient` | Sky tint per vein, border wisps and crossing ring, drifting motes, beacon beams, pockets, camera lean. |
+| `BrightColdTribeTests` | Boundary rules, vein change, separate standing, inspection, people, palace and seats. |
+| `gen_bright_tribes.py` | Skins, three blocks, seven items, EN and ZH. Primer pages 50 to 52 are in `gen_guide.py`. |
+
+- **Veins:** Heaven holds the centre, north and west (celestial, regen x1.5, arrays x1.25); Earth the south and east dragon
+  ridges (beast-blood, x1.25, Earth path x1.5); past 1800 is the Chaos Realm (regen x0.35, arrays x0.7).
+- **Chaos penalty:** elemental arts (lightning, celestial, root art, Qi Edge, Void Eclipse) cost half again and deal x0.6,
+  and qi drains slowly. The Heart path, Heart guest standing or Nascent Soul lifts it. Blade, body and parry are untouched.
+- **"Early Immortal" is read as** Foundation Establishment for commons, Core Formation for elders, inspectors and the champion.
+- **The realm's Ascendant guardian is a presence, not a fight:** cannot be hurt, pushes attackers back.
+- **Inspection:** Surtr's chase (anyone who came by the crossing) owes 12 spirit stones, a demonic road or Void relic 32.
+  Righteous karma clears. Unpaid, the Palace hunts, but only inside the celestial vein. Standing of -200 makes a tribe hostile.
+- **Standing is a life's own:** regression clears it.
+- **Fight cards** (built without the owner's sign-off):
+  - Four-Axis Inspector, mini boss: measured seals. Seal Thrust, Register Strike, Four-Axis Seal (own), Heaven Writ (ultimate).
+  - Alliance Champion, mini boss: weight and rushes. Dragon Fist, Horn Charge, Tail Lash, Bone Mountain (own), Ancestor Roar
+    (ultimate). Beating them earns the Earth Tribe's respect and the forging ingot in their elder's trade.
+  Both use `Moves` sets with shape-chosen poses; no poses, effects or sounds of their own yet.
+- Sounds are vanilla ones. Chunks made before this change have no outposts.
+- **Not checked:** fighting either mini boss, trading, the inspection as a player meets it, skirmishes in a real world,
+  multiplayer, Epic Fight combat with the new people, shader packs.
 
 ### The spirit root (2026-12-31)
 

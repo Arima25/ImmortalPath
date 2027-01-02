@@ -284,7 +284,8 @@ public class Formations {
         core.controlled = false;
         core.members = flags;
         core.owner = player.getUUID();
-        core.potency = DaoPath.potency(c) * (1 + 0.02f * Talismans.level(c));
+        core.potency = DaoPath.potency(c) * (1 + 0.02f * Talismans.level(c))
+                * DragonVeinZone.formationFactor(c, level, cx, cz);
         core.radius = (float) ((reach + 1) * (flags.size() == MOST ? 1.15 : 1) * DaoPath.potency(c));
         core.center = new Vec3(cx, at.getY(), cz);
         core.fuel = STONE_TICKS;
@@ -319,6 +320,13 @@ public class Formations {
     }
 
     /** An array standing round this place gives itself up to turn one killing blow. False if there is none. */
+    /** Heat wards borrow the field without spending the formation. */
+    static boolean covers(ServerLevel level, Vec3 at) {
+        for(BlockPos pos:ACTIVE.getOrDefault(level.dimension(),Set.of()))
+            if(level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Core core && core.type!=null && core.inside(at)) return true;
+        return false;
+    }
+
     static boolean shelter(ServerLevel level, Vec3 at) {
         for (BlockPos pos : List.copyOf(ACTIVE.getOrDefault(level.dimension(), Set.of()))) {
             if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof Core core) || core.type == null || !core.inside(at)) continue;

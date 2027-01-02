@@ -115,6 +115,13 @@ public class VoidStep {
         if (state.charges.held(now) <= 0 || !Skills.spend(player, Skills.Skill.VOID_STEP)) return false;
         state.charges.period = DaoPath.stepRecharge(Cultivation.of(player),
                 player.hasEffect(MortalWares.SWIFT_BREATH) ? RECHARGE * 3 / 4 : RECHARGE);
+        if (Cultivation.of(player).body.has(BodyRefinement.Trait.GALE_CLAW))
+            state.charges.period = Math.max(1, state.charges.period * 4 / 5);
+        BodyRefinement.step(player);
+        if(player.level().dimension()==StarGraveDimension.LEVEL && player.getY()<72 && StarGraveQualification.ready(player)){
+            player.setDeltaMovement(player.getDeltaMovement().add(0,2.7,0));
+            player.hurtMarked=true;
+        }
         state.charges.take(now);
         WuxiaDecor.windStep((ServerLevel) player.level(), player.blockPosition());
         state.started = now;

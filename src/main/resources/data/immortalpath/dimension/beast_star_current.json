@@ -4,8 +4,7 @@
     "type": "immortalpath:immortal_shore",
     "land": "beast_star",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "immortalpath:beast_star_current"
+      "type": "immortalpath:beast_star"
     }
   }
 }

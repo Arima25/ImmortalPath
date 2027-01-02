@@ -209,7 +209,7 @@ class RealmForkClient {
             pose.mulPose(mc.gameRenderer.getMainCamera().rotation());
             write(mc.font, pose, buffers, shore.title(), 0, 0.05f, shore.color | alpha << 24);
             write(mc.font, pose, buffers, shore.badge(), 24, 0.03f, 0xFFFFFF | alpha << 24);
-            if (Network.client != null && !RealmFork.opens(Network.client.data(), shore)) {
+            if (Network.client != null && shore==Shore.MIRROR_SEA && !DeepSeaSystem.admitted(mc.player,Network.client.data())) {
                 write(mc.font, pose, buffers, Component.translatable("shore.immortalpath.sealed"), 36, 0.03f, 0xFF7070 | alpha << 24);
             }
             pose.popPose();

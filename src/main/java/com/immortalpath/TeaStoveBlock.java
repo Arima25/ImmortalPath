@@ -237,7 +237,7 @@ public final class TeaStoveBlock extends Block implements EntityBlock {
         }
 
         private static boolean additive(ItemStack stack) {
-            return TeaDao.element(stack) != null || stack.is(MortalFarming.RICE.get()) || stack.is(MortalFarming.ASH.get())
+            return stack.is(MuspelheimBlocks.LOTUS.get().asItem()) || stack.is(MuspelheimBlocks.HERB.get().asItem()) || stack.is(BeastStarBlocks.SAP.get()) || TeaDao.element(stack) != null || stack.is(MortalFarming.RICE.get()) || stack.is(MortalFarming.ASH.get())
                     || stack.is(Items.BONE_MEAL) || stack.is(Items.AMETHYST_SHARD) || stack.is(HeartDemon.CLEAR_HEART_PILL.get())
                     || stack.is(MortalWares.LOTUS_DEW.get()) || stack.is(SectReputation.SPIRIT_STONE.get());
         }

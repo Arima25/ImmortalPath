@@ -148,6 +148,7 @@ class VoidStepClient {
             return;
         }
         double speed = VoidStep.speed(tick);
+        if (Network.client != null && Network.client.data().body.has(BodyRefinement.Trait.SHADOW_SINEW)) speed *= 1.2;
         // hugging the ground keeps the automatic step working; in the air the step is weightless
         double rise = way.y > 0 ? way.y * speed : player.onGround() ? -0.08 : 0;
         player.setDeltaMovement(way.x * speed, rise, way.z * speed);

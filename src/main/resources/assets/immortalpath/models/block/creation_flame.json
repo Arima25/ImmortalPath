@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "immortalpath:block/creation_flame"
+  },
+  "render_type": "minecraft:cutout"
+}

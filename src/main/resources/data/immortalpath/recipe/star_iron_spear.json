@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:ironwood_shaft"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:amber_star_crystal"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:star_iron_spear",
+    "count": 1
+  }
+}

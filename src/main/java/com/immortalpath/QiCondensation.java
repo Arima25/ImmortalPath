@@ -234,6 +234,7 @@ public final class QiCondensation {
         Lung lung = LUNGS.computeIfAbsent(player.getUUID(), id -> new Lung());
         if (player.level().getGameTime() - lung.array <= 60) rich += 0.5f;
         if (Artifact.inside(player)) rich += 0.25f;
+        if (BeastStarQualification.here(player) && c.body.nearTotem) rich += 0.25f;
         if (player.getOffhandItem().is(SectReputation.SPIRIT_STONE.get())) {
             rich += 0.5f;
             if (++lung.stone >= STONE_BREATHS) {
@@ -241,7 +242,8 @@ public final class QiCondensation {
                 player.getOffhandItem().consume(1, player);
             }
         }
-        return rich;
+        return BeastStarQualification.here(player) && c.body.heavy && element(c) == ElementalRite.Element.EARTH
+                ? rich * 1.25f : rich;
     }
 
     /** A spirit-gathering array has this player inside it. */

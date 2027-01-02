@@ -143,7 +143,7 @@ public class BrightColdTests {
     }
 
     /** What the landmarks put into one chunk. */
-    private static Map<BlockPos, BlockState> furnished(int chunkX, int chunkZ) {
+    static Map<BlockPos, BlockState> furnished(int chunkX, int chunkZ) {
         Map<BlockPos, BlockState> built = new HashMap<>();
         BrightColdLandmarks.furnish(new BrightColdLandmarks.Pen() {
             @Override

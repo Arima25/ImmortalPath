@@ -87,6 +87,7 @@ public class SparringPost {
             Dummy post = TYPE.get().spawn(server, at, MobSpawnType.MOB_SUMMONED);
             if (post != null) {
                 post.getPersistentData().putBoolean("courtyard", outdoor);
+                post.getPersistentData().putBoolean("ironwood", this == BodyRefinement.DUMMY.get());
                 context.getItemInHand().consume(1, player);
             }
             return InteractionResult.CONSUME;
@@ -123,7 +124,8 @@ public class SparringPost {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (level().isClientSide) return InteractionResult.SUCCESS;
             if (player.isSecondaryUseActive()) {
-                player.getInventory().placeItemBackInInventory(getPersistentData().getBoolean("courtyard")
+                player.getInventory().placeItemBackInInventory(getPersistentData().getBoolean("ironwood")
+                        ? BodyRefinement.DUMMY.toStack() : getPersistentData().getBoolean("courtyard")
                         ? WuxiaDecor.DUMMY.toStack() : ITEM.toStack());
                 discard();
             } else {
@@ -193,7 +195,8 @@ public class SparringPost {
             boolean hurt = super.hurt(source, Math.min(amount, 100));
             float dealt = getMaxHealth() - getHealth();
             if (hurt && dealt > 0 && !level().isClientSide && getPersistentData().getBoolean("courtyard")) {
-                posture = Math.min(100, posture + Math.round(dealt * 2));
+                if (getPersistentData().getBoolean("ironwood") && source.getEntity() instanceof Player player) Cultivation.addTraining(player, 1);
+                posture = Math.min(getPersistentData().getBoolean("ironwood") ? 200 : 100, posture + Math.round(dealt * 2));
                 setCustomName(Component.translatable("msg.immortalpath.tea_damage",
                         String.format(java.util.Locale.ROOT, "%.1f", dealt), posture));
                 setCustomNameVisible(true);

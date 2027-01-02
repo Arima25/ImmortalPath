@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:riveted_bronze_plating"
+    },
+    {
+      "tag": "c:leathers"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "immortalpath:sun_iron_ore"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:cinder_bellows_block",
+    "count": 1
+  }
+}

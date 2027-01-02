@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:star_iron_ore"
+    },
+    {
+      "item": "immortalpath:amber_star_crystal"
+    },
+    {
+      "item": "immortalpath:amber_star_crystal"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:star_iron_mail",
+    "count": 1
+  }
+}

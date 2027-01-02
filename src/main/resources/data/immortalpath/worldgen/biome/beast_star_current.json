@@ -3,12 +3,12 @@
   "temperature": 0.6,
   "downfall": 0.0,
   "effects": {
-    "sky_color": 8022682,
-    "fog_color": 14198888,
-    "water_color": 4102794,
+    "sky_color": 15703886,
+    "fog_color": 15381601,
+    "water_color": 3376761,
     "water_fog_color": 657944,
-    "grass_color": 8297022,
-    "foliage_color": 7245364,
+    "grass_color": 7776572,
+    "foliage_color": 2122058,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 3000,
@@ -17,44 +17,7 @@
     }
   },
   "spawners": {
-    "monster": [
-      {
-        "type": "immortalpath:gale_wolf",
-        "weight": 14,
-        "minCount": 2,
-        "maxCount": 3
-      },
-      {
-        "type": "immortalpath:crag_ape",
-        "weight": 10,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "immortalpath:thunder_hawk",
-        "weight": 8,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "immortalpath:stone_tortoise",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "immortalpath:jade_python",
-        "weight": 3,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "immortalpath:stoneback_tyrant",
-        "weight": 2,
-        "minCount": 1,
-        "maxCount": 1
-      }
-    ]
+    "monster": []
   },
   "spawn_costs": {},
   "carvers": {},

@@ -1,5 +1,7 @@
 {
   "values": [
-    "immortalpath:spirit_stone_ore"
+    "immortalpath:spirit_stone_ore",
+    "immortalpath:star_iron_ore",
+    "immortalpath:sun_iron_ore"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "type": "immortalpath:pale_lotus",
+  "generator": {
+    "type": "immortalpath:immortal_shore",
+    "land": "pale_lotus",
+    "biome_source": {
+      "type": "immortalpath:pale_lotus"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:beast_blood_essence_mid_star_venom"
+    },
+    {
+      "item": "immortalpath:venom_lily"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:venom_paste",
+    "count": 4
+  }
+}

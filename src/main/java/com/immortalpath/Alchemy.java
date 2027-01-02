@@ -15,6 +15,8 @@ public class Alchemy {
 
     /** What one refining teaches; 0 for anything that is not alchemy. */
     public static int worth(ItemStack made) {
+        if (made.is(MuspelheimBlocks.PILL.get())) return 15;
+        if (made.getItem() instanceof BodyRefinement.Dose d && d.refined) return 8;
         if (made.is(Wild.QI_PILL.get())) return 5;
         if (made.is(Wild.MENDING_PILL.get())) return 4;
         if (made.is(Wild.VENOM_PASTE.get())) return 4;

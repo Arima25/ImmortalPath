@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:petrified_char_log"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:charwood_beam",
+    "count": 4
+  }
+}

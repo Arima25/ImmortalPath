@@ -80,7 +80,7 @@ class SpiritualSenseClient {
         }
     }
 
-    private static void putOut() {
+    static void putOut() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null && level == world) {
             for (int id : LIT.keySet()) {

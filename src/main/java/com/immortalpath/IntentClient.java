@@ -181,6 +181,8 @@ class IntentClient {
     private static void intent(BufferBuilder b, Matrix4f m, Vec3 camera, Line line, float partial, boolean sharp) {
         ClientLevel level = Minecraft.getInstance().level;
         Entity foe = level.getEntity(line.foe);
+        int intentColor = foe instanceof BeastStarEntities.Beast beast && beast.kind == BeastStarEntities.Kind.DRAKE
+                ? 0xffe699 : line.parry ? 0xfff4f4 : 0xc00018;
         if (foe == null || !foe.isAlive()) return;
         Vec3 from = foe.getPosition(partial).add(0, foe.getBbHeight() * 0.62, 0);
         Vec3 way = line.aim.subtract(from);
@@ -200,11 +202,11 @@ class IntentClient {
         Vec3 side = way.cross(camera.subtract(from)).normalize();
         double thick = line.parry ? 0.018 : 0.045;
         strip(b, m, camera, from, to, side.scale(thick * 2.2), line.parry ? 0xc01830 : 0x5a0010, alpha / 2);
-        strip(b, m, camera, from, to, side.scale(thick), line.parry ? 0xfff4f4 : 0xc00018, alpha);
+        strip(b, m, camera, from, to, side.scale(thick), intentColor, alpha);
         if (sharp && grown >= 1) {
             Vec3 back = way.normalize().scale(-0.35), wing = side.scale(line.parry ? 0.11 : 0.18);
             quad(b, m, camera, to, to.add(back).add(wing), to.add(back.scale(0.5)), to.add(back).subtract(wing),
-                    line.parry ? 0xfff4f4 : 0xc00018, alpha);
+                    intentColor, alpha);
         }
     }
 

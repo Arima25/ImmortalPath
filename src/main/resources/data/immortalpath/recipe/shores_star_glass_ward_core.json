@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:star_glass_monolith"
+    },
+    {
+      "item": "immortalpath:tribulation_shard_cluster"
+    },
+    {
+      "item": "immortalpath:void_iron_ore"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:star_glass_ward_core",
+    "count": 1
+  }
+}

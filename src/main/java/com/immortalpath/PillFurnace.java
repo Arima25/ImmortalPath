@@ -54,11 +54,14 @@ public class PillFurnace {
     public static final DeferredBlock<Brazier> BLOCK = SectContent.BLOCKS.registerBlock("pill_furnace", Brazier::new,
             BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.LANTERN).noOcclusion()
                     .lightLevel(s -> 8));
+    static final DeferredBlock<Brazier> IMMORTAL = SectContent.BLOCKS.registerBlock("immortal_pill_furnace", Brazier::new,
+            BlockBehaviour.Properties.of().strength(6,24).sound(SoundType.METAL).lightLevel(s -> 13));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Furnace>> ENTITY = ENTITIES.register(
-            "pill_furnace", () -> BlockEntityType.Builder.of(Furnace::new, BLOCK.get()).build(null));
+            "pill_furnace", () -> BlockEntityType.Builder.of(Furnace::new, BLOCK.get(), IMMORTAL.get()).build(null));
 
     static {
         SectContent.ITEMS.registerSimpleBlockItem(BLOCK);
+        SectContent.ITEMS.registerSimpleBlockItem(IMMORTAL);
     }
 
     static void register(IEventBus modBus) {
@@ -230,6 +233,11 @@ public class PillFurnace {
 
         // Match only when stock changes. Repeated ingredients may come from a single hopper stack.
         private boolean findBatch() {
+            for (int skip=0;skip<FUEL;skip++) {
+                batch = new int[3];
+                for (int i=0;i<3;i++) batch[i]=i<skip?i:i+1;
+                if (!BodyRefinement.refine(java.util.Arrays.stream(batch).mapToObj(held::get).toList()).isEmpty()) return true;
+            }
             for (var recipe : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
                 var ingredients = recipe.value().getIngredients();
                 if (ingredients.isEmpty() || ingredients.size() > 4
@@ -257,6 +265,8 @@ public class PillFurnace {
         private ItemStack result() {
             List<ItemStack> grid = new ArrayList<>(4);
             for (int slot : batch) grid.add(held.get(slot).copyWithCount(1));
+            ItemStack blood = BodyRefinement.refine(grid);
+            if (!blood.isEmpty()) return blood;
             while (grid.size() < 4) grid.add(ItemStack.EMPTY);
             CraftingInput input = CraftingInput.of(2, 2, grid);
             return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
@@ -293,7 +303,8 @@ public class PillFurnace {
                 level.sendParticles(ParticleTypes.WHITE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
                         worldPosition.getZ() + 0.5, 1, 0.1, 0.05, 0.1, 0.01);
             }
-            if (--left > 0) return;
+            left = Math.max(0, left - MuspelheimBlocks.speed(level,worldPosition,getBlockState().is(IMMORTAL.get())));
+            if (left > 0) return;
             ItemStack made = result();
             if (made.isEmpty()) {
                 setChanged();

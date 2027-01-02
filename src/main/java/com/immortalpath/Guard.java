@@ -151,6 +151,9 @@ public class Guard {
         state.parryFrom = now;
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
             Moves.parried(attacker);
+            if (attacker instanceof MuspelheimEntities.Fireborn kin) kin.deflect();
+            Cultivation.of(player).body.counter = 30;
+            if (attacker instanceof BeastStarEntities.Beast beast) beast.parried();
             // turned aside, a thing of the void catches fire from within
             if (attacker instanceof VoidCreatures.Lifeform form) form.ignite(player);
         }

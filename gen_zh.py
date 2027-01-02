@@ -475,6 +475,9 @@ ZH.update({
     "echo.immortalpath.thunder": "这张脸，我焚过一次。天夺之物从不归还。",
     "echo.immortalpath.ghost": "你的魂魄尝起来……有些熟悉。小修士，你可曾为我死过？",
     "echo.immortalpath.suruhtra": "不可能。我认得你这眼神。你究竟在这门前站过多少回？",
+    "guide.immortalpath.page_50": "§l明寒界§r\n\n灵气藏于龙脉。天部据中、北，地部据南、东。\n\n一千八百格外是混沌界。五行术法在彼衰弱，刀剑与心道如常。",
+    "guide.immortalpath.page_51": "§l天地宫§r\n\n巡察使查验飞升者。带炎巨人印记或虚空污秽者，须向巡察使缴费。\n\n亦可以正道功德自证，或逃离天部龙脉。指路灯指明方向。",
+    "guide.immortalpath.page_52": "§l三部§r\n\n天部售阵盘符箓。地部只敬强者，须胜其战将。心部隐于风暴，观人心意。\n\n持兵刃潜行对地部长老，可锻入龙脉锭。",
     "guide.immortalpath.page_28": "§l纪事§r\n\n残垣与大宗之中立有古碑，去读一读。\n\n读过的内容记在人物面板里，身死亦不失。",
     "item.immortalpath.sparring_post": "练功桩",
     "entity.immortalpath.sparring_post": "练功桩",
@@ -556,12 +559,20 @@ def build(A, put, lang):
     zh.update(gen_wuxia.words(1))
     zh.update(gen_passage.words(1))
     zh.update(gen_bright_cold.words(1))
+    import gen_bright_tribes
+    zh.update(gen_bright_tribes.words(1))
     import gen_nirvana
     zh.update(gen_nirvana.words(1))
     import gen_condense
     zh.update(gen_condense.words(1))
     import gen_rift
     zh.update(gen_rift.words(1))
+    import gen_beast_star
+    zh.update(gen_beast_star.words(1))
+    import gen_ashen_spire
+    zh.update(gen_ashen_spire.words(1))
+    import gen_final_shores
+    zh.update(gen_final_shores.words(1))
     zh["item.immortalpath.clear_heart_disk"] = "清心阵盘"
     zh.update({f"subtitles.{M}.{key}": text for key, text in {
         "void.spatial_storm": "空间风暴掠过甲板", "void.creature_shriek": "无喉之物在尖啸",

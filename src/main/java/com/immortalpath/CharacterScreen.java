@@ -221,8 +221,16 @@ class CharacterScreen extends Screen {
             }
             y += ROW;
         }
+        if (mouseX >= left && mouseX < left + column && mouseY >= bodyY && mouseY < bodyY + 9) {
+            List<Component> detail = new ArrayList<>();
+            detail.add(c.body.stage == BodyRefinement.CAP_STAGE ? line("body_max", c.body.capacity())
+                    : line("body_detail", c.body.progress, c.body.capacity()));
+            for (var trait : BodyRefinement.Trait.values()) if (c.body.has(trait)) detail.add(trait.description());
+            g.renderComponentTooltip(font, detail, mouseX, mouseY);
+        }
     }
 
+    private int bodyY;
     private void stats(GuiGraphics g, Cultivation c) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("rank.immortalpath." + c.realm().key).withColor(0xFFE9B0));
@@ -275,6 +283,8 @@ class CharacterScreen extends Screen {
             }
         }
         // as it stands on the mortal road, or as it was sealed
+        if (c.awakened || c.body.stage>0)
+            lines.add(line("body_stage", c.body.stage).copy().withColor(0xffcf75));
         if (c.awakened) {
             Foundation.Grade sealed = Foundation.locked(c);
             if (sealed != null) {
@@ -308,6 +318,12 @@ class CharacterScreen extends Screen {
         List<FormattedCharSequence> shown = new ArrayList<>(font.split(lines.get(0), column - 4));
         for (Component text : lines.subList(1, lines.size())) shown.add(fit(text, column - 4));
         int step = Math.min(13, (HEIGHT - 44) / shown.size()), y = top + 20;
+        bodyY = -1000;
+        for (int i=0;i<lines.size();i++) {
+            if (lines.get(i).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals("screen.immortalpath.body_stage"))
+                bodyY = y + step * (shown.size() - lines.size() + i);
+        }
         for (FormattedCharSequence text : shown) {
             g.drawString(font, text, left, y, 0xDDDDDD);
             y += step;

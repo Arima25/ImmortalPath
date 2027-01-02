@@ -56,7 +56,9 @@ public class MortalWares {
 
     /** Wears down the posture of the bosses that have one. */
     static void strain(net.minecraft.world.entity.LivingEntity struck, float posture) {
-        if (struck instanceof AzureTiger tiger) tiger.strain(posture);
+        if (struck instanceof MuspelheimEntities.Fireborn kin) kin.strain(posture);
+        else if (struck instanceof BeastStarEntities.Beast beast) beast.strain(posture);
+        else if (struck instanceof AzureTiger tiger) tiger.strain(posture);
         else if (struck instanceof GhostDevil devil) devil.strain(posture);
         else if (struck instanceof Suruhtra giant) giant.strain(posture);
     }

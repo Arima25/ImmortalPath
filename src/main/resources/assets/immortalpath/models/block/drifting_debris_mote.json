@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "particle": "immortalpath:block/drifting_debris_mote",
+    "side": "immortalpath:block/drifting_debris_mote",
+    "hot": "immortalpath:block/creation_ember_block"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        9,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ]
+}

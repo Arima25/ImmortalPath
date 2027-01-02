@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:riveted_bronze_plating"
+    },
+    {
+      "item": "immortalpath:gilded_anvil_brick"
+    },
+    {
+      "item": "immortalpath:ember_quartz_cluster"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:crucible_brazier",
+    "count": 1
+  }
+}

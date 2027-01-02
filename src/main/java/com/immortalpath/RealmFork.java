@@ -59,8 +59,8 @@ public class RealmFork {
         BRIGHT_COLD("bright_cold", 0xBFF4FF, Blocks.QUARTZ_BLOCK, Blocks.PRISMARINE_BRICKS, Blocks.SMOOTH_QUARTZ_SLAB),
         GHOST_BLOOD("ghost_blood_rift", 0xC01830, Blocks.OBSIDIAN, Blocks.BONE_BLOCK, Blocks.POLISHED_BLACKSTONE_SLAB),
         BEAST_STAR("beast_star_current", 0xFFB23C, Blocks.CUT_SANDSTONE, Blocks.WAXED_WEATHERED_CUT_COPPER, Blocks.CUT_SANDSTONE_SLAB),
-        ASHEN_SPIRE("ashen_spire", 0xFF6A1E, Blocks.POLISHED_BASALT, Blocks.MAGMA_BLOCK, Blocks.BLACKSTONE_SLAB),
-        MIRROR_SEA("mirror_sea", 0xFFC8E4, Blocks.SMOOTH_QUARTZ, Blocks.PINK_STAINED_GLASS, Blocks.QUARTZ_SLAB),
+        ASHEN_SPIRE("ashen_spire", 0xFFBA44, Blocks.POLISHED_BASALT, Blocks.WAXED_CUT_COPPER, Blocks.BLACKSTONE_SLAB),
+        MIRROR_SEA("pale_lotus", 0xFFC8E4, Blocks.SMOOTH_QUARTZ, Blocks.PINK_STAINED_GLASS, Blocks.QUARTZ_SLAB),
         STAR_GRAVE("star_grave", 0xB28CFF, Blocks.CRYING_OBSIDIAN, Blocks.PURPLE_STAINED_GLASS, Blocks.COBBLED_DEEPSLATE_SLAB);
 
         public final ResourceKey<Level> level;
@@ -254,9 +254,9 @@ public class RealmFork {
             case BRIGHT_COLD -> Blocks.SEA_LANTERN;
             case GHOST_BLOOD -> Blocks.SOUL_LANTERN;
             case BEAST_STAR -> Blocks.OCHRE_FROGLIGHT;
-            case ASHEN_SPIRE -> Blocks.SHROOMLIGHT;
+            case ASHEN_SPIRE -> MuspelheimBlocks.CORE.get();
             case MIRROR_SEA -> Blocks.PEARLESCENT_FROGLIGHT;
-            case STAR_GRAVE -> Blocks.CRYING_OBSIDIAN;
+            case STAR_GRAVE -> StarGraveBlocks.GLASS.get();
         };
     }
 
@@ -276,7 +276,7 @@ public class RealmFork {
             case GHOST_BLOOD -> Blocks.BLACKSTONE;
             case BEAST_STAR -> pick < 5 ? Blocks.SANDSTONE : Blocks.STONE;
             case ASHEN_SPIRE -> pick < 2 ? Blocks.MAGMA_BLOCK : Blocks.BASALT;
-            case MIRROR_SEA -> Blocks.WHITE_CONCRETE;
+            case MIRROR_SEA -> PaleLotusBlocks.JADE.get();
             case STAR_GRAVE -> pick < 3 ? Blocks.CRYING_OBSIDIAN : Blocks.OBSIDIAN;
         });
         boolean walk = Math.abs(across) < 1.8;
@@ -339,12 +339,12 @@ public class RealmFork {
             case MIRROR_SEA -> {
                 // a moon gate
                 double ring = Math.hypot(b, v - 6);
-                if (ring >= 5 && ring <= 6.7) yield s(trim && pick < 4 ? Blocks.PEARLESCENT_FROGLIGHT : Blocks.SMOOTH_QUARTZ);
+                if (ring >= 5 && ring <= 6.7) yield s(trim && pick < 4 ? PaleLotusBlocks.PANE.get() : PaleLotusBlocks.JADE.get());
                 yield null;
             }
             case STAR_GRAVE -> {
                 if (pick == 0 || v == 6 && b > 0 || v == 9 && b < 0) yield null;
-                if (v <= 13 && side >= 3.3 && side <= 5.2 || v >= 11 && v <= 13 && side <= 4) yield s(pick < 4 ? Blocks.CRYING_OBSIDIAN : pick < 6 ? Blocks.PURPLE_STAINED_GLASS : Blocks.OBSIDIAN);
+                if (v <= 13 && side >= 3.3 && side <= 5.2 || v >= 11 && v <= 13 && side <= 4) yield s(pick < 4 ? Blocks.CRYING_OBSIDIAN : pick < 6 ? StarGraveBlocks.GLASS.get() : Blocks.OBSIDIAN);
                 yield v == 16 && side < 2 ? s(Blocks.OBSIDIAN) : null;
             }
         };
@@ -373,13 +373,13 @@ public class RealmFork {
 
     private static final Map<Shore, Long> OPEN = new EnumMap<>(Shore.class);
 
-    /** The Star-Grave answers only a flawless foundation, or a ship that outran the hand. */
-    static boolean opens(Cultivation c, Shore shore) {
-        return shore != Shore.STAR_GRAVE || Foundation.locked(c) == Foundation.Grade.PEAK || c.passage.outran > 0;
+    /** Check every traveller, including followers. */
+    static boolean opens(Player player, Shore shore) {
+        return shore != Shore.MIRROR_SEA || DeepSeaSystem.admitted(player);
     }
 
     static boolean choose(Player player, Shore shore) {
-        if (!opens(Cultivation.of(player), shore)) {
+        if (!opens(player, shore)) {
             Progression.tell(player, "shore_sealed");
             return false;
         }
@@ -428,6 +428,7 @@ public class RealmFork {
     /** Steps through an open arch. */
     static boolean travel(Player player, Shore shore) {
         Cultivation c = Cultivation.of(player);
+        if(!opens(player,shore)) return false;
         boolean first = c.passage.arrived > 0;
         c.passage.entry = shore.ordinal() + 1;
         c.passage.arrived = 0;
@@ -455,14 +456,20 @@ public class RealmFork {
 
     /** Sets a player down on a shore they have already chosen, or are choosing now. */
     static boolean land(Player player, Shore shore) {
+        if(!opens(player,shore)) { Progression.tell(player,"shore_sealed"); return false; }
         ServerLevel to = player.getServer() == null ? null : player.getServer().getLevel(shore.level);
         if (to == null || !(player instanceof ServerPlayer server)) return false;
         BlockPos at = shore == Shore.BRIGHT_COLD ? BrightColdDimension.ARRIVAL : ImmortalShores.landing(shore);
+        if (shore == Shore.MIRROR_SEA) at=DeepSeaSystem.safeDock(to,at);
+        if (shore == Shore.ASHEN_SPIRE) at = MuspelheimDimension.safeArrival(to);
+        if (shore == Shore.BEAST_STAR) at = BeastStarDimension.safeLanding(to);
         server.teleportTo(to, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
         player.fallDistance = 0;
         to.playSound(null, at, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.4f, 1.4f);
         player.displayClientMessage(shore.title().copy().withStyle(ChatFormatting.BOLD), true);
         ImmortalShores.greet(player, shore);
+        if(shore==Shore.MIRROR_SEA) DeepSeaSystem.arrive(server);
+        if(shore==Shore.STAR_GRAVE) StarGraveQualification.arrive(server);
         return true;
     }
 

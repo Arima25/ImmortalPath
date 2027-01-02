@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "immortalpath:block/pale_lotus_blossom"
+  },
+  "render_type": "minecraft:cutout"
+}

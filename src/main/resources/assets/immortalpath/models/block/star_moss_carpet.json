@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "immortalpath:block/star_moss_carpet"
+  }
+}

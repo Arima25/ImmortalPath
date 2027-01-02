@@ -67,6 +67,18 @@ public class Threat {
     @Nullable
     public static Entry of(@Nullable Entity entity) {
         if (entity == null) return null;
+        if (entity instanceof StarGraveEntities.Devourer)
+            return new Entry(RealmTier.NIRVANA_SHATTERER,Rank.MINI_BOSS,1,1);
+        if (entity instanceof PaleLotusEntities.Spirit spirit) return switch(spirit.kind) {
+            case REMNANT, WRAITH, SENTINEL -> new Entry(RealmTier.ASCENDANT,Rank.COMMON,1,1);
+            case LEVIATHAN, PUPPET -> new Entry(RealmTier.NIRVANA_SHATTERER,Rank.MINI_BOSS,1,1);
+            case SOVEREIGN -> new Entry(RealmTier.SPIRIT_VOID,Rank.BOSS,1,1);
+            case ECHO -> new Entry(RealmTier.CORE_FORMATION,Rank.COMMON,1,1);
+            default -> null;
+        };
+        if (entity instanceof MuspelheimEntities.Fireborn kin) return kin.threat();
+        if (entity instanceof BeastStarEntities.Beast beast) return beast.threat();
+        if (entity instanceof BrightColdFolk folk) return folk.threat();
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         return id.getNamespace().equals(ImmortalPath.MODID) ? TABLE.get(id.getPath()) : null;
     }

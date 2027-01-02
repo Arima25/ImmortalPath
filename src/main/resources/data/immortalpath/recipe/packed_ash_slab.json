@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immortalpath:primordial_ash_sand"
+    },
+    {
+      "item": "immortalpath:primordial_ash_sand"
+    },
+    {
+      "item": "immortalpath:primordial_ash_sand"
+    }
+  ],
+  "result": {
+    "id": "immortalpath:packed_ash_slab",
+    "count": 6
+  }
+}

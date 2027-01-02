@@ -72,6 +72,9 @@ public class Client {
         AscensionVoidClient.register(modBus);
         BrightColdClient.register(modBus);
         NirvanaBossClient.register(modBus);
+        MuspelheimClient.register(modBus);
+        PaleLotusClient.register(modBus);
+        BeastStarClient.register(modBus);
         GhostBloodClient.register(modBus);
         RealmForkClient.register();
         QiCondensationClient.register(modBus);
@@ -102,6 +105,7 @@ public class Client {
             event.registerEntityRenderer(Suruhtra.TYPE.get(), SuruhtraModel::new);
             event.registerEntityRenderer(NirvanaBossEntity.TYPE.get(), ctx -> new FighterRenderer<>(ctx, "qing_xu", 1.05f));
             event.registerEntityRenderer(Wanderers.FOLK.get(), FolkRenderer::new);
+            BrightColdFolkClient.renderers(event);
             event.registerEntityRenderer(HeartDemon.MIRROR.get(), HeartDemonClient.Renderer::new);
             event.registerEntityRenderer(SparringPost.TYPE.get(), ctx -> new FighterRenderer<>(ctx, "sparring_post", 1f));
             event.registerEntityRenderer(Demons.POISONER.get(), ctx -> new FighterRenderer<>(ctx, "venom_adept", 1f));
